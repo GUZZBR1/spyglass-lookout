@@ -1,2 +1,66 @@
-# spyglass-lookout
-See inside any labeled dataset: discovery triage and dataset quality audit, by Spyglass
+# spyglass lookout
+
+**Agent-native visual dataset debugging.**
+
+Every dataset has bugs.
+Give your AI agent the tools to find them.
+
+Lookout is an open-source CLI + agent skill for investigating the quality of
+visual datasets (COCO, YOLO, YOLO-seg) produced by *any* tool. It is not a
+dashboard and not a conventional COCO validator: it gives your coding agent
+composable investigation tools — structured issues with queryable evidence,
+hypotheses, and next steps — so the agent can debug a dataset the way it
+debugs code.
+
+## Install
+
+```bash
+pipx install git+https://github.com/santleme/spyglass-lookout
+# or: pip install git+https://github.com/santleme/spyglass-lookout
+```
+
+Zero runtime dependencies. Python ≥ 3.9.
+
+## Investigate
+
+```bash
+lookout scan ./dataset --json            # structured issues with evidence
+lookout inspect ./dataset --issue <id>   # full evidence + suggested crop + hypothesis
+lookout triage discovery.json --json     # rank discovery candidates, flag risky ones
+lookout repair ./dataset --dry-run       # non-destructive repair plan (never edits data)
+```
+
+`scan` finds, deterministically: empty images, tiny/giant annotations,
+near-duplicate overlaps (IoU ≥ 0.9), cross-class overlaps, nested
+annotations (printed person inside a sign), empty/singleton classes, class
+imbalance, unsplit train=val (inflated validation), and temporal coverage
+risks in video-derived datasets.
+
+Exit codes: `0` ok · `1` issues at/above `--fail-on <severity>` · `2` usage/IO error.
+Every command speaks `--json` for agents and plain text for humans.
+
+## For agents
+
+Read [SKILL.md](SKILL.md): the investigation loop is
+`scan → inspect → hypothesize → verify (optional) → repair --dry-run`.
+Machine-readable summary: [llms.txt](llms.txt).
+
+## Why
+
+Built from real failure modes observed labeling long videos with foundation
+models: discovery returns 100+ candidates where structure becomes a class
+(`tree`, `sign`, `street lamp`), broad classes swallow precise ones, empty
+frames get paid as data, and train=val silently inflates validation.
+Lookout makes each of those an investigable issue instead of a surprise
+after training.
+
+## Status
+
+v0.1.0 — deterministic core. Semantic verification (a second, independent
+perception model judging suspect annotations) is experimental and gated on
+a frozen benchmark protocol against real errors; results, positive or
+negative, will be published in this repo. See [ship-log.md](ship-log.md).
+
+## License
+
+MIT. Independent open-source tool; works on datasets from any generator.

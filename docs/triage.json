@@ -1,0 +1,127 @@
+{
+  "tool": "spyglass-lookout",
+  "version": "0.1.0",
+  "hypothesis": "Corrected ranking penalizes structure/fragment/singleton candidates; it is a declared hypothesis, not ground truth. Validate on your video.",
+  "candidates": [
+    {
+      "name": "person",
+      "frames_seen": 20,
+      "aliases": [
+        "man",
+        "woman",
+        "child"
+      ],
+      "evidence": [
+        "frame_001.jpg"
+      ],
+      "risk_flags": [],
+      "corrected_score": 20,
+      "rank": 1
+    },
+    {
+      "name": "car",
+      "frames_seen": 18,
+      "aliases": [
+        "automobile"
+      ],
+      "evidence": [
+        "frame_006.jpg"
+      ],
+      "risk_flags": [],
+      "corrected_score": 18,
+      "rank": 2
+    },
+    {
+      "name": "city bus",
+      "frames_seen": 9,
+      "aliases": [],
+      "evidence": [],
+      "risk_flags": [
+        "head_variant"
+      ],
+      "corrected_score": 7.65,
+      "rank": 3
+    },
+    {
+      "name": "tree",
+      "frames_seen": 20,
+      "aliases": [],
+      "evidence": [],
+      "risk_flags": [
+        "structure_or_scene"
+      ],
+      "corrected_score": 7.0,
+      "rank": 4
+    },
+    {
+      "name": "bus",
+      "frames_seen": 8,
+      "aliases": [],
+      "evidence": [],
+      "risk_flags": [
+        "head_variant"
+      ],
+      "corrected_score": 6.8,
+      "rank": 5
+    },
+    {
+      "name": "bicycle",
+      "frames_seen": 6,
+      "aliases": [
+        "bike"
+      ],
+      "evidence": [],
+      "risk_flags": [],
+      "corrected_score": 6,
+      "rank": 6
+    },
+    {
+      "name": "street lamp",
+      "frames_seen": 14,
+      "aliases": [],
+      "evidence": [],
+      "risk_flags": [
+        "structure_or_scene"
+      ],
+      "corrected_score": 4.9,
+      "rank": 7
+    },
+    {
+      "name": "sign",
+      "frames_seen": 12,
+      "aliases": [],
+      "evidence": [],
+      "risk_flags": [
+        "structure_or_scene"
+      ],
+      "corrected_score": 4.2,
+      "rank": 8
+    },
+    {
+      "name": "leave",
+      "frames_seen": 1,
+      "aliases": [],
+      "evidence": [],
+      "risk_flags": [
+        "singleton"
+      ],
+      "corrected_score": 0.5,
+      "rank": 9
+    },
+    {
+      "name": "cedok",
+      "frames_seen": 1,
+      "aliases": [],
+      "evidence": [],
+      "risk_flags": [
+        "singleton"
+      ],
+      "corrected_score": 0.5,
+      "rank": 10
+    }
+  ],
+  "summary": {
+    "total": 10,
+    "flagged": 7
+  }
+}

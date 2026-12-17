@@ -1,0 +1,76 @@
+{
+  "candidates": [
+    {
+      "name": "person",
+      "frames_seen": 20,
+      "aliases": [
+        "man",
+        "woman",
+        "child"
+      ],
+      "evidence": [
+        "frame_001.jpg"
+      ]
+    },
+    {
+      "name": "car",
+      "frames_seen": 18,
+      "aliases": [
+        "automobile"
+      ],
+      "evidence": [
+        "frame_006.jpg"
+      ]
+    },
+    {
+      "name": "city bus",
+      "frames_seen": 9,
+      "aliases": [],
+      "evidence": []
+    },
+    {
+      "name": "bus",
+      "frames_seen": 8,
+      "aliases": [],
+      "evidence": []
+    },
+    {
+      "name": "tree",
+      "frames_seen": 20,
+      "aliases": [],
+      "evidence": []
+    },
+    {
+      "name": "street lamp",
+      "frames_seen": 14,
+      "aliases": [],
+      "evidence": []
+    },
+    {
+      "name": "sign",
+      "frames_seen": 12,
+      "aliases": [],
+      "evidence": []
+    },
+    {
+      "name": "leave",
+      "frames_seen": 1,
+      "aliases": [],
+      "evidence": []
+    },
+    {
+      "name": "cedok",
+      "frames_seen": 1,
+      "aliases": [],
+      "evidence": []
+    },
+    {
+      "name": "bicycle",
+      "frames_seen": 6,
+      "aliases": [
+        "bike"
+      ],
+      "evidence": []
+    }
+  ]
+}

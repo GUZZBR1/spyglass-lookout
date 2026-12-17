@@ -1,0 +1,3 @@
+train: images
+val: images
+names: [person, car]

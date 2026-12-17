@@ -1,0 +1,168 @@
+{
+  "images": [
+    {
+      "id": 1,
+      "file_name": "frame_001.jpg",
+      "width": 1280,
+      "height": 720,
+      "timestamp": "2026-12-17T10:01:00"
+    },
+    {
+      "id": 2,
+      "file_name": "frame_002.jpg",
+      "width": 1280,
+      "height": 720,
+      "timestamp": "2026-12-17T10:02:00"
+    },
+    {
+      "id": 3,
+      "file_name": "frame_003.jpg",
+      "width": 1280,
+      "height": 720,
+      "timestamp": "2026-12-17T10:03:00"
+    },
+    {
+      "id": 4,
+      "file_name": "frame_004.jpg",
+      "width": 1280,
+      "height": 720,
+      "timestamp": "2026-12-17T10:04:00"
+    },
+    {
+      "id": 5,
+      "file_name": "frame_005.jpg",
+      "width": 1280,
+      "height": 720,
+      "timestamp": "2026-12-17T10:05:00"
+    },
+    {
+      "id": 6,
+      "file_name": "frame_006.jpg",
+      "width": 1280,
+      "height": 720,
+      "timestamp": "2026-12-17T10:06:00"
+    },
+    {
+      "id": 7,
+      "file_name": "frame_007.jpg",
+      "width": 1280,
+      "height": 720,
+      "timestamp": "2026-12-17T10:07:00"
+    },
+    {
+      "id": 8,
+      "file_name": "frame_008.jpg",
+      "width": 1280,
+      "height": 720,
+      "timestamp": "2026-12-17T10:08:00"
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        100,
+        100,
+        80,
+        200
+      ]
+    },
+    {
+      "id": 2,
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        102,
+        101,
+        79,
+        199
+      ]
+    },
+    {
+      "id": 3,
+      "image_id": 2,
+      "category_id": 3,
+      "bbox": [
+        0,
+        0,
+        1270,
+        710
+      ]
+    },
+    {
+      "id": 4,
+      "image_id": 2,
+      "category_id": 1,
+      "bbox": [
+        300,
+        200,
+        60,
+        150
+      ]
+    },
+    {
+      "id": 5,
+      "image_id": 3,
+      "category_id": 2,
+      "bbox": [
+        500,
+        400,
+        4,
+        3
+      ]
+    },
+    {
+      "id": 6,
+      "image_id": 4,
+      "category_id": 4,
+      "bbox": [
+        200,
+        150,
+        90,
+        40
+      ]
+    },
+    {
+      "id": 7,
+      "image_id": 5,
+      "category_id": 1,
+      "bbox": [
+        150,
+        120,
+        70,
+        190
+      ]
+    },
+    {
+      "id": 8,
+      "image_id": 6,
+      "category_id": 2,
+      "bbox": [
+        600,
+        350,
+        220,
+        110
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "person"
+    },
+    {
+      "id": 2,
+      "name": "car"
+    },
+    {
+      "id": 3,
+      "name": "sign"
+    },
+    {
+      "id": 4,
+      "name": "umbrella"
+    }
+  ]
+}

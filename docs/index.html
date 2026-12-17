@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>spyglass lookout — agent-native visual dataset debugging</title>
+<style>body{font-family:system-ui,sans-serif;max-width:880px;margin:40px auto;padding:0 20px;line-height:1.55;background:#0b0f14;color:#e6edf3}code,pre{background:#161b22;padding:2px 6px;border-radius:6px}pre{padding:16px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #30363d;padding:8px;text-align:left}a{color:#58a6ff}</style></head><body>
+<h1>spyglass lookout</h1>
+<p><strong>Agent-native visual dataset debugging.</strong><br>Every dataset has bugs. Give your AI agent the tools to find them.</p>
+<p>Open-source CLI + agent skill to investigate COCO/YOLO/YOLO-seg dataset quality — from any generator. No dashboard, no login, zero dependencies.</p>
+<pre>pipx install git+https://github.com/santleme/spyglass-lookout
+lookout scan ./dataset --json
+lookout inspect ./dataset --issue &lt;id&gt;
+lookout triage discovery.json --json
+lookout repair ./dataset --dry-run</pre>
+<h2>Live scan: sample dataset</h2>
+<p>8 images · 8 annotations · 8 issues found deterministically. Raw output: <a href="scan.json">scan.json</a></p>
+<table><tr><th>Severity</th><th>Type</th><th>Issue</th><th>Hypothesis</th></tr><tr><td>medium</td><td><code>empty_images</code></td><td>2/8 images have no annotations</td><td>Negatives can help training, but intro/outro or irrelevant frames paid as data are waste.</td></tr><tr><td>high</td><td><code>giant_annotation</code></td><td>Giant sign annotation covers 98% of frame</td><td>Scene/structure labeled as object, or merged instances.</td></tr><tr><td>medium</td><td><code>tiny_annotation</code></td><td>Tiny car annotation</td><td>Sub-pixel or fragment annotation; likely noise or an object too small to learn from.</td></tr><tr><td>high</td><td><code>duplicate_overlap</code></td><td>Near-duplicate annotations IoU=0.96</td><td>Same instance labeled twice (possibly under two class names).</td></tr><tr><td>low</td><td><code>nested_annotation</code></td><td>person nested in sign</td><td>Part-whole or printed/represented object; may be valid or semantic noise.</td></tr><tr><td>low</td><td><code>singleton_class</code></td><td>Class &#x27;sign&#x27; has a single annotation</td><td>Singleton classes cannot be learned or validated.</td></tr><tr><td>low</td><td><code>singleton_class</code></td><td>Class &#x27;umbrella&#x27; has a single annotation</td><td>Singleton classes cannot be learned or validated.</td></tr><tr><td>info</td><td><code>temporal_coverage</code></td><td>8 images carry timestamps; check empty runs and near-duplicate neighbours</td><td>Video-derived datasets leak through temporal neighbours across splits.</td></tr></table>
+<h2>Discovery triage</h2>
+<p>Structure becomes a class (<code>tree</code>, <code>sign</code>) and fragments pollute the tail. Corrected ranking is a declared hypothesis. Raw: <a href="triage.json">triage.json</a></p>
+<table><tr><th>#</th><th>Candidate</th><th>Frames</th><th>Score</th><th>Risk flags</th></tr><tr><td>1</td><td>person</td><td>20</td><td>20</td><td></td></tr><tr><td>2</td><td>car</td><td>18</td><td>18</td><td></td></tr><tr><td>3</td><td>city bus</td><td>9</td><td>7.65</td><td>head_variant</td></tr><tr><td>4</td><td>tree</td><td>20</td><td>7.0</td><td>structure_or_scene</td></tr><tr><td>5</td><td>bus</td><td>8</td><td>6.8</td><td>head_variant</td></tr><tr><td>6</td><td>bicycle</td><td>6</td><td>6</td><td></td></tr><tr><td>7</td><td>street lamp</td><td>14</td><td>4.9</td><td>structure_or_scene</td></tr><tr><td>8</td><td>sign</td><td>12</td><td>4.2</td><td>structure_or_scene</td></tr><tr><td>9</td><td>leave</td><td>1</td><td>0.5</td><td>singleton</td></tr><tr><td>10</td><td>cedok</td><td>1</td><td>0.5</td><td>singleton</td></tr></table>
+<h2>Ship log</h2><p>v0.1.0 — 2026-12-17: deterministic core, CLI + SKILL.md + llms.txt, tests + CI. Semantic verification benchmark next, results published positive or negative.</p>
+<p><a href="https://github.com/santleme/spyglass-lookout">GitHub repo</a> · MIT</p>
+</body></html>
