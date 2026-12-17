@@ -56,7 +56,11 @@ after training.
 
 ## Status
 
-v0.1.0 — deterministic core. Semantic verification (a second, independent
+v0.1.1 — deterministic core, plus a live scan of a real public dataset
+([Bristol pedestrians](https://huggingface.co/datasets/PascalAkdov/bristol-pedestrians):
+900 images, 5,023 annotations, 368 medium issues) on the
+[project page](https://santleme.github.io/spyglass-lookout/), raw report in
+[docs/scan-bristol.json](docs/scan-bristol.json). Semantic verification (a second, independent
 perception model judging suspect annotations) is experimental and gated on
 a frozen benchmark protocol against real errors; results, positive or
 negative, will be published in this repo. See [ship-log.md](ship-log.md).

@@ -4,7 +4,7 @@ import hashlib, json, math, os, re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 def _issue(kind, severity, message, evidence, hypothesis, next_step):
     raw = json.dumps([kind, evidence], sort_keys=True, default=str)
