@@ -1,0 +1,104 @@
+{
+  "n": 200,
+  "predictions": 200,
+  "adjudication": {
+    "suspect": {
+      "real": 44,
+      "unsure": 52,
+      "error": 4
+    },
+    "control": {
+      "real": 87,
+      "unsure": 11,
+      "error": 2
+    }
+  },
+  "molmo_parsed": {
+    "NO": 91,
+    "UNSURE": 82,
+    "YES": 27
+  },
+  "molmo_by_group": {
+    "suspect": {
+      "NO": 40,
+      "UNSURE": 60
+    },
+    "control": {
+      "NO": 51,
+      "YES": 27,
+      "UNSURE": 22
+    }
+  },
+  "precision_at_100_deterministic": {
+    "errors": 4,
+    "real": 44,
+    "unsure": 52,
+    "precision_excl_unsure": 0.0833,
+    "precision_unsure_as_nonerror": 0.04
+  },
+  "molmo_suspects": {
+    "flagged": 40,
+    "tp_error": 4,
+    "fp_real": 14,
+    "precision": 0.2222,
+    "error_recall": 1.0,
+    "false_alarm_rate": 0.3182
+  },
+  "molmo_pooled_false_alarm": {
+    "flagged": 91,
+    "tp_error": 6,
+    "fp_real": 56,
+    "precision": 0.0968,
+    "error_recall": 1.0,
+    "false_alarm_rate": 0.4275
+  },
+  "sam3_lt_0.60_suspects": {
+    "flagged": 71,
+    "tp_error": 2,
+    "fp_real": 30,
+    "precision": 0.0625,
+    "error_recall": 0.5,
+    "false_alarm_rate": 0.6818
+  },
+  "sam3_lt_0.60_pooled": {
+    "flagged": 80,
+    "tp_error": 2,
+    "fp_real": 36,
+    "precision": 0.0526,
+    "error_recall": 0.3333,
+    "false_alarm_rate": 0.2748
+  },
+  "latency_s": {
+    "median": 0.329,
+    "mean": 0.378,
+    "sum": 75.6
+  },
+  "confusion_suspects": {
+    "error->YES": 0,
+    "error->NO": 4,
+    "error->UNSURE": 0,
+    "error->None": 0,
+    "real->YES": 0,
+    "real->NO": 14,
+    "real->UNSURE": 30,
+    "real->None": 0,
+    "unsure->YES": 0,
+    "unsure->NO": 22,
+    "unsure->UNSURE": 30,
+    "unsure->None": 0
+  },
+  "confusion_controls": {
+    "error->YES": 0,
+    "error->NO": 2,
+    "error->UNSURE": 0,
+    "error->None": 0,
+    "real->YES": 27,
+    "real->NO": 42,
+    "real->UNSURE": 18,
+    "real->None": 0,
+    "unsure->YES": 0,
+    "unsure->NO": 7,
+    "unsure->UNSURE": 4,
+    "unsure->None": 0
+  }
+}
