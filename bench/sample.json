@@ -1,0 +1,3610 @@
+{
+  "protocol": "bench/PROTOCOL.md frozen 2026-12-17T22:33:59Z",
+  "dataset": "PascalAkdov/bristol-pedestrians (HF, CC BY 3.0)",
+  "seed": 20261217,
+  "flagged_total": 367,
+  "suspects": [
+    {
+      "group": "suspect",
+      "rank": 1,
+      "annotation_id": 3002,
+      "image_id": 341,
+      "file_name": "images/000340.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        4.55,
+        308.74,
+        7.81,
+        7.199999999999989
+      ],
+      "area_fraction": 0.00013717798594847753,
+      "sam3_score": 0.5039
+    },
+    {
+      "group": "suspect",
+      "rank": 2,
+      "annotation_id": 46,
+      "image_id": 22,
+      "file_name": "images/000021.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        454.77,
+        292.16,
+        8.54000000000002,
+        6.729999999999961
+      ],
+      "area_fraction": 0.00014020833333333284,
+      "sam3_score": 0.5352
+    },
+    {
+      "group": "suspect",
+      "rank": 3,
+      "annotation_id": 2395,
+      "image_id": 260,
+      "file_name": "images/000259.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        304.68,
+        279.39,
+        6.550000000000011,
+        9.220000000000027
+      ],
+      "area_fraction": 0.00014732386807181957,
+      "sam3_score": 0.6211
+    },
+    {
+      "group": "suspect",
+      "rank": 4,
+      "annotation_id": 2384,
+      "image_id": 259,
+      "file_name": "images/000258.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        84.43,
+        279.59,
+        7.819999999999993,
+        7.82000000000005
+      ],
+      "area_fraction": 0.00014918130366900942,
+      "sam3_score": 0.5156
+    },
+    {
+      "group": "suspect",
+      "rank": 5,
+      "annotation_id": 2243,
+      "image_id": 224,
+      "file_name": "images/000223.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        279.27,
+        318.82,
+        6.800000000000011,
+        9.25
+      ],
+      "area_fraction": 0.00015344457455113218,
+      "sam3_score": 0.5234
+    },
+    {
+      "group": "suspect",
+      "rank": 6,
+      "annotation_id": 18,
+      "image_id": 15,
+      "file_name": "images/000014.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        470.75,
+        197.39,
+        5.810000000000002,
+        10.960000000000008
+      ],
+      "area_fraction": 0.00015534153005464498,
+      "sam3_score": 0.5039
+    },
+    {
+      "group": "suspect",
+      "rank": 7,
+      "annotation_id": 1221,
+      "image_id": 135,
+      "file_name": "images/000134.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        147.28,
+        43.67,
+        7.3300000000000125,
+        8.75
+      ],
+      "area_fraction": 0.00015646345628415325,
+      "sam3_score": 0.5508
+    },
+    {
+      "group": "suspect",
+      "rank": 8,
+      "annotation_id": 3011,
+      "image_id": 343,
+      "file_name": "images/000342.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        441.67,
+        319.97,
+        7.389999999999986,
+        9.129999999999995
+      ],
+      "area_fraction": 0.00016459479898516745,
+      "sam3_score": 0.5664
+    },
+    {
+      "group": "suspect",
+      "rank": 9,
+      "annotation_id": 3290,
+      "image_id": 500,
+      "file_name": "images/000499.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        135.52,
+        439.87,
+        9.47999999999999,
+        7.189999999999998
+      ],
+      "area_fraction": 0.0001662792740046836,
+      "sam3_score": 0.6211
+    },
+    {
+      "group": "suspect",
+      "rank": 10,
+      "annotation_id": 4624,
+      "image_id": 723,
+      "file_name": "images/000722.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        616.69,
+        326.7,
+        5.9799999999999045,
+        11.829999999999984
+      ],
+      "area_fraction": 0.00017257855191256532,
+      "sam3_score": 0.5742
+    },
+    {
+      "group": "suspect",
+      "rank": 11,
+      "annotation_id": 1144,
+      "image_id": 127,
+      "file_name": "images/000126.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        255.73,
+        246.31,
+        6.430000000000035,
+        11.410000000000025
+      ],
+      "area_fraction": 0.0001789771174863402,
+      "sam3_score": 0.5508
+    },
+    {
+      "group": "suspect",
+      "rank": 12,
+      "annotation_id": 1146,
+      "image_id": 127,
+      "file_name": "images/000126.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        334.8,
+        244.7,
+        5.819999999999993,
+        12.740000000000009
+      ],
+      "area_fraction": 0.00018088114754098353,
+      "sam3_score": 0.5312
+    },
+    {
+      "group": "suspect",
+      "rank": 13,
+      "annotation_id": 2920,
+      "image_id": 324,
+      "file_name": "images/000323.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        589.19,
+        277.07,
+        9.92999999999995,
+        7.519999999999982
+      ],
+      "area_fraction": 0.00018216627634660284,
+      "sam3_score": 0.5312
+    },
+    {
+      "group": "suspect",
+      "rank": 14,
+      "annotation_id": 3358,
+      "image_id": 520,
+      "file_name": "images/000519.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        403.47,
+        362.61,
+        5.899999999999977,
+        13.180000000000007
+      ],
+      "area_fraction": 0.00018970042935206806,
+      "sam3_score": 0.5234
+    },
+    {
+      "group": "suspect",
+      "rank": 15,
+      "annotation_id": 4953,
+      "image_id": 835,
+      "file_name": "images/000834.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        442.25,
+        271.36,
+        5.319999999999993,
+        14.659999999999968
+      ],
+      "area_fraction": 0.0001902595628415294,
+      "sam3_score": 0.5039
+    },
+    {
+      "group": "suspect",
+      "rank": 16,
+      "annotation_id": 1122,
+      "image_id": 126,
+      "file_name": "images/000125.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        243.4,
+        215.97,
+        4.530000000000001,
+        17.289999999999992
+      ],
+      "area_fraction": 0.00019107069672131145,
+      "sam3_score": 0.6523
+    },
+    {
+      "group": "suspect",
+      "rank": 17,
+      "annotation_id": 1130,
+      "image_id": 126,
+      "file_name": "images/000125.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        283.27,
+        222.29,
+        6.5400000000000205,
+        12.25
+      ],
+      "area_fraction": 0.00019544057377049242,
+      "sam3_score": 0.5078
+    },
+    {
+      "group": "suspect",
+      "rank": 18,
+      "annotation_id": 426,
+      "image_id": 49,
+      "file_name": "images/000048.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        475.15,
+        239.94,
+        6.800000000000011,
+        11.960000000000008
+      ],
+      "area_fraction": 0.0001983996877439505,
+      "sam3_score": 0.5859
+    },
+    {
+      "group": "suspect",
+      "rank": 19,
+      "annotation_id": 4567,
+      "image_id": 705,
+      "file_name": "images/000704.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        756.53,
+        273.18,
+        9.75,
+        8.439999999999998
+      ],
+      "area_fraction": 0.00020074648711943788,
+      "sam3_score": 0.5977
+    },
+    {
+      "group": "suspect",
+      "rank": 20,
+      "annotation_id": 2385,
+      "image_id": 259,
+      "file_name": "images/000258.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        160.64,
+        276.89,
+        7.890000000000015,
+        10.460000000000036
+      ],
+      "area_fraction": 0.00020133050351288162,
+      "sam3_score": 0.5664
+    },
+    {
+      "group": "suspect",
+      "rank": 21,
+      "annotation_id": 2376,
+      "image_id": 258,
+      "file_name": "images/000257.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        110.78,
+        277.3,
+        8.5,
+        9.759999999999991
+      ],
+      "area_fraction": 0.0002023809523809522,
+      "sam3_score": 0.6836
+    },
+    {
+      "group": "suspect",
+      "rank": 22,
+      "annotation_id": 4939,
+      "image_id": 822,
+      "file_name": "images/000821.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        229.0,
+        238.62,
+        9.409999999999997,
+        8.840000000000003
+      ],
+      "area_fraction": 0.0002029283762685402,
+      "sam3_score": 0.5195
+    },
+    {
+      "group": "suspect",
+      "rank": 23,
+      "annotation_id": 3016,
+      "image_id": 343,
+      "file_name": "images/000342.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        446.07,
+        319.51,
+        8.25,
+        10.230000000000018
+      ],
+      "area_fraction": 0.00020588773419203784,
+      "sam3_score": 0.6094
+    },
+    {
+      "group": "suspect",
+      "rank": 24,
+      "annotation_id": 1256,
+      "image_id": 137,
+      "file_name": "images/000136.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        213.74,
+        206.87,
+        8.870000000000005,
+        9.699999999999989
+      ],
+      "area_fraction": 0.00020989217408274772,
+      "sam3_score": 0.6719
+    },
+    {
+      "group": "suspect",
+      "rank": 25,
+      "annotation_id": 133,
+      "image_id": 30,
+      "file_name": "images/000029.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        158.26,
+        410.79,
+        8.930000000000007,
+        9.779999999999973
+      ],
+      "area_fraction": 0.00021305474238875836,
+      "sam3_score": 0.6133
+    },
+    {
+      "group": "suspect",
+      "rank": 26,
+      "annotation_id": 3048,
+      "image_id": 368,
+      "file_name": "images/000367.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        479.15,
+        264.72,
+        6.410000000000025,
+        13.75
+      ],
+      "area_fraction": 0.00021501146565183535,
+      "sam3_score": 0.5234
+    },
+    {
+      "group": "suspect",
+      "rank": 27,
+      "annotation_id": 1150,
+      "image_id": 127,
+      "file_name": "images/000126.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        283.2,
+        243.59,
+        6.110000000000014,
+        15.02000000000001
+      ],
+      "area_fraction": 0.0002238783177205315,
+      "sam3_score": 0.5938
+    },
+    {
+      "group": "suspect",
+      "rank": 28,
+      "annotation_id": 3671,
+      "image_id": 566,
+      "file_name": "images/000565.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        250.06,
+        351.31,
+        8.860000000000014,
+        10.449999999999989
+      ],
+      "area_fraction": 0.00022586602263856373,
+      "sam3_score": 0.5273
+    },
+    {
+      "group": "suspect",
+      "rank": 29,
+      "annotation_id": 425,
+      "image_id": 49,
+      "file_name": "images/000048.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        468.9,
+        240.66,
+        7.25,
+        12.890000000000015
+      ],
+      "area_fraction": 0.00022797741022638588,
+      "sam3_score": 0.5742
+    },
+    {
+      "group": "suspect",
+      "rank": 30,
+      "annotation_id": 50,
+      "image_id": 22,
+      "file_name": "images/000021.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        516.13,
+        291.34,
+        8.529999999999973,
+        10.980000000000018
+      ],
+      "area_fraction": 0.0002284821428571425,
+      "sam3_score": 0.6562
+    },
+    {
+      "group": "suspect",
+      "rank": 31,
+      "annotation_id": 3527,
+      "image_id": 546,
+      "file_name": "images/000545.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        206.03,
+        287.44,
+        7.5,
+        12.509999999999991
+      ],
+      "area_fraction": 0.0002288861241217797,
+      "sam3_score": 0.5547
+    },
+    {
+      "group": "suspect",
+      "rank": 32,
+      "annotation_id": 4954,
+      "image_id": 835,
+      "file_name": "images/000834.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        470.98,
+        273.09,
+        6.310000000000002,
+        15.0
+      ],
+      "area_fraction": 0.00023089871194379398,
+      "sam3_score": 0.5625
+    },
+    {
+      "group": "suspect",
+      "rank": 33,
+      "annotation_id": 3600,
+      "image_id": 553,
+      "file_name": "images/000552.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        539.3,
+        311.85,
+        6.3700000000000045,
+        14.870000000000005
+      ],
+      "area_fraction": 0.00023107411202185816,
+      "sam3_score": 0.5078
+    },
+    {
+      "group": "suspect",
+      "rank": 34,
+      "annotation_id": 4826,
+      "image_id": 779,
+      "file_name": "images/000778.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        762.97,
+        286.09,
+        9.779999999999973,
+        9.730000000000018
+      ],
+      "area_fraction": 0.00023214139344262272,
+      "sam3_score": 0.5703
+    },
+    {
+      "group": "suspect",
+      "rank": 35,
+      "annotation_id": 2528,
+      "image_id": 288,
+      "file_name": "images/000287.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        550.8,
+        256.64,
+        6.460000000000036,
+        14.759999999999991
+      ],
+      "area_fraction": 0.00023260538641686298,
+      "sam3_score": 0.543
+    },
+    {
+      "group": "suspect",
+      "rank": 36,
+      "annotation_id": 2245,
+      "image_id": 224,
+      "file_name": "images/000223.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        557.89,
+        311.16,
+        7.159999999999968,
+        13.339999999999975
+      ],
+      "area_fraction": 0.0002330074160811851,
+      "sam3_score": 0.668
+    },
+    {
+      "group": "suspect",
+      "rank": 37,
+      "annotation_id": 124,
+      "image_id": 29,
+      "file_name": "images/000028.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        71.87,
+        284.76,
+        11.920000000000002,
+        8.069999999999993
+      ],
+      "area_fraction": 0.00023466627634660404,
+      "sam3_score": 0.6367
+    },
+    {
+      "group": "suspect",
+      "rank": 38,
+      "annotation_id": 2568,
+      "image_id": 290,
+      "file_name": "images/000289.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        385.4,
+        264.24,
+        5.710000000000036,
+        17.019999999999982
+      ],
+      "area_fraction": 0.00023708089383294426,
+      "sam3_score": 0.543
+    },
+    {
+      "group": "suspect",
+      "rank": 39,
+      "annotation_id": 265,
+      "image_id": 40,
+      "file_name": "images/000039.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        252.01,
+        250.39,
+        7.449999999999989,
+        13.170000000000016
+      ],
+      "area_fraction": 0.00023935524004683835,
+      "sam3_score": 0.5078
+    },
+    {
+      "group": "suspect",
+      "rank": 40,
+      "annotation_id": 4955,
+      "image_id": 835,
+      "file_name": "images/000834.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        431.44,
+        270.96,
+        6.759999999999991,
+        14.580000000000041
+      ],
+      "area_fraction": 0.00024043911007025795,
+      "sam3_score": 0.582
+    },
+    {
+      "group": "suspect",
+      "rank": 41,
+      "annotation_id": 2232,
+      "image_id": 221,
+      "file_name": "images/000220.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        519.7,
+        275.52,
+        8.729999999999905,
+        11.370000000000005
+      ],
+      "area_fraction": 0.0002421450526932059,
+      "sam3_score": 0.5195
+    },
+    {
+      "group": "suspect",
+      "rank": 42,
+      "annotation_id": 1823,
+      "image_id": 179,
+      "file_name": "images/000178.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        437.21,
+        240.39,
+        6.470000000000027,
+        15.370000000000005
+      ],
+      "area_fraction": 0.00024259343286495036,
+      "sam3_score": 0.5586
+    },
+    {
+      "group": "suspect",
+      "rank": 43,
+      "annotation_id": 3182,
+      "image_id": 449,
+      "file_name": "images/000448.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        720.07,
+        359.48,
+        8.059999999999945,
+        12.389999999999986
+      ],
+      "area_fraction": 0.00024361680327868662,
+      "sam3_score": 0.5078
+    },
+    {
+      "group": "suspect",
+      "rank": 44,
+      "annotation_id": 3365,
+      "image_id": 522,
+      "file_name": "images/000521.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        848.18,
+        326.7,
+        5.760000000000105,
+        17.389999999999986
+      ],
+      "area_fraction": 0.00024435597189695975,
+      "sam3_score": 0.5938
+    },
+    {
+      "group": "suspect",
+      "rank": 45,
+      "annotation_id": 3083,
+      "image_id": 396,
+      "file_name": "images/000395.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        301.21,
+        260.59,
+        6.810000000000002,
+        14.730000000000018
+      ],
+      "area_fraction": 0.0002447094555035133,
+      "sam3_score": 0.543
+    },
+    {
+      "group": "suspect",
+      "rank": 46,
+      "annotation_id": 4596,
+      "image_id": 716,
+      "file_name": "images/000715.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        426.2,
+        345.93,
+        8.770000000000039,
+        11.46999999999997
+      ],
+      "area_fraction": 0.00024539397931303713,
+      "sam3_score": 0.5469
+    },
+    {
+      "group": "suspect",
+      "rank": 47,
+      "annotation_id": 3082,
+      "image_id": 395,
+      "file_name": "images/000394.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        0.26,
+        258.64,
+        6.6000000000000005,
+        15.300000000000011
+      ],
+      "area_fraction": 0.00024634074941452014,
+      "sam3_score": 0.5273
+    },
+    {
+      "group": "suspect",
+      "rank": 48,
+      "annotation_id": 1136,
+      "image_id": 126,
+      "file_name": "images/000125.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        232.89,
+        218.58,
+        6.510000000000019,
+        15.539999999999992
+      ],
+      "area_fraction": 0.00024679303278688587,
+      "sam3_score": 0.5938
+    },
+    {
+      "group": "suspect",
+      "rank": 49,
+      "annotation_id": 3055,
+      "image_id": 369,
+      "file_name": "images/000368.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        317.27,
+        281.74,
+        7.560000000000002,
+        13.439999999999998
+      ],
+      "area_fraction": 0.0002478688524590164,
+      "sam3_score": 0.5312
+    },
+    {
+      "group": "suspect",
+      "rank": 50,
+      "annotation_id": 3742,
+      "image_id": 589,
+      "file_name": "images/000588.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        441.59,
+        376.4,
+        8.04000000000002,
+        12.640000000000043
+      ],
+      "area_fraction": 0.00024791569086651203,
+      "sam3_score": 0.6523
+    },
+    {
+      "group": "suspect",
+      "rank": 51,
+      "annotation_id": 1156,
+      "image_id": 127,
+      "file_name": "images/000126.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        340.26,
+        242.35,
+        6.100000000000023,
+        16.82000000000002
+      ],
+      "area_fraction": 0.0002502976190476203,
+      "sam3_score": 0.582
+    },
+    {
+      "group": "suspect",
+      "rank": 52,
+      "annotation_id": 237,
+      "image_id": 38,
+      "file_name": "images/000037.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        328.02,
+        255.61,
+        6.100000000000023,
+        16.939999999999998
+      ],
+      "area_fraction": 0.00025208333333333425,
+      "sam3_score": 0.668
+    },
+    {
+      "group": "suspect",
+      "rank": 53,
+      "annotation_id": 2390,
+      "image_id": 260,
+      "file_name": "images/000259.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        361.45,
+        279.33,
+        10.29000000000002,
+        10.140000000000043
+      ],
+      "area_fraction": 0.0002545389344262311,
+      "sam3_score": 0.6875
+    },
+    {
+      "group": "suspect",
+      "rank": 54,
+      "annotation_id": 4835,
+      "image_id": 784,
+      "file_name": "images/000783.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        351.69,
+        283.31,
+        7.7099999999999795,
+        13.649999999999977
+      ],
+      "area_fraction": 0.00025673668032786775,
+      "sam3_score": 0.5391
+    },
+    {
+      "group": "suspect",
+      "rank": 55,
+      "annotation_id": 4074,
+      "image_id": 644,
+      "file_name": "images/000643.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        334.78,
+        316.78,
+        6.260000000000048,
+        16.840000000000032
+      ],
+      "area_fraction": 0.00025716822794691894,
+      "sam3_score": 0.5312
+    },
+    {
+      "group": "suspect",
+      "rank": 56,
+      "annotation_id": 3652,
+      "image_id": 564,
+      "file_name": "images/000563.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        628.76,
+        470.94,
+        11.700000000000045,
+        9.129999999999995
+      ],
+      "area_fraction": 0.0002605898711943803,
+      "sam3_score": 0.5547
+    },
+    {
+      "group": "suspect",
+      "rank": 57,
+      "annotation_id": 4753,
+      "image_id": 751,
+      "file_name": "images/000750.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        606.81,
+        259.03,
+        7.150000000000091,
+        15.220000000000027
+      ],
+      "area_fraction": 0.000265473750975804,
+      "sam3_score": 0.5039
+    },
+    {
+      "group": "suspect",
+      "rank": 58,
+      "annotation_id": 1161,
+      "image_id": 128,
+      "file_name": "images/000127.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        311.49,
+        342.65,
+        7.139999999999986,
+        15.260000000000048
+      ],
+      "area_fraction": 0.00026579918032786917,
+      "sam3_score": 0.6953
+    },
+    {
+      "group": "suspect",
+      "rank": 59,
+      "annotation_id": 4183,
+      "image_id": 666,
+      "file_name": "images/000665.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        368.3,
+        303.58,
+        6.399999999999977,
+        17.08000000000004
+      ],
+      "area_fraction": 0.00026666666666666635,
+      "sam3_score": 0.5938
+    },
+    {
+      "group": "suspect",
+      "rank": 60,
+      "annotation_id": 1989,
+      "image_id": 193,
+      "file_name": "images/000192.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        388.45,
+        204.67,
+        6.569999999999993,
+        16.700000000000017
+      ],
+      "area_fraction": 0.00026765954332552694,
+      "sam3_score": 0.5586
+    },
+    {
+      "group": "suspect",
+      "rank": 61,
+      "annotation_id": 4958,
+      "image_id": 836,
+      "file_name": "images/000835.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        362.63,
+        276.37,
+        6.840000000000032,
+        16.180000000000007
+      ],
+      "area_fraction": 0.00026998243559719107,
+      "sam3_score": 0.6211
+    },
+    {
+      "group": "suspect",
+      "rank": 62,
+      "annotation_id": 363,
+      "image_id": 44,
+      "file_name": "images/000043.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        445.33,
+        232.83,
+        7.330000000000041,
+        15.119999999999976
+      ],
+      "area_fraction": 0.0002703688524590175,
+      "sam3_score": 0.5898
+    },
+    {
+      "group": "suspect",
+      "rank": 63,
+      "annotation_id": 2330,
+      "image_id": 252,
+      "file_name": "images/000251.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        369.27,
+        341.23,
+        9.090000000000032,
+        12.199999999999989
+      ],
+      "area_fraction": 0.00027053571428571496,
+      "sam3_score": 0.5078
+    },
+    {
+      "group": "suspect",
+      "rank": 64,
+      "annotation_id": 2936,
+      "image_id": 327,
+      "file_name": "images/000326.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        458.25,
+        272.79,
+        9.930000000000007,
+        11.199999999999989
+      ],
+      "area_fraction": 0.000271311475409836,
+      "sam3_score": 0.5234
+    },
+    {
+      "group": "suspect",
+      "rank": 65,
+      "annotation_id": 1570,
+      "image_id": 159,
+      "file_name": "images/000158.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        322.79,
+        249.67,
+        6.829999999999984,
+        16.370000000000033
+      ],
+      "area_fraction": 0.00027275346409055416,
+      "sam3_score": 0.5547
+    },
+    {
+      "group": "suspect",
+      "rank": 66,
+      "annotation_id": 4109,
+      "image_id": 653,
+      "file_name": "images/000652.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        432.01,
+        314.16,
+        7.160000000000025,
+        15.759999999999991
+      ],
+      "area_fraction": 0.00027527712724434114,
+      "sam3_score": 0.5508
+    },
+    {
+      "group": "suspect",
+      "rank": 67,
+      "annotation_id": 1845,
+      "image_id": 180,
+      "file_name": "images/000179.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        263.85,
+        245.62,
+        7.539999999999964,
+        15.04000000000002
+      ],
+      "area_fraction": 0.0002766432474629186,
+      "sam3_score": 0.5859
+    },
+    {
+      "group": "suspect",
+      "rank": 68,
+      "annotation_id": 1782,
+      "image_id": 175,
+      "file_name": "images/000174.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        416.17,
+        224.02,
+        10.979999999999961,
+        10.340000000000003
+      ],
+      "area_fraction": 0.00027696428571428485,
+      "sam3_score": 0.5312
+    },
+    {
+      "group": "suspect",
+      "rank": 69,
+      "annotation_id": 3860,
+      "image_id": 609,
+      "file_name": "images/000608.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        151.24,
+        331.56,
+        6.449999999999989,
+        17.730000000000018
+      ],
+      "area_fraction": 0.0002789776053864167,
+      "sam3_score": 0.5391
+    },
+    {
+      "group": "suspect",
+      "rank": 70,
+      "annotation_id": 3187,
+      "image_id": 450,
+      "file_name": "images/000449.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        233.38,
+        313.91,
+        9.02000000000001,
+        12.67999999999995
+      ],
+      "area_fraction": 0.00027901444184230993,
+      "sam3_score": 0.625
+    },
+    {
+      "group": "suspect",
+      "rank": 71,
+      "annotation_id": 3813,
+      "image_id": 601,
+      "file_name": "images/000600.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        500.44,
+        253.34,
+        7.680000000000007,
+        14.950000000000017
+      ],
+      "area_fraction": 0.00028009367681498885,
+      "sam3_score": 0.5117
+    },
+    {
+      "group": "suspect",
+      "rank": 72,
+      "annotation_id": 3126,
+      "image_id": 407,
+      "file_name": "images/000406.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        122.13,
+        333.07,
+        6.950000000000017,
+        16.53000000000003
+      ],
+      "area_fraction": 0.0002802583430913361,
+      "sam3_score": 0.6094
+    },
+    {
+      "group": "suspect",
+      "rank": 73,
+      "annotation_id": 3198,
+      "image_id": 451,
+      "file_name": "images/000450.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        546.01,
+        311.82,
+        7.190000000000055,
+        16.129999999999995
+      ],
+      "area_fraction": 0.0002829203259172542,
+      "sam3_score": 0.5352
+    },
+    {
+      "group": "suspect",
+      "rank": 74,
+      "annotation_id": 1932,
+      "image_id": 188,
+      "file_name": "images/000187.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        425.5,
+        245.78,
+        9.779999999999973,
+        11.880000000000024
+      ],
+      "area_fraction": 0.00028343676814988265,
+      "sam3_score": 0.6445
+    },
+    {
+      "group": "suspect",
+      "rank": 75,
+      "annotation_id": 49,
+      "image_id": 22,
+      "file_name": "images/000021.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        529.01,
+        287.42,
+        7.990000000000009,
+        14.579999999999984
+      ],
+      "area_fraction": 0.00028418764637002346,
+      "sam3_score": 0.7305
+    },
+    {
+      "group": "suspect",
+      "rank": 76,
+      "annotation_id": 4787,
+      "image_id": 764,
+      "file_name": "images/000763.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        430.34,
+        263.12,
+        7.28000000000003,
+        16.00999999999999
+      ],
+      "area_fraction": 0.00028433060109289715,
+      "sam3_score": 0.5547
+    },
+    {
+      "group": "suspect",
+      "rank": 77,
+      "annotation_id": 2329,
+      "image_id": 250,
+      "file_name": "images/000249.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        375.99,
+        395.4,
+        6.680000000000007,
+        17.610000000000014
+      ],
+      "area_fraction": 0.000286970140515223,
+      "sam3_score": 0.7695
+    },
+    {
+      "group": "suspect",
+      "rank": 78,
+      "annotation_id": 3017,
+      "image_id": 344,
+      "file_name": "images/000343.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        759.98,
+        339.41,
+        10.220000000000027,
+        11.529999999999973
+      ],
+      "area_fraction": 0.00028746243169398914,
+      "sam3_score": 0.5195
+    },
+    {
+      "group": "suspect",
+      "rank": 79,
+      "annotation_id": 1441,
+      "image_id": 152,
+      "file_name": "images/000151.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        374.94,
+        263.09,
+        10.149999999999977,
+        11.620000000000005
+      ],
+      "area_fraction": 0.0002877219945355186,
+      "sam3_score": 0.5195
+    },
+    {
+      "group": "suspect",
+      "rank": 80,
+      "annotation_id": 160,
+      "image_id": 31,
+      "file_name": "images/000030.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        227.43,
+        435.79,
+        12.069999999999993,
+        9.799999999999955
+      ],
+      "area_fraction": 0.0002885587431693974,
+      "sam3_score": 0.5469
+    },
+    {
+      "group": "suspect",
+      "rank": 81,
+      "annotation_id": 48,
+      "image_id": 22,
+      "file_name": "images/000021.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        357.32,
+        295.72,
+        10.939999999999998,
+        10.819999999999993
+      ],
+      "area_fraction": 0.00028876561280249784,
+      "sam3_score": 0.5352
+    },
+    {
+      "group": "suspect",
+      "rank": 82,
+      "annotation_id": 2238,
+      "image_id": 224,
+      "file_name": "images/000223.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        264.71,
+        317.03,
+        11.04000000000002,
+        10.82000000000005
+      ],
+      "area_fraction": 0.00029140515222482623,
+      "sam3_score": 0.543
+    },
+    {
+      "group": "suspect",
+      "rank": 83,
+      "annotation_id": 3005,
+      "image_id": 342,
+      "file_name": "images/000341.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        56.87,
+        319.02,
+        11.949999999999996,
+        10.04000000000002
+      ],
+      "area_fraction": 0.00029268637782982093,
+      "sam3_score": 0.6484
+    },
+    {
+      "group": "suspect",
+      "rank": 84,
+      "annotation_id": 3829,
+      "image_id": 606,
+      "file_name": "images/000605.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        391.88,
+        333.91,
+        7.509999999999991,
+        16.089999999999975
+      ],
+      "area_fraction": 0.0002947792252146752,
+      "sam3_score": 0.7305
+    },
+    {
+      "group": "suspect",
+      "rank": 85,
+      "annotation_id": 2445,
+      "image_id": 279,
+      "file_name": "images/000278.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        463.17,
+        344.24,
+        7.509999999999991,
+        16.139999999999986
+      ],
+      "area_fraction": 0.0002956952576112406,
+      "sam3_score": 0.6836
+    },
+    {
+      "group": "suspect",
+      "rank": 86,
+      "annotation_id": 4258,
+      "image_id": 674,
+      "file_name": "images/000673.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        365.73,
+        287.11,
+        7.310000000000002,
+        16.599999999999966
+      ],
+      "area_fraction": 0.0002960236143637778,
+      "sam3_score": 0.5664
+    },
+    {
+      "group": "suspect",
+      "rank": 87,
+      "annotation_id": 2401,
+      "image_id": 262,
+      "file_name": "images/000261.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        3.71,
+        247.32,
+        8.93,
+        13.660000000000025
+      ],
+      "area_fraction": 0.00029757952771272494,
+      "sam3_score": 0.5898
+    },
+    {
+      "group": "suspect",
+      "rank": 88,
+      "annotation_id": 523,
+      "image_id": 67,
+      "file_name": "images/000066.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        60.1,
+        226.71,
+        6.509999999999998,
+        18.92999999999998
+      ],
+      "area_fraction": 0.00030063012295081926,
+      "sam3_score": 0.5117
+    },
+    {
+      "group": "suspect",
+      "rank": 89,
+      "annotation_id": 1128,
+      "image_id": 126,
+      "file_name": "images/000125.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        210.44,
+        214.77,
+        6.8799999999999955,
+        18.169999999999987
+      ],
+      "area_fraction": 0.0003049609679937545,
+      "sam3_score": 0.6836
+    },
+    {
+      "group": "suspect",
+      "rank": 90,
+      "annotation_id": 4171,
+      "image_id": 664,
+      "file_name": "images/000663.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        357.18,
+        307.64,
+        7.599999999999966,
+        16.480000000000018
+      ],
+      "area_fraction": 0.00030554254488680615,
+      "sam3_score": 0.5156
+    },
+    {
+      "group": "suspect",
+      "rank": 91,
+      "annotation_id": 1219,
+      "image_id": 135,
+      "file_name": "images/000134.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        291.77,
+        226.04,
+        10.970000000000027,
+        11.430000000000007
+      ],
+      "area_fraction": 0.00030588187939110164,
+      "sam3_score": 0.5078
+    },
+    {
+      "group": "suspect",
+      "rank": 92,
+      "annotation_id": 225,
+      "image_id": 37,
+      "file_name": "images/000036.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        322.72,
+        248.51,
+        7.819999999999993,
+        16.090000000000032
+      ],
+      "area_fraction": 0.0003069472092115538,
+      "sam3_score": 0.5234
+    },
+    {
+      "group": "suspect",
+      "rank": 93,
+      "annotation_id": 30,
+      "image_id": 18,
+      "file_name": "images/000017.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        694.69,
+        165.84,
+        7.849999999999909,
+        16.069999999999993
+      ],
+      "area_fraction": 0.00030774175448867704,
+      "sam3_score": 0.6875
+    },
+    {
+      "group": "suspect",
+      "rank": 94,
+      "annotation_id": 1736,
+      "image_id": 172,
+      "file_name": "images/000171.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        432.43,
+        246.67,
+        7.019999999999982,
+        17.97999999999999
+      ],
+      "area_fraction": 0.0003079127634660412,
+      "sam3_score": 0.5586
+    },
+    {
+      "group": "suspect",
+      "rank": 95,
+      "annotation_id": 142,
+      "image_id": 30,
+      "file_name": "images/000029.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        55.98,
+        406.44,
+        9.110000000000007,
+        13.870000000000005
+      ],
+      "area_fraction": 0.00030824477946916505,
+      "sam3_score": 0.5938
+    },
+    {
+      "group": "suspect",
+      "rank": 96,
+      "annotation_id": 2392,
+      "image_id": 260,
+      "file_name": "images/000259.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        198.9,
+        281.97,
+        10.0,
+        12.639999999999986
+      ],
+      "area_fraction": 0.00030835284933645557,
+      "sam3_score": 0.6797
+    },
+    {
+      "group": "suspect",
+      "rank": 97,
+      "annotation_id": 3834,
+      "image_id": 607,
+      "file_name": "images/000606.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        402.62,
+        328.7,
+        12.379999999999995,
+        10.240000000000009
+      ],
+      "area_fraction": 0.00030925839188134283,
+      "sam3_score": 0.6211
+    },
+    {
+      "group": "suspect",
+      "rank": 98,
+      "annotation_id": 2620,
+      "image_id": 293,
+      "file_name": "images/000292.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        520.99,
+        252.79,
+        9.210000000000036,
+        14.049999999999983
+      ],
+      "area_fraction": 0.00031567257025761215,
+      "sam3_score": 0.7617
+    },
+    {
+      "group": "suspect",
+      "rank": 99,
+      "annotation_id": 2375,
+      "image_id": 258,
+      "file_name": "images/000257.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        256.43,
+        277.12,
+        10.21999999999997,
+        12.680000000000007
+      ],
+      "area_fraction": 0.00031613387978142004,
+      "sam3_score": 0.707
+    },
+    {
+      "group": "suspect",
+      "rank": 100,
+      "annotation_id": 115,
+      "image_id": 29,
+      "file_name": "images/000028.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        59.43,
+        281.46,
+        11.880000000000003,
+        10.920000000000016
+      ],
+      "area_fraction": 0.00031647540983606605,
+      "sam3_score": 0.5938
+    }
+  ],
+  "controls": [
+    {
+      "group": "control",
+      "rank": 1,
+      "annotation_id": 3001,
+      "image_id": 341,
+      "file_name": "images/000340.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        780.49,
+        271.23,
+        76.10000000000002,
+        207.69
+      ],
+      "area_fraction": 0.03855681352459017,
+      "sam3_score": 0.9023,
+      "paired_suspect_id": 3002,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 2,
+      "annotation_id": 47,
+      "image_id": 22,
+      "file_name": "images/000021.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        87.73,
+        300.32,
+        24.67,
+        54.379999999999995
+      ],
+      "area_fraction": 0.003272722970335675,
+      "sam3_score": 0.7617,
+      "paired_suspect_id": 46,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 3,
+      "annotation_id": 2393,
+      "image_id": 260,
+      "file_name": "images/000259.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        507.15,
+        271.7,
+        16.529999999999973,
+        47.34000000000003
+      ],
+      "area_fraction": 0.0019089827283372347,
+      "sam3_score": 0.7109,
+      "paired_suspect_id": 2395,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 4,
+      "annotation_id": 2382,
+      "image_id": 259,
+      "file_name": "images/000258.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        525.32,
+        274.13,
+        32.90999999999997,
+        102.53000000000003
+      ],
+      "area_fraction": 0.008231514197892266,
+      "sam3_score": 0.9375,
+      "paired_suspect_id": 2384,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 5,
+      "annotation_id": 2241,
+      "image_id": 224,
+      "file_name": "images/000223.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        186.86,
+        315.54,
+        12.089999999999975,
+        31.349999999999966
+      ],
+      "area_fraction": 0.0009246230971896927,
+      "sam3_score": 0.625,
+      "paired_suspect_id": 2243,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 6,
+      "annotation_id": 17,
+      "image_id": 15,
+      "file_name": "images/000014.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        444.82,
+        196.86,
+        11.759999999999991,
+        35.859999999999985
+      ],
+      "area_fraction": 0.0010287704918032774,
+      "sam3_score": 0.8633,
+      "paired_suspect_id": 18,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 7,
+      "annotation_id": 1220,
+      "image_id": 135,
+      "file_name": "images/000134.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        632.45,
+        93.68,
+        218.40999999999997,
+        385.18
+      ],
+      "area_fraction": 0.2052282489266198,
+      "sam3_score": 0.9727,
+      "paired_suspect_id": 1221,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 8,
+      "annotation_id": 3014,
+      "image_id": 343,
+      "file_name": "images/000342.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        211.63,
+        323.62,
+        15.390000000000015,
+        25.0
+      ],
+      "area_fraction": 0.0009385977751756448,
+      "sam3_score": 0.5078,
+      "paired_suspect_id": 3011,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 9,
+      "annotation_id": 3291,
+      "image_id": 500,
+      "file_name": "images/000499.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        37.93,
+        438.55,
+        12.14,
+        19.930000000000007
+      ],
+      "area_fraction": 0.0005902376073380174,
+      "sam3_score": 0.5859,
+      "paired_suspect_id": 3290,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 10,
+      "annotation_id": 4630,
+      "image_id": 723,
+      "file_name": "images/000722.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        479.51,
+        319.88,
+        16.400000000000034,
+        47.74000000000001
+      ],
+      "area_fraction": 0.0019099726775956326,
+      "sam3_score": 0.8633,
+      "paired_suspect_id": 4624,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 11,
+      "annotation_id": 1140,
+      "image_id": 127,
+      "file_name": "images/000126.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        301.45,
+        286.56,
+        22.50999999999999,
+        57.110000000000014
+      ],
+      "area_fraction": 0.0031360902127244334,
+      "sam3_score": 0.6484,
+      "paired_suspect_id": 1144,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 12,
+      "annotation_id": 1158,
+      "image_id": 127,
+      "file_name": "images/000126.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        173.27,
+        289.89,
+        22.0,
+        65.29000000000002
+      ],
+      "area_fraction": 0.0035040495706479325,
+      "sam3_score": 0.8945,
+      "paired_suspect_id": 1146,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 13,
+      "annotation_id": 2915,
+      "image_id": 324,
+      "file_name": "images/000323.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        267.52,
+        230.76,
+        70.78000000000003,
+        208.93
+      ],
+      "area_fraction": 0.03607549131537863,
+      "sam3_score": 0.957,
+      "paired_suspect_id": 2920,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 14,
+      "annotation_id": 3357,
+      "image_id": 520,
+      "file_name": "images/000519.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        333.68,
+        340.86,
+        15.319999999999993,
+        54.52999999999997
+      ],
+      "area_fraction": 0.002037957650273222,
+      "sam3_score": 0.5781,
+      "paired_suspect_id": 3358,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 15,
+      "annotation_id": 4952,
+      "image_id": 834,
+      "file_name": "images/000833.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        843.28,
+        242.03,
+        13.07000000000005,
+        135.30999999999997
+      ],
+      "area_fraction": 0.0043142605874317095,
+      "sam3_score": 0.8086,
+      "paired_suspect_id": 4953,
+      "pair_source": "nearest_image_dist1"
+    },
+    {
+      "group": "control",
+      "rank": 16,
+      "annotation_id": 1127,
+      "image_id": 126,
+      "file_name": "images/000125.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        225.35,
+        271.36,
+        10.710000000000008,
+        33.25999999999999
+      ],
+      "area_fraction": 0.0008689856557377054,
+      "sam3_score": 0.6953,
+      "paired_suspect_id": 1122,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 17,
+      "annotation_id": 1133,
+      "image_id": 126,
+      "file_name": "images/000125.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        203.79,
+        273.06,
+        8.969999999999999,
+        28.810000000000002
+      ],
+      "area_fraction": 0.0006304295960187354,
+      "sam3_score": 0.707,
+      "paired_suspect_id": 1130,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 18,
+      "annotation_id": 422,
+      "image_id": 49,
+      "file_name": "images/000048.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        442.85,
+        231.3,
+        25.120000000000005,
+        82.25
+      ],
+      "area_fraction": 0.005040300546448088,
+      "sam3_score": 0.8203,
+      "paired_suspect_id": 426,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 19,
+      "annotation_id": 4571,
+      "image_id": 705,
+      "file_name": "images/000704.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        638.77,
+        250.67,
+        42.24000000000001,
+        94.19000000000003
+      ],
+      "area_fraction": 0.009705761124121784,
+      "sam3_score": 0.9336,
+      "paired_suspect_id": 4567,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 20,
+      "annotation_id": 2383,
+      "image_id": 259,
+      "file_name": "images/000258.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        465.66,
+        275.73,
+        17.439999999999998,
+        51.49000000000001
+      ],
+      "area_fraction": 0.0021906362217017955,
+      "sam3_score": 0.7656,
+      "paired_suspect_id": 2385,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 21,
+      "annotation_id": 2381,
+      "image_id": 258,
+      "file_name": "images/000257.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        594.26,
+        271.77,
+        43.48000000000002,
+        91.32
+      ],
+      "area_fraction": 0.009686264637002345,
+      "sam3_score": 0.9375,
+      "paired_suspect_id": 2376,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 22,
+      "annotation_id": 4941,
+      "image_id": 822,
+      "file_name": "images/000821.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        510.33,
+        241.33,
+        16.939999999999998,
+        14.879999999999967
+      ],
+      "area_fraction": 0.0006149180327868838,
+      "sam3_score": 0.8047,
+      "paired_suspect_id": 4939,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 23,
+      "annotation_id": 3007,
+      "image_id": 343,
+      "file_name": "images/000342.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        200.24,
+        321.72,
+        12.019999999999982,
+        17.789999999999964
+      ],
+      "area_fraction": 0.000521652517564401,
+      "sam3_score": 0.7617,
+      "paired_suspect_id": 3016,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 24,
+      "annotation_id": 1257,
+      "image_id": 137,
+      "file_name": "images/000136.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        247.63,
+        208.57,
+        25.649999999999977,
+        63.85000000000002
+      ],
+      "area_fraction": 0.003995297862997656,
+      "sam3_score": 0.8984,
+      "paired_suspect_id": 1256,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 25,
+      "annotation_id": 150,
+      "image_id": 30,
+      "file_name": "images/000029.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        460.19,
+        424.65,
+        10.120000000000005,
+        42.60000000000002
+      ],
+      "area_fraction": 0.0010516978922716638,
+      "sam3_score": 0.6367,
+      "paired_suspect_id": 133,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 26,
+      "annotation_id": 3049,
+      "image_id": 368,
+      "file_name": "images/000367.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        280.87,
+        291.83,
+        28.94999999999999,
+        35.14000000000004
+      ],
+      "area_fraction": 0.0024817110655737727,
+      "sam3_score": 0.7188,
+      "paired_suspect_id": 3048,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 27,
+      "annotation_id": 1147,
+      "image_id": 127,
+      "file_name": "images/000126.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        110.44,
+        285.77,
+        25.650000000000006,
+        71.64000000000004
+      ],
+      "area_fraction": 0.00448274297423888,
+      "sam3_score": 0.8945,
+      "paired_suspect_id": 1150,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 28,
+      "annotation_id": 3668,
+      "image_id": 566,
+      "file_name": "images/000565.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        186.6,
+        351.66,
+        11.52000000000001,
+        34.099999999999966
+      ],
+      "area_fraction": 0.0009583138173302106,
+      "sam3_score": 0.7266,
+      "paired_suspect_id": 3671,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 29,
+      "annotation_id": 417,
+      "image_id": 49,
+      "file_name": "images/000048.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        5.9,
+        244.05,
+        18.619999999999997,
+        46.610000000000014
+      ],
+      "area_fraction": 0.0021171892076502735,
+      "sam3_score": 0.7969,
+      "paired_suspect_id": 425,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 30,
+      "annotation_id": 43,
+      "image_id": 21,
+      "file_name": "images/000020.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        397.54,
+        303.77,
+        15.0,
+        33.629999999999995
+      ],
+      "area_fraction": 0.0012306059718969553,
+      "sam3_score": 0.7148,
+      "paired_suspect_id": 50,
+      "pair_source": "nearest_image_dist1"
+    },
+    {
+      "group": "control",
+      "rank": 31,
+      "annotation_id": 3534,
+      "image_id": 546,
+      "file_name": "images/000545.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        435.52,
+        289.44,
+        10.110000000000014,
+        22.69999999999999
+      ],
+      "area_fraction": 0.0005598580210772838,
+      "sam3_score": 0.6328,
+      "paired_suspect_id": 3527,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 32,
+      "annotation_id": 4959,
+      "image_id": 836,
+      "file_name": "images/000835.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        419.07,
+        277.85,
+        10.610000000000014,
+        24.079999999999984
+      ],
+      "area_fraction": 0.0006232650273224048,
+      "sam3_score": 0.7695,
+      "paired_suspect_id": 4954,
+      "pair_source": "nearest_image_dist1"
+    },
+    {
+      "group": "control",
+      "rank": 33,
+      "annotation_id": 3605,
+      "image_id": 553,
+      "file_name": "images/000552.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        598.77,
+        307.58,
+        18.730000000000018,
+        37.44
+      ],
+      "area_fraction": 0.0017107025761124136,
+      "sam3_score": 0.8125,
+      "paired_suspect_id": 3600,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 34,
+      "annotation_id": 4827,
+      "image_id": 779,
+      "file_name": "images/000778.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        453.47,
+        299.61,
+        15.889999999999986,
+        45.70999999999998
+      ],
+      "area_fraction": 0.00177188695355191,
+      "sam3_score": 0.8633,
+      "paired_suspect_id": 4826,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 35,
+      "annotation_id": 2525,
+      "image_id": 288,
+      "file_name": "images/000287.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        124.84,
+        272.9,
+        11.930000000000007,
+        23.230000000000018
+      ],
+      "area_fraction": 0.0006760682572209221,
+      "sam3_score": 0.6484,
+      "paired_suspect_id": 2528,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 36,
+      "annotation_id": 2239,
+      "image_id": 224,
+      "file_name": "images/000223.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        199.46,
+        313.1,
+        13.22999999999999,
+        40.339999999999975
+      ],
+      "area_fraction": 0.001301956967213113,
+      "sam3_score": 0.7852,
+      "paired_suspect_id": 2245,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 37,
+      "annotation_id": 128,
+      "image_id": 29,
+      "file_name": "images/000028.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        554.49,
+        288.52,
+        23.769999999999982,
+        74.47000000000003
+      ],
+      "area_fraction": 0.0043182862509757985,
+      "sam3_score": 0.8789,
+      "paired_suspect_id": 124,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 38,
+      "annotation_id": 2570,
+      "image_id": 290,
+      "file_name": "images/000289.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        560.44,
+        252.46,
+        13.649999999999977,
+        35.23999999999998
+      ],
+      "area_fraction": 0.0011734631147540958,
+      "sam3_score": 0.7812,
+      "paired_suspect_id": 2568,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 39,
+      "annotation_id": 272,
+      "image_id": 40,
+      "file_name": "images/000039.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        11.67,
+        242.77,
+        21.92,
+        51.04999999999998
+      ],
+      "area_fraction": 0.002729839968774394,
+      "sam3_score": 0.8633,
+      "paired_suspect_id": 265,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 40,
+      "annotation_id": 4948,
+      "image_id": 833,
+      "file_name": "images/000832.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        153.2,
+        278.17,
+        15.840000000000003,
+        45.06999999999999
+      ],
+      "area_fraction": 0.0017415807962529275,
+      "sam3_score": 0.6562,
+      "paired_suspect_id": 4955,
+      "pair_source": "nearest_image_dist2"
+    },
+    {
+      "group": "control",
+      "rank": 41,
+      "annotation_id": 2230,
+      "image_id": 221,
+      "file_name": "images/000220.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        264.41,
+        263.48,
+        16.569999999999993,
+        60.349999999999966
+      ],
+      "area_fraction": 0.002439499170569865,
+      "sam3_score": 0.6641,
+      "paired_suspect_id": 2232,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 42,
+      "annotation_id": 1827,
+      "image_id": 179,
+      "file_name": "images/000178.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        77.5,
+        238.06,
+        32.739999999999995,
+        68.02999999999997
+      ],
+      "area_fraction": 0.0054335045862607305,
+      "sam3_score": 0.8516,
+      "paired_suspect_id": 1823,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 43,
+      "annotation_id": 3183,
+      "image_id": 449,
+      "file_name": "images/000448.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        531.58,
+        375.31,
+        11.42999999999995,
+        18.00999999999999
+      ],
+      "area_fraction": 0.0005021816451990608,
+      "sam3_score": 0.5352,
+      "paired_suspect_id": 3182,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 44,
+      "annotation_id": 3364,
+      "image_id": 522,
+      "file_name": "images/000521.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        766.93,
+        322.06,
+        41.870000000000005,
+        29.5
+      ],
+      "area_fraction": 0.0030131854996096803,
+      "sam3_score": 0.8906,
+      "paired_suspect_id": 3365,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 45,
+      "annotation_id": 3086,
+      "image_id": 397,
+      "file_name": "images/000396.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        282.16,
+        284.19,
+        9.529999999999973,
+        36.94999999999999
+      ],
+      "area_fraction": 0.000859029810694767,
+      "sam3_score": 0.7227,
+      "paired_suspect_id": 3083,
+      "pair_source": "nearest_image_dist1"
+    },
+    {
+      "group": "control",
+      "rank": 46,
+      "annotation_id": 4593,
+      "image_id": 716,
+      "file_name": "images/000715.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        650.24,
+        330.14,
+        43.639999999999986,
+        108.49000000000001
+      ],
+      "area_fraction": 0.011549823380171739,
+      "sam3_score": 0.9219,
+      "paired_suspect_id": 4596,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 47,
+      "annotation_id": 3081,
+      "image_id": 394,
+      "file_name": "images/000393.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        -0.46,
+        273.5,
+        55.59,
+        206.82
+      ],
+      "area_fraction": 0.028047237997658084,
+      "sam3_score": 0.9336,
+      "paired_suspect_id": 3082,
+      "pair_source": "nearest_image_dist1"
+    },
+    {
+      "group": "control",
+      "rank": 48,
+      "annotation_id": 1135,
+      "image_id": 126,
+      "file_name": "images/000125.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        164.39,
+        267.44,
+        9.070000000000022,
+        43.81
+      ],
+      "area_fraction": 0.0009693518247462943,
+      "sam3_score": 0.5586,
+      "paired_suspect_id": 1136,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 49,
+      "annotation_id": 3060,
+      "image_id": 369,
+      "file_name": "images/000368.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        172.35,
+        304.0,
+        13.129999999999995,
+        36.370000000000005
+      ],
+      "area_fraction": 0.0011649543813427006,
+      "sam3_score": 0.7266,
+      "paired_suspect_id": 3055,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 50,
+      "annotation_id": 3743,
+      "image_id": 589,
+      "file_name": "images/000588.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        840.21,
+        337.92,
+        14.589999999999918,
+        62.0
+      ],
+      "area_fraction": 0.0022067232630757095,
+      "sam3_score": 0.6562,
+      "paired_suspect_id": 3742,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 51,
+      "annotation_id": 1151,
+      "image_id": 127,
+      "file_name": "images/000126.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        192.72,
+        297.42,
+        13.539999999999992,
+        48.65999999999997
+      ],
+      "area_fraction": 0.0016072804449648692,
+      "sam3_score": 0.7852,
+      "paired_suspect_id": 1156,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 52,
+      "annotation_id": 244,
+      "image_id": 38,
+      "file_name": "images/000037.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        524.57,
+        238.43,
+        42.41999999999996,
+        145.77999999999997
+      ],
+      "area_fraction": 0.015085840163934409,
+      "sam3_score": 0.9414,
+      "paired_suspect_id": 237,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 53,
+      "annotation_id": 2389,
+      "image_id": 260,
+      "file_name": "images/000259.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        482.22,
+        269.08,
+        24.849999999999966,
+        65.62
+      ],
+      "area_fraction": 0.003977988387978137,
+      "sam3_score": 0.8828,
+      "paired_suspect_id": 2390,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 54,
+      "annotation_id": 4836,
+      "image_id": 784,
+      "file_name": "images/000783.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        219.81,
+        272.18,
+        18.30000000000001,
+        53.99000000000001
+      ],
+      "area_fraction": 0.002410267857142859,
+      "sam3_score": 0.875,
+      "paired_suspect_id": 4835,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 55,
+      "annotation_id": 4076,
+      "image_id": 644,
+      "file_name": "images/000643.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        460.88,
+        314.52,
+        10.20999999999998,
+        34.31
+      ],
+      "area_fraction": 0.0008545694281811068,
+      "sam3_score": 0.8008,
+      "paired_suspect_id": 4074,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 56,
+      "annotation_id": 3651,
+      "image_id": 564,
+      "file_name": "images/000563.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        595.29,
+        430.35,
+        19.800000000000068,
+        47.97999999999996
+      ],
+      "area_fraction": 0.0023175351288056267,
+      "sam3_score": 0.8086,
+      "paired_suspect_id": 3652,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 57,
+      "annotation_id": 4751,
+      "image_id": 751,
+      "file_name": "images/000750.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        319.98,
+        302.02,
+        11.329999999999984,
+        19.420000000000016
+      ],
+      "area_fraction": 0.0005367598555815765,
+      "sam3_score": 0.5938,
+      "paired_suspect_id": 4753,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 58,
+      "annotation_id": 1171,
+      "image_id": 128,
+      "file_name": "images/000127.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        382.08,
+        402.26,
+        26.860000000000014,
+        78.62
+      ],
+      "area_fraction": 0.005151573965651837,
+      "sam3_score": 0.9102,
+      "paired_suspect_id": 1161,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 59,
+      "annotation_id": 4184,
+      "image_id": 666,
+      "file_name": "images/000665.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        103.35,
+        288.58,
+        15.190000000000012,
+        70.84000000000003
+      ],
+      "area_fraction": 0.0026250478142076537,
+      "sam3_score": 0.6367,
+      "paired_suspect_id": 4183,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 60,
+      "annotation_id": 1994,
+      "image_id": 193,
+      "file_name": "images/000192.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        358.94,
+        206.73,
+        9.949999999999989,
+        29.79000000000002
+      ],
+      "area_fraction": 0.0007230935304449645,
+      "sam3_score": 0.5117,
+      "paired_suspect_id": 1989,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 61,
+      "annotation_id": 4963,
+      "image_id": 837,
+      "file_name": "images/000836.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        343.46,
+        288.19,
+        9.319999999999993,
+        23.360000000000014
+      ],
+      "area_fraction": 0.0005311163153786104,
+      "sam3_score": 0.7109,
+      "paired_suspect_id": 4958,
+      "pair_source": "nearest_image_dist1"
+    },
+    {
+      "group": "control",
+      "rank": 62,
+      "annotation_id": 365,
+      "image_id": 44,
+      "file_name": "images/000043.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        140.97,
+        233.93,
+        14.110000000000014,
+        43.31
+      ],
+      "area_fraction": 0.001490788690476192,
+      "sam3_score": 0.8086,
+      "paired_suspect_id": 363,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 63,
+      "annotation_id": 2333,
+      "image_id": 252,
+      "file_name": "images/000251.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        462.96,
+        344.69,
+        11.110000000000014,
+        20.44999999999999
+      ],
+      "area_fraction": 0.0005542532689305234,
+      "sam3_score": 0.7734,
+      "paired_suspect_id": 2330,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 64,
+      "annotation_id": 2944,
+      "image_id": 327,
+      "file_name": "images/000326.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        529.87,
+        269.27,
+        12.759999999999991,
+        48.18000000000001
+      ],
+      "area_fraction": 0.0014997482435597182,
+      "sam3_score": 0.7461,
+      "paired_suspect_id": 2936,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 65,
+      "annotation_id": 1562,
+      "image_id": 159,
+      "file_name": "images/000158.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        302.05,
+        246.82,
+        10.039999999999964,
+        27.160000000000025
+      ],
+      "area_fraction": 0.0006652185792349708,
+      "sam3_score": 0.6641,
+      "paired_suspect_id": 1570,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 66,
+      "annotation_id": 4108,
+      "image_id": 653,
+      "file_name": "images/000652.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        320.27,
+        291.37,
+        26.910000000000025,
+        83.10000000000002
+      ],
+      "area_fraction": 0.005455262002341927,
+      "sam3_score": 0.832,
+      "paired_suspect_id": 4109,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 67,
+      "annotation_id": 1847,
+      "image_id": 180,
+      "file_name": "images/000179.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        322.59,
+        239.84,
+        9.920000000000016,
+        25.539999999999992
+      ],
+      "area_fraction": 0.0006180640124902428,
+      "sam3_score": 0.7422,
+      "paired_suspect_id": 1845,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 68,
+      "annotation_id": 1777,
+      "image_id": 175,
+      "file_name": "images/000174.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        362.66,
+        205.73,
+        58.06,
+        180.66
+      ],
+      "area_fraction": 0.025588211358313816,
+      "sam3_score": 0.9453,
+      "paired_suspect_id": 1782,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 69,
+      "annotation_id": 3859,
+      "image_id": 609,
+      "file_name": "images/000608.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        276.31,
+        343.66,
+        25.980000000000018,
+        41.889999999999986
+      ],
+      "area_fraction": 0.0026549136416861834,
+      "sam3_score": 0.5547,
+      "paired_suspect_id": 3860,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 70,
+      "annotation_id": 3188,
+      "image_id": 450,
+      "file_name": "images/000449.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        47.45,
+        305.31,
+        40.39999999999999,
+        51.14999999999998
+      ],
+      "area_fraction": 0.005041129976580793,
+      "sam3_score": 0.6953,
+      "paired_suspect_id": 3187,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 71,
+      "annotation_id": 3814,
+      "image_id": 601,
+      "file_name": "images/000600.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        632.7,
+        244.05,
+        16.549999999999955,
+        42.96999999999997
+      ],
+      "area_fraction": 0.0017348592408274724,
+      "sam3_score": 0.8047,
+      "paired_suspect_id": 3813,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 72,
+      "annotation_id": 3127,
+      "image_id": 407,
+      "file_name": "images/000406.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        107.97,
+        307.45,
+        20.019999999999996,
+        51.44999999999999
+      ],
+      "area_fraction": 0.0025127561475409826,
+      "sam3_score": 0.9141,
+      "paired_suspect_id": 3126,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 73,
+      "annotation_id": 3203,
+      "image_id": 451,
+      "file_name": "images/000450.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        518.92,
+        321.61,
+        16.90000000000009,
+        29.19999999999999
+      ],
+      "area_fraction": 0.0012038446526151504,
+      "sam3_score": 0.6836,
+      "paired_suspect_id": 3198,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 74,
+      "annotation_id": 1933,
+      "image_id": 188,
+      "file_name": "images/000187.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        71.72,
+        204.55,
+        117.32,
+        274.14
+      ],
+      "area_fraction": 0.07845946721311475,
+      "sam3_score": 0.9688,
+      "paired_suspect_id": 1932,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 75,
+      "annotation_id": 44,
+      "image_id": 21,
+      "file_name": "images/000020.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        416.75,
+        299.76,
+        11.569999999999993,
+        36.610000000000014
+      ],
+      "area_fraction": 0.0010333179644808742,
+      "sam3_score": 0.7656,
+      "paired_suspect_id": 49,
+      "pair_source": "nearest_image_dist1"
+    },
+    {
+      "group": "control",
+      "rank": 76,
+      "annotation_id": 4788,
+      "image_id": 764,
+      "file_name": "images/000763.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        376.68,
+        259.11,
+        27.089999999999975,
+        73.80000000000001
+      ],
+      "area_fraction": 0.004877151639344259,
+      "sam3_score": 0.9062,
+      "paired_suspect_id": 4787,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 77,
+      "annotation_id": 2328,
+      "image_id": 250,
+      "file_name": "images/000249.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        411.68,
+        403.8,
+        10.069999999999993,
+        21.860000000000014
+      ],
+      "area_fraction": 0.0005370077088212334,
+      "sam3_score": 0.707,
+      "paired_suspect_id": 2329,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 78,
+      "annotation_id": 3018,
+      "image_id": 344,
+      "file_name": "images/000343.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        517.79,
+        337.71,
+        14.25,
+        15.170000000000016
+      ],
+      "area_fraction": 0.0005273528981264643,
+      "sam3_score": 0.7539,
+      "paired_suspect_id": 3017,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 79,
+      "annotation_id": 1424,
+      "image_id": 152,
+      "file_name": "images/000151.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        412.27,
+        209.53,
+        86.75,
+        263.94000000000005
+      ],
+      "area_fraction": 0.055856740339578465,
+      "sam3_score": 0.9609,
+      "paired_suspect_id": 1441,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 80,
+      "annotation_id": 162,
+      "image_id": 31,
+      "file_name": "images/000030.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        214.48,
+        466.82,
+        17.120000000000005,
+        12.670000000000016
+      ],
+      "area_fraction": 0.0005291530054644817,
+      "sam3_score": 0.6719,
+      "paired_suspect_id": 160,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 81,
+      "annotation_id": 45,
+      "image_id": 21,
+      "file_name": "images/000020.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        454.52,
+        298.81,
+        12.150000000000034,
+        23.29000000000002
+      ],
+      "area_fraction": 0.0006903139637002367,
+      "sam3_score": 0.6953,
+      "paired_suspect_id": 48,
+      "pair_source": "nearest_image_dist1"
+    },
+    {
+      "group": "control",
+      "rank": 82,
+      "annotation_id": 2240,
+      "image_id": 224,
+      "file_name": "images/000223.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        109.31,
+        307.71,
+        44.859999999999985,
+        87.16000000000003
+      ],
+      "area_fraction": 0.009538440671350507,
+      "sam3_score": 0.9062,
+      "paired_suspect_id": 2238,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 83,
+      "annotation_id": 3006,
+      "image_id": 342,
+      "file_name": "images/000341.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        128.2,
+        313.91,
+        33.170000000000016,
+        34.379999999999995
+      ],
+      "area_fraction": 0.002781968676814989,
+      "sam3_score": 0.668,
+      "paired_suspect_id": 3005,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 84,
+      "annotation_id": 3825,
+      "image_id": 606,
+      "file_name": "images/000605.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        719.35,
+        332.71,
+        81.24000000000001,
+        93.38
+      ],
+      "area_fraction": 0.018506516393442623,
+      "sam3_score": 0.9258,
+      "paired_suspect_id": 3829,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 85,
+      "annotation_id": 2446,
+      "image_id": 279,
+      "file_name": "images/000278.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        345.13,
+        431.94,
+        29.25999999999999,
+        48.120000000000005
+      ],
+      "area_fraction": 0.0034347950819672126,
+      "sam3_score": 0.8984,
+      "paired_suspect_id": 2445,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 86,
+      "annotation_id": 4264,
+      "image_id": 674,
+      "file_name": "images/000673.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        445.49,
+        279.27,
+        15.889999999999986,
+        45.78000000000003
+      ],
+      "area_fraction": 0.0017746004098360651,
+      "sam3_score": 0.7617,
+      "paired_suspect_id": 4258,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 87,
+      "annotation_id": 2406,
+      "image_id": 262,
+      "file_name": "images/000261.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        374.11,
+        245.32,
+        59.379999999999995,
+        103.57999999999998
+      ],
+      "area_fraction": 0.015004343286494923,
+      "sam3_score": 0.9375,
+      "paired_suspect_id": 2401,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 88,
+      "annotation_id": 532,
+      "image_id": 67,
+      "file_name": "images/000066.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        238.15,
+        204.42,
+        29.53,
+        97.22999999999999
+      ],
+      "area_fraction": 0.007004298155737705,
+      "sam3_score": 0.8984,
+      "paired_suspect_id": 523,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 89,
+      "annotation_id": 1134,
+      "image_id": 126,
+      "file_name": "images/000125.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        169.96,
+        265.4,
+        14.429999999999978,
+        42.370000000000005
+      ],
+      "area_fraction": 0.0014915083430913328,
+      "sam3_score": 0.7969,
+      "paired_suspect_id": 1128,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 90,
+      "annotation_id": 4170,
+      "image_id": 664,
+      "file_name": "images/000663.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        -2.32,
+        107.39,
+        256.68,
+        371.52000000000004
+      ],
+      "area_fraction": 0.23263503512880565,
+      "sam3_score": 0.9297,
+      "paired_suspect_id": 4171,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 91,
+      "annotation_id": 1228,
+      "image_id": 135,
+      "file_name": "images/000134.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        353.59,
+        116.22,
+        140.02000000000004,
+        184.01000000000002
+      ],
+      "area_fraction": 0.06285392320452773,
+      "sam3_score": 0.9492,
+      "paired_suspect_id": 1219,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 92,
+      "annotation_id": 230,
+      "image_id": 37,
+      "file_name": "images/000036.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        507.73,
+        247.78,
+        11.43999999999994,
+        41.24999999999997
+      ],
+      "area_fraction": 0.0011512002341920308,
+      "sam3_score": 0.5586,
+      "paired_suspect_id": 225,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 93,
+      "annotation_id": 36,
+      "image_id": 18,
+      "file_name": "images/000017.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        230.6,
+        97.0,
+        19.340000000000003,
+        40.41999999999999
+      ],
+      "area_fraction": 0.001907013075722092,
+      "sam3_score": 0.6875,
+      "paired_suspect_id": 30,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 94,
+      "annotation_id": 1729,
+      "image_id": 172,
+      "file_name": "images/000171.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        717.92,
+        248.5,
+        32.680000000000064,
+        79.69999999999999
+      ],
+      "area_fraction": 0.0063539129586260845,
+      "sam3_score": 0.7812,
+      "paired_suspect_id": 1736,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 95,
+      "annotation_id": 138,
+      "image_id": 30,
+      "file_name": "images/000029.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        214.83,
+        412.13,
+        16.589999999999975,
+        23.689999999999998
+      ],
+      "area_fraction": 0.0009587653688524575,
+      "sam3_score": 0.6602,
+      "paired_suspect_id": 142,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 96,
+      "annotation_id": 2388,
+      "image_id": 260,
+      "file_name": "images/000259.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        672.13,
+        270.0,
+        39.66999999999996,
+        122.13999999999999
+      ],
+      "area_fraction": 0.011820096116315364,
+      "sam3_score": 0.9297,
+      "paired_suspect_id": 2392,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 97,
+      "annotation_id": 3836,
+      "image_id": 607,
+      "file_name": "images/000606.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        530.85,
+        339.45,
+        13.049999999999955,
+        32.420000000000016
+      ],
+      "area_fraction": 0.0010321062646369992,
+      "sam3_score": 0.6172,
+      "paired_suspect_id": 3834,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 98,
+      "annotation_id": 2612,
+      "image_id": 293,
+      "file_name": "images/000292.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        124.51,
+        186.72,
+        90.52,
+        247.86999999999998
+      ],
+      "area_fraction": 0.05473553961748633,
+      "sam3_score": 0.9648,
+      "paired_suspect_id": 2620,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 99,
+      "annotation_id": 2377,
+      "image_id": 258,
+      "file_name": "images/000257.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        815.93,
+        285.04,
+        39.48000000000002,
+        96.87
+      ],
+      "area_fraction": 0.009329692622950823,
+      "sam3_score": 0.8945,
+      "paired_suspect_id": 2375,
+      "pair_source": "same_image"
+    },
+    {
+      "group": "control",
+      "rank": 100,
+      "annotation_id": 114,
+      "image_id": 29,
+      "file_name": "images/000028.jpg",
+      "width": 854,
+      "height": 480,
+      "bbox": [
+        670.32,
+        299.57,
+        18.789999999999964,
+        41.139999999999986
+      ],
+      "area_fraction": 0.0018857840554254446,
+      "sam3_score": 0.8477,
+      "paired_suspect_id": 115,
+      "pair_source": "same_image"
+    }
+  ]
+}
