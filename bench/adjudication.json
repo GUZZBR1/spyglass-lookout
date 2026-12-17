@@ -1,0 +1,3008 @@
+{
+  "adjudicated_utc": "2026-12-17T22:37:45.790605+00:00",
+  "method": "visual, blinded suspect/control (seed 7 shuffle), 10 contact sheets x20, same crop+red rectangle as model, before Molmo3 inference",
+  "labels_by_code": {
+    "B001": "real",
+    "B002": "unsure",
+    "B003": "real",
+    "B004": "real",
+    "B005": "unsure",
+    "B006": "real",
+    "B007": "real",
+    "B008": "real",
+    "B009": "real",
+    "B010": "real",
+    "B011": "real",
+    "B012": "unsure",
+    "B013": "unsure",
+    "B014": "real",
+    "B015": "real",
+    "B016": "unsure",
+    "B017": "unsure",
+    "B018": "real",
+    "B019": "real",
+    "B020": "unsure",
+    "B021": "unsure",
+    "B022": "real",
+    "B023": "real",
+    "B024": "unsure",
+    "B025": "unsure",
+    "B026": "real",
+    "B027": "real",
+    "B028": "real",
+    "B029": "real",
+    "B030": "unsure",
+    "B031": "real",
+    "B032": "real",
+    "B033": "real",
+    "B034": "real",
+    "B035": "real",
+    "B036": "real",
+    "B037": "unsure",
+    "B038": "real",
+    "B039": "real",
+    "B040": "real",
+    "B041": "real",
+    "B042": "real",
+    "B043": "error",
+    "B044": "real",
+    "B045": "unsure",
+    "B046": "real",
+    "B047": "real",
+    "B048": "real",
+    "B049": "real",
+    "B050": "error",
+    "B051": "real",
+    "B052": "real",
+    "B053": "real",
+    "B054": "real",
+    "B055": "real",
+    "B056": "unsure",
+    "B057": "real",
+    "B058": "real",
+    "B059": "unsure",
+    "B060": "unsure",
+    "B061": "real",
+    "B062": "unsure",
+    "B063": "real",
+    "B064": "unsure",
+    "B065": "real",
+    "B066": "real",
+    "B067": "real",
+    "B068": "real",
+    "B069": "real",
+    "B070": "real",
+    "B071": "real",
+    "B072": "real",
+    "B073": "real",
+    "B074": "real",
+    "B075": "error",
+    "B076": "real",
+    "B077": "real",
+    "B078": "real",
+    "B079": "real",
+    "B080": "unsure",
+    "B081": "unsure",
+    "B082": "unsure",
+    "B083": "real",
+    "B084": "real",
+    "B085": "real",
+    "B086": "real",
+    "B087": "real",
+    "B088": "real",
+    "B089": "unsure",
+    "B090": "unsure",
+    "B091": "real",
+    "B092": "real",
+    "B093": "real",
+    "B094": "real",
+    "B095": "unsure",
+    "B096": "real",
+    "B097": "error",
+    "B098": "unsure",
+    "B099": "real",
+    "B100": "real",
+    "B101": "real",
+    "B102": "real",
+    "B103": "real",
+    "B104": "real",
+    "B105": "unsure",
+    "B106": "real",
+    "B107": "real",
+    "B108": "unsure",
+    "B109": "error",
+    "B110": "unsure",
+    "B111": "real",
+    "B112": "unsure",
+    "B113": "unsure",
+    "B114": "real",
+    "B115": "real",
+    "B116": "unsure",
+    "B117": "unsure",
+    "B118": "unsure",
+    "B119": "unsure",
+    "B120": "unsure",
+    "B121": "real",
+    "B122": "real",
+    "B123": "real",
+    "B124": "unsure",
+    "B125": "real",
+    "B126": "real",
+    "B127": "unsure",
+    "B128": "unsure",
+    "B129": "real",
+    "B130": "unsure",
+    "B131": "unsure",
+    "B132": "unsure",
+    "B133": "real",
+    "B134": "unsure",
+    "B135": "real",
+    "B136": "real",
+    "B137": "real",
+    "B138": "real",
+    "B139": "unsure",
+    "B140": "real",
+    "B141": "real",
+    "B142": "real",
+    "B143": "unsure",
+    "B144": "real",
+    "B145": "real",
+    "B146": "real",
+    "B147": "error",
+    "B148": "unsure",
+    "B149": "real",
+    "B150": "real",
+    "B151": "real",
+    "B152": "real",
+    "B153": "real",
+    "B154": "unsure",
+    "B155": "real",
+    "B156": "unsure",
+    "B157": "real",
+    "B158": "unsure",
+    "B159": "real",
+    "B160": "unsure",
+    "B161": "real",
+    "B162": "real",
+    "B163": "real",
+    "B164": "unsure",
+    "B165": "real",
+    "B166": "unsure",
+    "B167": "real",
+    "B168": "real",
+    "B169": "real",
+    "B170": "real",
+    "B171": "real",
+    "B172": "real",
+    "B173": "real",
+    "B174": "real",
+    "B175": "real",
+    "B176": "unsure",
+    "B177": "real",
+    "B178": "real",
+    "B179": "unsure",
+    "B180": "real",
+    "B181": "unsure",
+    "B182": "unsure",
+    "B183": "real",
+    "B184": "real",
+    "B185": "real",
+    "B186": "unsure",
+    "B187": "unsure",
+    "B188": "real",
+    "B189": "real",
+    "B190": "unsure",
+    "B191": "unsure",
+    "B192": "real",
+    "B193": "unsure",
+    "B194": "real",
+    "B195": "unsure",
+    "B196": "unsure",
+    "B197": "real",
+    "B198": "real",
+    "B199": "real",
+    "B200": "unsure"
+  },
+  "items": [
+    {
+      "code": "B001",
+      "group": "suspect",
+      "rank": 29,
+      "annotation_id": 425,
+      "crop_box": [
+        392.525,
+        167.10500000000002,
+        552.525,
+        327.105
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B002",
+      "group": "suspect",
+      "rank": 5,
+      "annotation_id": 2243,
+      "crop_box": [
+        202.66999999999996,
+        243.445,
+        362.66999999999996,
+        403.445
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B003",
+      "group": "suspect",
+      "rank": 42,
+      "annotation_id": 1823,
+      "crop_box": [
+        360.445,
+        168.075,
+        520.4449999999999,
+        328.075
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B004",
+      "group": "control",
+      "rank": 69,
+      "annotation_id": 3859,
+      "crop_box": [
+        163.63000000000005,
+        228.66000000000008,
+        414.96999999999997,
+        480.0
+      ],
+      "scale": 2.0317460317460316,
+      "adjudication": "real"
+    },
+    {
+      "code": "B005",
+      "group": "suspect",
+      "rank": 82,
+      "annotation_id": 2238,
+      "crop_box": [
+        190.23000000000002,
+        242.44,
+        350.23,
+        402.44
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B006",
+      "group": "control",
+      "rank": 3,
+      "annotation_id": 2393,
+      "crop_box": [
+        373.39499999999987,
+        153.3499999999999,
+        657.4350000000001,
+        437.3900000000001
+      ],
+      "scale": 1.8028169014084507,
+      "adjudication": "real"
+    },
+    {
+      "code": "B007",
+      "group": "control",
+      "rank": 21,
+      "annotation_id": 2381,
+      "crop_box": [
+        306.08000000000004,
+        0,
+        854.0,
+        480
+      ],
+      "scale": 0.9343065693430657,
+      "adjudication": "real"
+    },
+    {
+      "code": "B008",
+      "group": "control",
+      "rank": 58,
+      "annotation_id": 1171,
+      "crop_box": [
+        159.64999999999998,
+        8.279999999999973,
+        631.37,
+        480.0
+      ],
+      "scale": 1.0847457627118644,
+      "adjudication": "real"
+    },
+    {
+      "code": "B009",
+      "group": "suspect",
+      "rank": 14,
+      "annotation_id": 3358,
+      "crop_box": [
+        326.42,
+        289.20000000000005,
+        486.42,
+        449.20000000000005
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B010",
+      "group": "suspect",
+      "rank": 65,
+      "annotation_id": 1570,
+      "crop_box": [
+        246.20500000000004,
+        177.85500000000002,
+        406.20500000000004,
+        337.855
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B011",
+      "group": "control",
+      "rank": 22,
+      "annotation_id": 4941,
+      "crop_box": [
+        438.79999999999995,
+        168.76999999999998,
+        598.8,
+        328.77
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B012",
+      "group": "suspect",
+      "rank": 87,
+      "annotation_id": 2401,
+      "crop_box": [
+        0,
+        174.15,
+        160,
+        334.15
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B013",
+      "group": "suspect",
+      "rank": 7,
+      "annotation_id": 1221,
+      "crop_box": [
+        70.945,
+        0,
+        230.945,
+        160
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B014",
+      "group": "suspect",
+      "rank": 68,
+      "annotation_id": 1782,
+      "crop_box": [
+        341.65999999999997,
+        149.19,
+        501.65999999999997,
+        309.19
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B015",
+      "group": "suspect",
+      "rank": 76,
+      "annotation_id": 4787,
+      "crop_box": [
+        353.98,
+        191.125,
+        513.98,
+        351.125
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B016",
+      "group": "suspect",
+      "rank": 4,
+      "annotation_id": 2384,
+      "crop_box": [
+        8.340000000000003,
+        203.5,
+        168.34,
+        363.5
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B017",
+      "group": "suspect",
+      "rank": 95,
+      "annotation_id": 142,
+      "crop_box": [
+        0,
+        320,
+        160,
+        480
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B018",
+      "group": "control",
+      "rank": 6,
+      "annotation_id": 17,
+      "crop_box": [
+        343.12,
+        107.21000000000006,
+        558.28,
+        322.37
+      ],
+      "scale": 2.3813953488372093,
+      "adjudication": "real"
+    },
+    {
+      "code": "B019",
+      "group": "suspect",
+      "rank": 30,
+      "annotation_id": 50,
+      "crop_box": [
+        440.395,
+        216.82999999999998,
+        600.395,
+        376.83
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B020",
+      "group": "control",
+      "rank": 97,
+      "annotation_id": 3836,
+      "crop_box": [
+        440.11499999999995,
+        258.3999999999999,
+        634.635,
+        452.92
+      ],
+      "scale": 2.6391752577319587,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B021",
+      "group": "control",
+      "rank": 15,
+      "annotation_id": 4952,
+      "crop_box": [
+        42.1400000000001,
+        0,
+        854.0,
+        480
+      ],
+      "scale": 0.6305418719211823,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B022",
+      "group": "suspect",
+      "rank": 26,
+      "annotation_id": 3048,
+      "crop_box": [
+        402.355,
+        191.59500000000003,
+        562.355,
+        351.595
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B023",
+      "group": "control",
+      "rank": 29,
+      "annotation_id": 417,
+      "crop_box": [
+        0,
+        127.52499999999998,
+        279.6600000000001,
+        407.18500000000006
+      ],
+      "scale": 1.8285714285714285,
+      "adjudication": "real"
+    },
+    {
+      "code": "B024",
+      "group": "suspect",
+      "rank": 2,
+      "annotation_id": 46,
+      "crop_box": [
+        379.03999999999996,
+        215.52499999999998,
+        539.04,
+        375.525
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B025",
+      "group": "suspect",
+      "rank": 34,
+      "annotation_id": 4826,
+      "crop_box": [
+        687.86,
+        210.95499999999998,
+        847.86,
+        370.955
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B026",
+      "group": "suspect",
+      "rank": 67,
+      "annotation_id": 1845,
+      "crop_box": [
+        187.62,
+        173.14000000000001,
+        347.62,
+        333.14
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B027",
+      "group": "suspect",
+      "rank": 33,
+      "annotation_id": 3600,
+      "crop_box": [
+        462.4849999999999,
+        239.28500000000003,
+        622.4849999999999,
+        399.285
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B028",
+      "group": "control",
+      "rank": 16,
+      "annotation_id": 1127,
+      "crop_box": [
+        130.925,
+        188.21000000000004,
+        330.48499999999996,
+        387.77
+      ],
+      "scale": 2.56,
+      "adjudication": "real"
+    },
+    {
+      "code": "B029",
+      "group": "control",
+      "rank": 99,
+      "annotation_id": 2377,
+      "crop_box": [
+        272.78,
+        0,
+        854.0,
+        480
+      ],
+      "scale": 0.8797250859106529,
+      "adjudication": "real"
+    },
+    {
+      "code": "B030",
+      "group": "control",
+      "rank": 59,
+      "annotation_id": 4184,
+      "crop_box": [
+        0,
+        54.95999999999981,
+        425.0400000000002,
+        480.0
+      ],
+      "scale": 1.2018779342723005,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B031",
+      "group": "control",
+      "rank": 14,
+      "annotation_id": 3357,
+      "crop_box": [
+        177.7500000000001,
+        152.82000000000016,
+        504.92999999999995,
+        480.0
+      ],
+      "scale": 1.5609756097560976,
+      "adjudication": "real"
+    },
+    {
+      "code": "B032",
+      "group": "control",
+      "rank": 82,
+      "annotation_id": 2240,
+      "crop_box": [
+        0,
+        0,
+        522.9600000000002,
+        480
+      ],
+      "scale": 0.9808429118773946,
+      "adjudication": "real"
+    },
+    {
+      "code": "B033",
+      "group": "control",
+      "rank": 31,
+      "annotation_id": 3534,
+      "crop_box": [
+        360.575,
+        220.78999999999996,
+        520.575,
+        380.78999999999996
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B034",
+      "group": "control",
+      "rank": 81,
+      "annotation_id": 45,
+      "crop_box": [
+        380.595,
+        230.45500000000004,
+        540.595,
+        390.45500000000004
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B035",
+      "group": "control",
+      "rank": 88,
+      "annotation_id": 532,
+      "crop_box": [
+        0,
+        0,
+        583.3799999999999,
+        480
+      ],
+      "scale": 0.8782161234991424,
+      "adjudication": "real"
+    },
+    {
+      "code": "B036",
+      "group": "control",
+      "rank": 33,
+      "annotation_id": 3605,
+      "crop_box": [
+        495.815,
+        213.97999999999996,
+        720.4549999999999,
+        438.61999999999995
+      ],
+      "scale": 2.2755555555555556,
+      "adjudication": "real"
+    },
+    {
+      "code": "B037",
+      "group": "control",
+      "rank": 80,
+      "annotation_id": 162,
+      "crop_box": [
+        143.04,
+        320,
+        303.03999999999996,
+        480
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B038",
+      "group": "control",
+      "rank": 95,
+      "annotation_id": 138,
+      "crop_box": [
+        143.125,
+        320,
+        303.125,
+        480
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B039",
+      "group": "suspect",
+      "rank": 73,
+      "annotation_id": 3198,
+      "crop_box": [
+        469.605,
+        239.885,
+        629.605,
+        399.885
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B040",
+      "group": "suspect",
+      "rank": 48,
+      "annotation_id": 1136,
+      "crop_box": [
+        156.14499999999998,
+        146.35000000000002,
+        316.145,
+        306.35
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B041",
+      "group": "suspect",
+      "rank": 38,
+      "annotation_id": 2568,
+      "crop_box": [
+        308.255,
+        192.75,
+        468.255,
+        352.75
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B042",
+      "group": "control",
+      "rank": 79,
+      "annotation_id": 1424,
+      "crop_box": [
+        0,
+        0,
+        854,
+        480
+      ],
+      "scale": 0.5995316159250585,
+      "adjudication": "real"
+    },
+    {
+      "code": "B043",
+      "group": "suspect",
+      "rank": 1,
+      "annotation_id": 3002,
+      "crop_box": [
+        0,
+        232.34000000000003,
+        160,
+        392.34000000000003
+      ],
+      "scale": 3.2,
+      "adjudication": "error"
+    },
+    {
+      "code": "B044",
+      "group": "control",
+      "rank": 40,
+      "annotation_id": 4948,
+      "crop_box": [
+        25.910000000000025,
+        165.49500000000006,
+        296.33,
+        435.915
+      ],
+      "scale": 1.8892988929889298,
+      "adjudication": "real"
+    },
+    {
+      "code": "B045",
+      "group": "suspect",
+      "rank": 43,
+      "annotation_id": 3182,
+      "crop_box": [
+        644.1,
+        285.675,
+        804.1,
+        445.675
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B046",
+      "group": "suspect",
+      "rank": 70,
+      "annotation_id": 3187,
+      "crop_box": [
+        157.89,
+        240.25,
+        317.89,
+        400.25
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B047",
+      "group": "suspect",
+      "rank": 84,
+      "annotation_id": 3829,
+      "crop_box": [
+        315.635,
+        261.95500000000004,
+        475.635,
+        421.95500000000004
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B048",
+      "group": "control",
+      "rank": 52,
+      "annotation_id": 244,
+      "crop_box": [
+        0,
+        0,
+        854,
+        480
+      ],
+      "scale": 0.5995316159250585,
+      "adjudication": "real"
+    },
+    {
+      "code": "B049",
+      "group": "control",
+      "rank": 13,
+      "annotation_id": 2915,
+      "crop_box": [
+        0,
+        0,
+        854,
+        480
+      ],
+      "scale": 0.5995316159250585,
+      "adjudication": "real"
+    },
+    {
+      "code": "B050",
+      "group": "control",
+      "rank": 11,
+      "annotation_id": 1140,
+      "crop_box": [
+        141.37499999999994,
+        137.33999999999992,
+        484.035,
+        480.0
+      ],
+      "scale": 1.4927113702623906,
+      "adjudication": "error"
+    },
+    {
+      "code": "B051",
+      "group": "control",
+      "rank": 24,
+      "annotation_id": 1257,
+      "crop_box": [
+        68.90499999999992,
+        48.944999999999936,
+        452.00500000000005,
+        432.0450000000001
+      ],
+      "scale": 1.3333333333333333,
+      "adjudication": "real"
+    },
+    {
+      "code": "B052",
+      "group": "control",
+      "rank": 70,
+      "annotation_id": 3188,
+      "crop_box": [
+        0,
+        173.10000000000014,
+        306.89999999999986,
+        480.0
+      ],
+      "scale": 1.6677524429967427,
+      "adjudication": "real"
+    },
+    {
+      "code": "B053",
+      "group": "control",
+      "rank": 4,
+      "annotation_id": 2382,
+      "crop_box": [
+        234.185,
+        0,
+        849.3650000000002,
+        480
+      ],
+      "scale": 0.832520325203252,
+      "adjudication": "real"
+    },
+    {
+      "code": "B054",
+      "group": "control",
+      "rank": 86,
+      "annotation_id": 4264,
+      "crop_box": [
+        316.0949999999999,
+        164.81999999999988,
+        590.7750000000001,
+        439.50000000000006
+      ],
+      "scale": 1.8618181818181818,
+      "adjudication": "real"
+    },
+    {
+      "code": "B055",
+      "group": "control",
+      "rank": 53,
+      "annotation_id": 2389,
+      "crop_box": [
+        297.78499999999997,
+        86.27999999999997,
+        691.505,
+        480.0
+      ],
+      "scale": 1.299492385786802,
+      "adjudication": "real"
+    },
+    {
+      "code": "B056",
+      "group": "suspect",
+      "rank": 80,
+      "annotation_id": 160,
+      "crop_box": [
+        153.465,
+        320,
+        313.46500000000003,
+        480
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B057",
+      "group": "control",
+      "rank": 83,
+      "annotation_id": 3006,
+      "crop_box": [
+        41.64500000000001,
+        227.96000000000004,
+        247.92499999999998,
+        434.24
+      ],
+      "scale": 2.473429951690821,
+      "adjudication": "real"
+    },
+    {
+      "code": "B058",
+      "group": "suspect",
+      "rank": 69,
+      "annotation_id": 3860,
+      "crop_box": [
+        74.465,
+        260.425,
+        234.465,
+        420.425
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B059",
+      "group": "suspect",
+      "rank": 56,
+      "annotation_id": 3652,
+      "crop_box": [
+        554.61,
+        320,
+        714.61,
+        480
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B060",
+      "group": "suspect",
+      "rank": 99,
+      "annotation_id": 2375,
+      "crop_box": [
+        181.53999999999996,
+        203.46000000000004,
+        341.53999999999996,
+        363.46000000000004
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B061",
+      "group": "control",
+      "rank": 64,
+      "annotation_id": 2944,
+      "crop_box": [
+        391.71,
+        148.82,
+        680.79,
+        437.90000000000003
+      ],
+      "scale": 1.7716262975778547,
+      "adjudication": "real"
+    },
+    {
+      "code": "B062",
+      "group": "suspect",
+      "rank": 91,
+      "annotation_id": 1219,
+      "crop_box": [
+        217.255,
+        151.755,
+        377.255,
+        311.755
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B063",
+      "group": "control",
+      "rank": 66,
+      "annotation_id": 4108,
+      "crop_box": [
+        84.42499999999995,
+        0,
+        583.0250000000001,
+        480
+      ],
+      "scale": 1.0260521042084167,
+      "adjudication": "real"
+    },
+    {
+      "code": "B064",
+      "group": "suspect",
+      "rank": 36,
+      "annotation_id": 2245,
+      "crop_box": [
+        481.47,
+        237.83000000000004,
+        641.47,
+        397.83000000000004
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B065",
+      "group": "suspect",
+      "rank": 52,
+      "annotation_id": 237,
+      "crop_box": [
+        251.07,
+        184.08000000000004,
+        411.07,
+        344.08000000000004
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B066",
+      "group": "suspect",
+      "rank": 92,
+      "annotation_id": 225,
+      "crop_box": [
+        246.63,
+        176.555,
+        406.63,
+        336.555
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B067",
+      "group": "control",
+      "rank": 56,
+      "annotation_id": 3651,
+      "crop_box": [
+        461.25000000000017,
+        192.12000000000023,
+        749.1299999999999,
+        480.0
+      ],
+      "scale": 1.7777777777777777,
+      "adjudication": "real"
+    },
+    {
+      "code": "B068",
+      "group": "suspect",
+      "rank": 11,
+      "annotation_id": 1144,
+      "crop_box": [
+        178.945,
+        172.01500000000001,
+        338.945,
+        332.015
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B069",
+      "group": "control",
+      "rank": 1,
+      "annotation_id": 3001,
+      "crop_box": [
+        0,
+        0,
+        854,
+        480
+      ],
+      "scale": 0.5995316159250585,
+      "adjudication": "real"
+    },
+    {
+      "code": "B070",
+      "group": "suspect",
+      "rank": 71,
+      "annotation_id": 3813,
+      "crop_box": [
+        424.28,
+        180.815,
+        584.28,
+        340.815
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B071",
+      "group": "suspect",
+      "rank": 51,
+      "annotation_id": 1156,
+      "crop_box": [
+        263.31,
+        170.76,
+        423.31,
+        330.76
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B072",
+      "group": "control",
+      "rank": 76,
+      "annotation_id": 4788,
+      "crop_box": [
+        168.825,
+        37.19999999999993,
+        611.625,
+        480.0
+      ],
+      "scale": 1.1557562076749435,
+      "adjudication": "real"
+    },
+    {
+      "code": "B073",
+      "group": "control",
+      "rank": 46,
+      "annotation_id": 4593,
+      "crop_box": [
+        203.05999999999995,
+        0,
+        854.0,
+        480
+      ],
+      "scale": 0.7864823348694316,
+      "adjudication": "real"
+    },
+    {
+      "code": "B074",
+      "group": "suspect",
+      "rank": 85,
+      "annotation_id": 2445,
+      "crop_box": [
+        386.925,
+        272.31,
+        546.925,
+        432.31
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B075",
+      "group": "suspect",
+      "rank": 28,
+      "annotation_id": 3671,
+      "crop_box": [
+        174.49,
+        276.53499999999997,
+        334.49,
+        436.53499999999997
+      ],
+      "scale": 3.2,
+      "adjudication": "error"
+    },
+    {
+      "code": "B076",
+      "group": "control",
+      "rank": 36,
+      "annotation_id": 2239,
+      "crop_box": [
+        85.05500000000006,
+        212.25000000000006,
+        327.0949999999999,
+        454.2899999999999
+      ],
+      "scale": 2.115702479338843,
+      "adjudication": "real"
+    },
+    {
+      "code": "B077",
+      "group": "suspect",
+      "rank": 100,
+      "annotation_id": 115,
+      "crop_box": [
+        0,
+        206.91999999999996,
+        160,
+        366.91999999999996
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B078",
+      "group": "control",
+      "rank": 90,
+      "annotation_id": 4170,
+      "crop_box": [
+        0,
+        0,
+        854,
+        480
+      ],
+      "scale": 0.5995316159250585,
+      "adjudication": "real"
+    },
+    {
+      "code": "B079",
+      "group": "control",
+      "rank": 19,
+      "annotation_id": 4571,
+      "crop_box": [
+        288.8599999999999,
+        0,
+        854.0,
+        480
+      ],
+      "scale": 0.9045936395759717,
+      "adjudication": "real"
+    },
+    {
+      "code": "B080",
+      "group": "suspect",
+      "rank": 46,
+      "annotation_id": 4596,
+      "crop_box": [
+        350.58500000000004,
+        271.66499999999996,
+        510.58500000000004,
+        431.66499999999996
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B081",
+      "group": "suspect",
+      "rank": 60,
+      "annotation_id": 1989,
+      "crop_box": [
+        311.735,
+        133.01999999999998,
+        471.735,
+        293.02
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B082",
+      "group": "suspect",
+      "rank": 3,
+      "annotation_id": 2395,
+      "crop_box": [
+        227.95500000000004,
+        204.0,
+        387.95500000000004,
+        364.0
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B083",
+      "group": "control",
+      "rank": 7,
+      "annotation_id": 1220,
+      "crop_box": [
+        0,
+        0,
+        854,
+        480
+      ],
+      "scale": 0.5995316159250585,
+      "adjudication": "real"
+    },
+    {
+      "code": "B084",
+      "group": "suspect",
+      "rank": 50,
+      "annotation_id": 3742,
+      "crop_box": [
+        365.61,
+        302.72,
+        525.61,
+        462.72
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B085",
+      "group": "control",
+      "rank": 25,
+      "annotation_id": 150,
+      "crop_box": [
+        337.44999999999993,
+        224.39999999999986,
+        593.0500000000001,
+        480.0
+      ],
+      "scale": 2.0,
+      "adjudication": "real"
+    },
+    {
+      "code": "B086",
+      "group": "control",
+      "rank": 26,
+      "annotation_id": 3049,
+      "crop_box": [
+        189.9249999999999,
+        203.97999999999985,
+        400.76500000000016,
+        414.8200000000001
+      ],
+      "scale": 2.4265402843601898,
+      "adjudication": "real"
+    },
+    {
+      "code": "B087",
+      "group": "control",
+      "rank": 73,
+      "annotation_id": 3203,
+      "crop_box": [
+        439.77000000000004,
+        248.61000000000007,
+        614.97,
+        423.81
+      ],
+      "scale": 2.9257142857142857,
+      "adjudication": "real"
+    },
+    {
+      "code": "B088",
+      "group": "control",
+      "rank": 100,
+      "annotation_id": 114,
+      "crop_box": [
+        556.2950000000001,
+        196.72000000000003,
+        803.135,
+        443.55999999999995
+      ],
+      "scale": 2.0728744939271255,
+      "adjudication": "real"
+    },
+    {
+      "code": "B089",
+      "group": "suspect",
+      "rank": 40,
+      "annotation_id": 4955,
+      "crop_box": [
+        354.82,
+        198.25,
+        514.8199999999999,
+        358.25
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B090",
+      "group": "suspect",
+      "rank": 8,
+      "annotation_id": 3011,
+      "crop_box": [
+        365.365,
+        244.53500000000003,
+        525.365,
+        404.535
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B091",
+      "group": "control",
+      "rank": 18,
+      "annotation_id": 422,
+      "crop_box": [
+        208.66000000000003,
+        0,
+        702.1600000000001,
+        480
+      ],
+      "scale": 1.0364372469635628,
+      "adjudication": "real"
+    },
+    {
+      "code": "B092",
+      "group": "control",
+      "rank": 85,
+      "annotation_id": 2446,
+      "crop_box": [
+        215.39999999999998,
+        191.27999999999997,
+        504.12,
+        480.0
+      ],
+      "scale": 1.7716262975778547,
+      "adjudication": "real"
+    },
+    {
+      "code": "B093",
+      "group": "suspect",
+      "rank": 90,
+      "annotation_id": 4171,
+      "crop_box": [
+        280.98,
+        235.88,
+        440.98,
+        395.88
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B094",
+      "group": "suspect",
+      "rank": 61,
+      "annotation_id": 4958,
+      "crop_box": [
+        286.05,
+        204.46000000000004,
+        446.05,
+        364.46000000000004
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B095",
+      "group": "control",
+      "rank": 63,
+      "annotation_id": 2333,
+      "crop_box": [
+        388.515,
+        274.91499999999996,
+        548.515,
+        434.91499999999996
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B096",
+      "group": "control",
+      "rank": 65,
+      "annotation_id": 1562,
+      "crop_box": [
+        225.58999999999992,
+        178.9199999999999,
+        388.55000000000007,
+        341.88000000000005
+      ],
+      "scale": 3.1411042944785277,
+      "adjudication": "real"
+    },
+    {
+      "code": "B097",
+      "group": "suspect",
+      "rank": 9,
+      "annotation_id": 3290,
+      "crop_box": [
+        60.25999999999999,
+        320,
+        220.26,
+        480
+      ],
+      "scale": 3.2,
+      "adjudication": "error"
+    },
+    {
+      "code": "B098",
+      "group": "suspect",
+      "rank": 59,
+      "annotation_id": 4183,
+      "crop_box": [
+        291.5,
+        232.12,
+        451.5,
+        392.12
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B099",
+      "group": "control",
+      "rank": 74,
+      "annotation_id": 1933,
+      "crop_box": [
+        0,
+        0,
+        854,
+        480
+      ],
+      "scale": 0.5995316159250585,
+      "adjudication": "real"
+    },
+    {
+      "code": "B100",
+      "group": "control",
+      "rank": 34,
+      "annotation_id": 4827,
+      "crop_box": [
+        324.2850000000001,
+        185.3350000000001,
+        598.545,
+        459.59499999999997
+      ],
+      "scale": 1.8686131386861313,
+      "adjudication": "real"
+    },
+    {
+      "code": "B101",
+      "group": "control",
+      "rank": 89,
+      "annotation_id": 1134,
+      "crop_box": [
+        50.065,
+        159.47499999999997,
+        304.285,
+        413.695
+      ],
+      "scale": 2.015748031496063,
+      "adjudication": "real"
+    },
+    {
+      "code": "B102",
+      "group": "suspect",
+      "rank": 45,
+      "annotation_id": 3083,
+      "crop_box": [
+        224.615,
+        187.95499999999998,
+        384.615,
+        347.955
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B103",
+      "group": "suspect",
+      "rank": 89,
+      "annotation_id": 1128,
+      "crop_box": [
+        133.88,
+        143.85500000000002,
+        293.88,
+        303.855
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B104",
+      "group": "control",
+      "rank": 51,
+      "annotation_id": 1151,
+      "crop_box": [
+        53.510000000000105,
+        175.7700000000001,
+        345.4699999999999,
+        467.7299999999999
+      ],
+      "scale": 1.7534246575342465,
+      "adjudication": "real"
+    },
+    {
+      "code": "B105",
+      "group": "suspect",
+      "rank": 41,
+      "annotation_id": 2232,
+      "crop_box": [
+        444.06500000000005,
+        201.20499999999998,
+        604.065,
+        361.205
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B106",
+      "group": "control",
+      "rank": 5,
+      "annotation_id": 2241,
+      "crop_box": [
+        98.8550000000001,
+        237.16500000000013,
+        286.9549999999999,
+        425.26499999999993
+      ],
+      "scale": 2.723404255319149,
+      "adjudication": "real"
+    },
+    {
+      "code": "B107",
+      "group": "control",
+      "rank": 68,
+      "annotation_id": 1777,
+      "crop_box": [
+        0,
+        0,
+        854,
+        480
+      ],
+      "scale": 0.5995316159250585,
+      "adjudication": "real"
+    },
+    {
+      "code": "B108",
+      "group": "suspect",
+      "rank": 74,
+      "annotation_id": 1932,
+      "crop_box": [
+        350.39,
+        171.72000000000003,
+        510.39,
+        331.72
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B109",
+      "group": "suspect",
+      "rank": 72,
+      "annotation_id": 3126,
+      "crop_box": [
+        45.605000000000004,
+        261.33500000000004,
+        205.60500000000002,
+        421.33500000000004
+      ],
+      "scale": 3.2,
+      "adjudication": "error"
+    },
+    {
+      "code": "B110",
+      "group": "suspect",
+      "rank": 98,
+      "annotation_id": 2620,
+      "crop_box": [
+        445.595,
+        179.815,
+        605.595,
+        339.815
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B111",
+      "group": "control",
+      "rank": 23,
+      "annotation_id": 3007,
+      "crop_box": [
+        126.25,
+        250.615,
+        286.25,
+        410.615
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B112",
+      "group": "suspect",
+      "rank": 86,
+      "annotation_id": 4258,
+      "crop_box": [
+        289.385,
+        215.40999999999997,
+        449.385,
+        375.40999999999997
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B113",
+      "group": "suspect",
+      "rank": 6,
+      "annotation_id": 18,
+      "crop_box": [
+        393.655,
+        122.87,
+        553.655,
+        282.87
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B114",
+      "group": "control",
+      "rank": 94,
+      "annotation_id": 1729,
+      "crop_box": [
+        375.80000000000007,
+        1.8000000000000682,
+        854.0,
+        480.0
+      ],
+      "scale": 1.068893528183716,
+      "adjudication": "real"
+    },
+    {
+      "code": "B115",
+      "group": "control",
+      "rank": 32,
+      "annotation_id": 4959,
+      "crop_box": [
+        344.375,
+        209.89,
+        504.375,
+        369.89
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B116",
+      "group": "suspect",
+      "rank": 20,
+      "annotation_id": 2385,
+      "crop_box": [
+        84.58499999999998,
+        202.12,
+        244.58499999999998,
+        362.12
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B117",
+      "group": "suspect",
+      "rank": 44,
+      "annotation_id": 3365,
+      "crop_box": [
+        694,
+        255.39499999999998,
+        854,
+        415.395
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B118",
+      "group": "suspect",
+      "rank": 97,
+      "annotation_id": 3834,
+      "crop_box": [
+        328.81,
+        253.82,
+        488.81,
+        413.82
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B119",
+      "group": "suspect",
+      "rank": 22,
+      "annotation_id": 4939,
+      "crop_box": [
+        153.70499999999998,
+        163.04000000000002,
+        313.705,
+        323.04
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B120",
+      "group": "suspect",
+      "rank": 54,
+      "annotation_id": 4835,
+      "crop_box": [
+        275.54499999999996,
+        210.135,
+        435.54499999999996,
+        370.135
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B121",
+      "group": "suspect",
+      "rank": 66,
+      "annotation_id": 4109,
+      "crop_box": [
+        355.59000000000003,
+        242.04000000000002,
+        515.59,
+        402.04
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B122",
+      "group": "control",
+      "rank": 55,
+      "annotation_id": 4076,
+      "crop_box": [
+        363.055,
+        228.74499999999995,
+        568.915,
+        434.60499999999996
+      ],
+      "scale": 2.4854368932038833,
+      "adjudication": "real"
+    },
+    {
+      "code": "B123",
+      "group": "control",
+      "rank": 87,
+      "annotation_id": 2406,
+      "crop_box": [
+        93.06000000000006,
+        0,
+        714.54,
+        480
+      ],
+      "scale": 0.8244766505636071,
+      "adjudication": "real"
+    },
+    {
+      "code": "B124",
+      "group": "suspect",
+      "rank": 78,
+      "annotation_id": 3017,
+      "crop_box": [
+        685.09,
+        265.175,
+        845.09,
+        425.175
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B125",
+      "group": "control",
+      "rank": 60,
+      "annotation_id": 1994,
+      "crop_box": [
+        274.5449999999999,
+        132.25499999999994,
+        453.285,
+        310.99500000000006
+      ],
+      "scale": 2.8603351955307263,
+      "adjudication": "real"
+    },
+    {
+      "code": "B126",
+      "group": "control",
+      "rank": 75,
+      "annotation_id": 44,
+      "crop_box": [
+        312.7049999999999,
+        208.23499999999996,
+        532.365,
+        427.89500000000004
+      ],
+      "scale": 2.327272727272727,
+      "adjudication": "real"
+    },
+    {
+      "code": "B127",
+      "group": "control",
+      "rank": 92,
+      "annotation_id": 230,
+      "crop_box": [
+        389.70000000000016,
+        144.65500000000006,
+        637.2,
+        392.15499999999986
+      ],
+      "scale": 2.064516129032258,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B128",
+      "group": "suspect",
+      "rank": 88,
+      "annotation_id": 523,
+      "crop_box": [
+        0,
+        156.175,
+        160,
+        316.175
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B129",
+      "group": "control",
+      "rank": 27,
+      "annotation_id": 1147,
+      "crop_box": [
+        0,
+        50.15999999999974,
+        429.84000000000026,
+        480.0
+      ],
+      "scale": 1.1906976744186046,
+      "adjudication": "real"
+    },
+    {
+      "code": "B130",
+      "group": "control",
+      "rank": 35,
+      "annotation_id": 2525,
+      "crop_box": [
+        50.80500000000001,
+        204.515,
+        210.805,
+        364.515
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B131",
+      "group": "suspect",
+      "rank": 21,
+      "annotation_id": 2376,
+      "crop_box": [
+        35.03,
+        202.18,
+        195.03,
+        362.18
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B132",
+      "group": "suspect",
+      "rank": 63,
+      "annotation_id": 2330,
+      "crop_box": [
+        293.815,
+        267.33000000000004,
+        453.815,
+        427.33000000000004
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B133",
+      "group": "control",
+      "rank": 54,
+      "annotation_id": 4836,
+      "crop_box": [
+        66.98999999999998,
+        137.20499999999998,
+        390.93000000000006,
+        461.14500000000004
+      ],
+      "scale": 1.5802469135802468,
+      "adjudication": "real"
+    },
+    {
+      "code": "B134",
+      "group": "suspect",
+      "rank": 64,
+      "annotation_id": 2936,
+      "crop_box": [
+        383.21500000000003,
+        198.39,
+        543.215,
+        358.39
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B135",
+      "group": "suspect",
+      "rank": 77,
+      "annotation_id": 2329,
+      "crop_box": [
+        299.33000000000004,
+        320,
+        459.33000000000004,
+        480
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B136",
+      "group": "suspect",
+      "rank": 93,
+      "annotation_id": 30,
+      "crop_box": [
+        618.615,
+        93.875,
+        778.615,
+        253.875
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B137",
+      "group": "control",
+      "rank": 17,
+      "annotation_id": 1133,
+      "crop_box": [
+        121.84499999999997,
+        201.03500000000003,
+        294.705,
+        373.89500000000004
+      ],
+      "scale": 2.959537572254335,
+      "adjudication": "real"
+    },
+    {
+      "code": "B138",
+      "group": "control",
+      "rank": 20,
+      "annotation_id": 2383,
+      "crop_box": [
+        319.90999999999997,
+        147.005,
+        628.85,
+        455.94500000000005
+      ],
+      "scale": 1.656957928802589,
+      "adjudication": "real"
+    },
+    {
+      "code": "B139",
+      "group": "suspect",
+      "rank": 81,
+      "annotation_id": 48,
+      "crop_box": [
+        282.78999999999996,
+        221.13,
+        442.78999999999996,
+        381.13
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B140",
+      "group": "control",
+      "rank": 10,
+      "annotation_id": 4630,
+      "crop_box": [
+        344.49,
+        193.55999999999995,
+        630.9300000000001,
+        480.0
+      ],
+      "scale": 1.78397212543554,
+      "adjudication": "real"
+    },
+    {
+      "code": "B141",
+      "group": "control",
+      "rank": 37,
+      "annotation_id": 128,
+      "crop_box": [
+        342.9649999999999,
+        33.179999999999836,
+        789.7850000000001,
+        480.0
+      ],
+      "scale": 1.145413870246085,
+      "adjudication": "real"
+    },
+    {
+      "code": "B142",
+      "group": "control",
+      "rank": 28,
+      "annotation_id": 3668,
+      "crop_box": [
+        90.06000000000012,
+        266.41000000000014,
+        294.6599999999999,
+        471.00999999999993
+      ],
+      "scale": 2.497560975609756,
+      "adjudication": "real"
+    },
+    {
+      "code": "B143",
+      "group": "suspect",
+      "rank": 53,
+      "annotation_id": 2390,
+      "crop_box": [
+        286.595,
+        204.39999999999998,
+        446.595,
+        364.4
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B144",
+      "group": "control",
+      "rank": 71,
+      "annotation_id": 3814,
+      "crop_box": [
+        512.065,
+        136.62500000000006,
+        769.8849999999999,
+        394.4449999999999
+      ],
+      "scale": 1.9844961240310077,
+      "adjudication": "real"
+    },
+    {
+      "code": "B145",
+      "group": "control",
+      "rank": 77,
+      "annotation_id": 2328,
+      "crop_box": [
+        336.71500000000003,
+        320,
+        496.71500000000003,
+        480
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B146",
+      "group": "suspect",
+      "rank": 17,
+      "annotation_id": 1130,
+      "crop_box": [
+        206.53999999999996,
+        148.415,
+        366.53999999999996,
+        308.41499999999996
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B147",
+      "group": "control",
+      "rank": 41,
+      "annotation_id": 2230,
+      "crop_box": [
+        91.64500000000015,
+        112.60500000000008,
+        453.74499999999995,
+        474.70499999999987
+      ],
+      "scale": 1.4143646408839778,
+      "adjudication": "error"
+    },
+    {
+      "code": "B148",
+      "group": "control",
+      "rank": 93,
+      "annotation_id": 36,
+      "crop_box": [
+        119.01000000000002,
+        0,
+        361.53,
+        242.51999999999992
+      ],
+      "scale": 2.115702479338843,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B149",
+      "group": "suspect",
+      "rank": 96,
+      "annotation_id": 2392,
+      "crop_box": [
+        123.9,
+        208.29000000000002,
+        283.9,
+        368.29
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B150",
+      "group": "suspect",
+      "rank": 49,
+      "annotation_id": 3055,
+      "crop_box": [
+        241.04999999999995,
+        208.46000000000004,
+        401.04999999999995,
+        368.46000000000004
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B151",
+      "group": "control",
+      "rank": 57,
+      "annotation_id": 4751,
+      "crop_box": [
+        245.64499999999998,
+        231.73000000000002,
+        405.645,
+        391.73
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B152",
+      "group": "control",
+      "rank": 49,
+      "annotation_id": 3060,
+      "crop_box": [
+        69.80499999999998,
+        213.075,
+        288.025,
+        431.295
+      ],
+      "scale": 2.3378995433789953,
+      "adjudication": "real"
+    },
+    {
+      "code": "B153",
+      "group": "suspect",
+      "rank": 27,
+      "annotation_id": 1150,
+      "crop_box": [
+        206.255,
+        171.10000000000002,
+        366.255,
+        331.1
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B154",
+      "group": "suspect",
+      "rank": 47,
+      "annotation_id": 3082,
+      "crop_box": [
+        0,
+        186.28999999999996,
+        160,
+        346.28999999999996
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B155",
+      "group": "control",
+      "rank": 44,
+      "annotation_id": 3364,
+      "crop_box": [
+        602.78,
+        211.2,
+        854.0,
+        462.42
+      ],
+      "scale": 2.0317460317460316,
+      "adjudication": "real"
+    },
+    {
+      "code": "B156",
+      "group": "suspect",
+      "rank": 79,
+      "annotation_id": 1441,
+      "crop_box": [
+        300.015,
+        188.89999999999998,
+        460.015,
+        348.9
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B157",
+      "group": "control",
+      "rank": 47,
+      "annotation_id": 3081,
+      "crop_box": [
+        0,
+        0,
+        854,
+        480
+      ],
+      "scale": 0.5995316159250585,
+      "adjudication": "real"
+    },
+    {
+      "code": "B158",
+      "group": "suspect",
+      "rank": 31,
+      "annotation_id": 3527,
+      "crop_box": [
+        129.78,
+        213.695,
+        289.78,
+        373.695
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B159",
+      "group": "control",
+      "rank": 39,
+      "annotation_id": 272,
+      "crop_box": [
+        0,
+        115.14500000000007,
+        306.2999999999999,
+        421.44499999999994
+      ],
+      "scale": 1.673202614379085,
+      "adjudication": "real"
+    },
+    {
+      "code": "B160",
+      "group": "suspect",
+      "rank": 37,
+      "annotation_id": 124,
+      "crop_box": [
+        0,
+        208.79499999999996,
+        160,
+        368.79499999999996
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B161",
+      "group": "control",
+      "rank": 84,
+      "annotation_id": 3825,
+      "crop_box": [
+        293.72,
+        0,
+        854.0,
+        480
+      ],
+      "scale": 0.9126559714795008,
+      "adjudication": "real"
+    },
+    {
+      "code": "B162",
+      "group": "suspect",
+      "rank": 75,
+      "annotation_id": 49,
+      "crop_box": [
+        453.005,
+        214.71000000000004,
+        613.005,
+        374.71000000000004
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B163",
+      "group": "suspect",
+      "rank": 35,
+      "annotation_id": 2528,
+      "crop_box": [
+        474.03,
+        184.01999999999998,
+        634.03,
+        344.02
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B164",
+      "group": "control",
+      "rank": 43,
+      "annotation_id": 3183,
+      "crop_box": [
+        457.2950000000001,
+        304.315,
+        617.2950000000001,
+        464.315
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B165",
+      "group": "suspect",
+      "rank": 12,
+      "annotation_id": 1146,
+      "crop_box": [
+        257.71000000000004,
+        171.07,
+        417.71000000000004,
+        331.07
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B166",
+      "group": "suspect",
+      "rank": 57,
+      "annotation_id": 4753,
+      "crop_box": [
+        530.385,
+        186.64,
+        690.385,
+        346.64
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B167",
+      "group": "control",
+      "rank": 96,
+      "annotation_id": 2388,
+      "crop_box": [
+        121.16000000000008,
+        0,
+        854.0,
+        480
+      ],
+      "scale": 0.6984993178717599,
+      "adjudication": "real"
+    },
+    {
+      "code": "B168",
+      "group": "control",
+      "rank": 98,
+      "annotation_id": 2612,
+      "crop_box": [
+        0,
+        0,
+        854,
+        480
+      ],
+      "scale": 0.5995316159250585,
+      "adjudication": "real"
+    },
+    {
+      "code": "B169",
+      "group": "control",
+      "rank": 72,
+      "annotation_id": 3127,
+      "crop_box": [
+        0,
+        171.30000000000007,
+        308.69999999999993,
+        480.0
+      ],
+      "scale": 1.656957928802589,
+      "adjudication": "real"
+    },
+    {
+      "code": "B170",
+      "group": "control",
+      "rank": 48,
+      "annotation_id": 1135,
+      "crop_box": [
+        37.495000000000005,
+        157.91500000000002,
+        300.355,
+        420.77500000000003
+      ],
+      "scale": 1.946768060836502,
+      "adjudication": "real"
+    },
+    {
+      "code": "B171",
+      "group": "control",
+      "rank": 78,
+      "annotation_id": 3018,
+      "crop_box": [
+        444.91499999999996,
+        265.29499999999996,
+        604.915,
+        425.29499999999996
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B172",
+      "group": "control",
+      "rank": 91,
+      "annotation_id": 1228,
+      "crop_box": [
+        0,
+        0,
+        854,
+        480
+      ],
+      "scale": 0.5995316159250585,
+      "adjudication": "real"
+    },
+    {
+      "code": "B173",
+      "group": "control",
+      "rank": 61,
+      "annotation_id": 4963,
+      "crop_box": [
+        268.12,
+        219.87,
+        428.12,
+        379.87
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B174",
+      "group": "control",
+      "rank": 62,
+      "annotation_id": 365,
+      "crop_box": [
+        18.095,
+        125.655,
+        277.95500000000004,
+        385.515
+      ],
+      "scale": 1.9692307692307693,
+      "adjudication": "real"
+    },
+    {
+      "code": "B175",
+      "group": "suspect",
+      "rank": 58,
+      "annotation_id": 1161,
+      "crop_box": [
+        235.06,
+        270.28,
+        395.06,
+        430.28
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B176",
+      "group": "suspect",
+      "rank": 32,
+      "annotation_id": 4954,
+      "crop_box": [
+        394.135,
+        200.58999999999997,
+        554.135,
+        360.59
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B177",
+      "group": "control",
+      "rank": 45,
+      "annotation_id": 3086,
+      "crop_box": [
+        176.07500000000005,
+        191.815,
+        397.775,
+        413.51499999999993
+      ],
+      "scale": 2.3063063063063063,
+      "adjudication": "real"
+    },
+    {
+      "code": "B178",
+      "group": "suspect",
+      "rank": 16,
+      "annotation_id": 1122,
+      "crop_box": [
+        165.66500000000002,
+        144.615,
+        325.665,
+        304.615
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B179",
+      "group": "control",
+      "rank": 9,
+      "annotation_id": 3291,
+      "crop_box": [
+        0,
+        320,
+        160,
+        480
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B180",
+      "group": "control",
+      "rank": 42,
+      "annotation_id": 1827,
+      "crop_box": [
+        0,
+        67.98500000000007,
+        408.17999999999984,
+        476.1649999999999
+      ],
+      "scale": 1.2518337408312958,
+      "adjudication": "real"
+    },
+    {
+      "code": "B181",
+      "group": "suspect",
+      "rank": 24,
+      "annotation_id": 1256,
+      "crop_box": [
+        138.175,
+        131.72,
+        298.175,
+        291.72
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B182",
+      "group": "suspect",
+      "rank": 62,
+      "annotation_id": 363,
+      "crop_box": [
+        368.995,
+        160.39,
+        528.995,
+        320.39
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B183",
+      "group": "suspect",
+      "rank": 18,
+      "annotation_id": 426,
+      "crop_box": [
+        398.54999999999995,
+        165.92000000000002,
+        558.55,
+        325.92
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B184",
+      "group": "control",
+      "rank": 8,
+      "annotation_id": 3014,
+      "crop_box": [
+        139.325,
+        256.12,
+        299.325,
+        416.12
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B185",
+      "group": "control",
+      "rank": 12,
+      "annotation_id": 1158,
+      "crop_box": [
+        0,
+        88.25999999999988,
+        391.7400000000001,
+        480.0
+      ],
+      "scale": 1.3061224489795917,
+      "adjudication": "real"
+    },
+    {
+      "code": "B186",
+      "group": "suspect",
+      "rank": 23,
+      "annotation_id": 3016,
+      "crop_box": [
+        370.195,
+        244.625,
+        530.1949999999999,
+        404.625
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B187",
+      "group": "suspect",
+      "rank": 10,
+      "annotation_id": 4624,
+      "crop_box": [
+        539.6800000000001,
+        252.615,
+        699.6800000000001,
+        412.615
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B188",
+      "group": "suspect",
+      "rank": 55,
+      "annotation_id": 4074,
+      "crop_box": [
+        257.90999999999997,
+        245.2,
+        417.90999999999997,
+        405.2
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B189",
+      "group": "control",
+      "rank": 30,
+      "annotation_id": 43,
+      "crop_box": [
+        304.15000000000003,
+        219.695,
+        505.93,
+        421.47499999999997
+      ],
+      "scale": 2.5346534653465347,
+      "adjudication": "real"
+    },
+    {
+      "code": "B190",
+      "group": "suspect",
+      "rank": 15,
+      "annotation_id": 4953,
+      "crop_box": [
+        364.90999999999997,
+        198.69,
+        524.91,
+        358.69
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B191",
+      "group": "control",
+      "rank": 50,
+      "annotation_id": 3743,
+      "crop_box": [
+        482.0,
+        108.0,
+        854.0,
+        480.0
+      ],
+      "scale": 1.3763440860215055,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B192",
+      "group": "suspect",
+      "rank": 94,
+      "annotation_id": 1736,
+      "crop_box": [
+        355.94,
+        175.65999999999997,
+        515.94,
+        335.65999999999997
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B193",
+      "group": "suspect",
+      "rank": 25,
+      "annotation_id": 133,
+      "crop_box": [
+        82.725,
+        320,
+        242.725,
+        480
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B194",
+      "group": "control",
+      "rank": 38,
+      "annotation_id": 2570,
+      "crop_box": [
+        461.5450000000002,
+        164.36000000000004,
+        672.9850000000001,
+        375.79999999999995
+      ],
+      "scale": 2.4265402843601898,
+      "adjudication": "real"
+    },
+    {
+      "code": "B195",
+      "group": "suspect",
+      "rank": 19,
+      "annotation_id": 4567,
+      "crop_box": [
+        681.405,
+        197.39999999999998,
+        841.405,
+        357.4
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B196",
+      "group": "suspect",
+      "rank": 13,
+      "annotation_id": 2920,
+      "crop_box": [
+        514.155,
+        200.82999999999998,
+        674.155,
+        360.83
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    },
+    {
+      "code": "B197",
+      "group": "control",
+      "rank": 67,
+      "annotation_id": 1847,
+      "crop_box": [
+        247.54999999999995,
+        172.61,
+        407.54999999999995,
+        332.61
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B198",
+      "group": "control",
+      "rank": 2,
+      "annotation_id": 47,
+      "crop_box": [
+        0,
+        153.72000000000003,
+        326.28,
+        480.0
+      ],
+      "scale": 1.5657492354740061,
+      "adjudication": "real"
+    },
+    {
+      "code": "B199",
+      "group": "suspect",
+      "rank": 39,
+      "annotation_id": 265,
+      "crop_box": [
+        175.73499999999999,
+        176.97500000000002,
+        335.735,
+        336.975
+      ],
+      "scale": 3.2,
+      "adjudication": "real"
+    },
+    {
+      "code": "B200",
+      "group": "suspect",
+      "rank": 83,
+      "annotation_id": 3005,
+      "crop_box": [
+        0,
+        244.03999999999996,
+        160,
+        404.03999999999996
+      ],
+      "scale": 3.2,
+      "adjudication": "unsure"
+    }
+  ]
+}
