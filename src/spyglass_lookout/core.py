@@ -4,7 +4,7 @@ import hashlib, json, math, os, re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 
 def _issue(kind, severity, message, evidence, hypothesis, next_step):
     raw = json.dumps([kind, evidence], sort_keys=True, default=str)
@@ -40,10 +40,19 @@ def _load_coco(p: Path):
     anns = []
     for a in d.get("annotations", []):
         bbox = a.get("bbox")
+        seg_extent = None
+        seg = a.get("segmentation")
+        if isinstance(seg, list):
+            xs, ys = [], []
+            for poly in seg:
+                if isinstance(poly, list) and len(poly) >= 2:
+                    xs += poly[0::2]; ys += poly[1::2]
+            if xs and ys:
+                seg_extent = [min(xs), min(ys), max(xs)-min(xs), max(ys)-min(ys)]
         anns.append({"id": a.get("id"), "image_id": a.get("image_id"),
                      "category": cats.get(a.get("category_id"), str(a.get("category_id"))),
                      "bbox": bbox, "area": a.get("area") or (bbox[2]*bbox[3] if bbox else None),
-                     "segmentation": bool(a.get("segmentation"))})
+                     "segmentation": bool(seg), "seg_extent": seg_extent})
     return {"format": "coco", "source": str(p), "images": images,
             "annotations": anns, "categories": sorted(set(cats.values())), "splits": None}
 
@@ -106,6 +115,13 @@ def containment(inner, outer):
     inter = max(0, min(ix+iw, ox+ow)-max(ix, ox)) * max(0, min(iy+ih, oy+oh)-max(iy, oy))
     return inter/(iw*ih) if iw*ih else 0.0
 
+def overflow(bbox, W, H):
+    """Per-side overflow past the frame edge, in bbox units. {} if inside."""
+    x, y, w, h = bbox
+    ov = {"left": max(0.0, -x), "top": max(0.0, -y),
+          "right": max(0.0, x+w-W), "bottom": max(0.0, y+h-H)}
+    return {k: v for k, v in ov.items() if v > 0}
+
 # ---------- scan ----------
 def scan(ds):
     issues = []
@@ -127,6 +143,34 @@ def scan(ds):
         frac = (a["bbox"][2]*a["bbox"][3])/(W*H)
         ev = {"annotation_id": a["id"], "image": im.get("file"), "category": a["category"],
               "bbox": a["bbox"], "area_fraction": round(frac, 6)}
+        for source, box in (("bbox", a["bbox"]), ("segmentation", a.get("seg_extent"))):
+            if not box: continue
+            ov = overflow(box, W, H)
+            if not ov: continue
+            units = "per_mille_of_frame" if a.get("normalized") else "px"
+            pct = {k: round(100*v/(W if k in ("left", "right") else H), 3) for k, v in ov.items()}
+            max_pct = max(pct.values())
+            clipped = [max(0, box[0]), max(0, box[1]),
+                       max(0, min(box[0]+box[2], W)-max(0, box[0])),
+                       max(0, min(box[1]+box[3], H)-max(0, box[1]))]
+            outside_frac = 1 - (clipped[2]*clipped[3])/(box[2]*box[3]) if box[2]*box[3] else 1.0
+            sev = "medium" if max_pct > 5 or outside_frac > 0.5 else "low"
+            sides = "+".join(ov)
+            issues.append(_issue("out_of_bounds_annotation", sev,
+                f"{a['category']} {source} extends past the {sides} edge "
+                f"(max overflow {max(ov.values()):.2f} {units}, {max_pct:.2f}% of frame)",
+                {**ev, "source": source, "image_size": [W, H], "sides": list(ov),
+                 f"overflow_{units}": {k: round(v, 3) for k, v in ov.items()},
+                 "overflow_pct_of_frame": pct,
+                 "box_area_outside_pct": round(100*outside_frac, 2),
+                 "clipped_bbox": [round(v, 3) for v in clipped]},
+                "Small overflow at one edge: object clipped by the frame (e.g. a person cut off "
+                "at the border) exported without clipping, or rounding in the exporter. Large or "
+                "multi-side overflow: coordinate-transform/export bug — some trainers silently "
+                "clip, others drop or distort the annotation.",
+                "Inspect the border region; decide clip-to-frame vs drop, and fix clipping in "
+                "the exporter so downstream tools see identical geometry."))
+            break  # one OOB issue per annotation; bbox takes precedence over mask extent
         if frac < 0.0005:
             issues.append(_issue("tiny_annotation", "medium", f"Tiny {a['category']} annotation", ev,
                 "Sub-pixel or fragment annotation; likely noise or an object too small to learn from.",
@@ -215,7 +259,8 @@ def inspect_issue(report, issue_id):
                                       "Decide: keep / drop / merge / relabel — record the decision, never edit silently"]}
     raise KeyError(f"issue not found: {issue_id}")
 
-REPAIR = {"empty_images": "tag as explicit negatives or drop, with count reported",
+REPAIR = {"out_of_bounds_annotation": "clip bbox/mask to frame in the exporter, or drop if the object is mostly outside; re-scan",
+          "empty_images": "tag as explicit negatives or drop, with count reported",
           "tiny_annotation": "drop fragment or merge into parent instance",
           "giant_annotation": "relabel as scene/background or split merged instances",
           "duplicate_overlap": "keep highest-confidence instance, record alias",

@@ -31,6 +31,7 @@ lookout repair ./dataset --dry-run       # non-destructive repair plan (never ed
 ```
 
 `scan` finds, deterministically: empty images, tiny/giant annotations,
+out-of-bounds annotations (bbox/mask past the frame edge, overflow in px and % of frame),
 near-duplicate overlaps (IoU ≥ 0.9), cross-class overlaps, nested
 annotations (printed person inside a sign), empty/singleton classes, class
 imbalance, unsplit train=val (inflated validation), and temporal coverage
@@ -56,9 +57,9 @@ after training.
 
 ## Status
 
-v0.1.1 — deterministic core, plus a live scan of a real public dataset
+v0.1.2 — deterministic core, plus a live scan of a real public dataset
 ([Bristol pedestrians](https://huggingface.co/datasets/PascalAkdov/bristol-pedestrians):
-900 images, 5,023 annotations, 368 medium issues) on the
+900 images, 5,023 annotations, 760 issues — 368 medium + 392 low out-of-bounds) on the
 [project page](https://santleme.github.io/spyglass-lookout/), raw report in
 [docs/scan-bristol.json](docs/scan-bristol.json). Semantic verification (a second, independent
 perception model judging suspect annotations) is experimental and gated on

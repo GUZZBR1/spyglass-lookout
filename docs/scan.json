@@ -1,11 +1,11 @@
 {
   "tool": "spyglass-lookout",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "dataset": {
     "format": "coco",
     "source": "examples/sample_coco.json",
     "images": 8,
-    "annotations": 8,
+    "annotations": 9,
     "categories": [
       "car",
       "person",
@@ -13,7 +13,7 @@
       "umbrella"
     ],
     "class_counts": {
-      "person": 4,
+      "person": 5,
       "sign": 1,
       "car": 2,
       "umbrella": 1
@@ -76,6 +76,47 @@
       },
       "hypothesis": "Sub-pixel or fragment annotation; likely noise or an object too small to learn from.",
       "next_step": "Inspect the crop; drop or merge if it is a fragment."
+    },
+    {
+      "id": "4ec9ebc12c",
+      "type": "out_of_bounds_annotation",
+      "severity": "low",
+      "message": "person bbox extends past the right edge (max overflow 40.00 px, 3.12% of frame)",
+      "evidence": {
+        "annotation_id": 9,
+        "image": "frame_005.jpg",
+        "category": "person",
+        "bbox": [
+          1240,
+          120,
+          80,
+          190
+        ],
+        "area_fraction": 0.016493,
+        "source": "bbox",
+        "image_size": [
+          1280,
+          720
+        ],
+        "sides": [
+          "right"
+        ],
+        "overflow_px": {
+          "right": 40
+        },
+        "overflow_pct_of_frame": {
+          "right": 3.125
+        },
+        "box_area_outside_pct": 50.0,
+        "clipped_bbox": [
+          1240,
+          120,
+          40,
+          190
+        ]
+      },
+      "hypothesis": "Small overflow at one edge: object clipped by the frame (e.g. a person cut off at the border) exported without clipping, or rounding in the exporter. Large or multi-side overflow: coordinate-transform/export bug \u2014 some trainers silently clip, others drop or distort the annotation.",
+      "next_step": "Inspect the border region; decide clip-to-frame vs drop, and fix clipping in the exporter so downstream tools see identical geometry."
     },
     {
       "id": "3007894b75",
@@ -155,17 +196,18 @@
     }
   ],
   "summary": {
-    "total_issues": 8,
+    "total_issues": 9,
     "by_severity": {
       "medium": 2,
       "high": 2,
-      "low": 3,
+      "low": 4,
       "info": 1
     },
     "by_type": {
       "empty_images": 1,
       "giant_annotation": 1,
       "tiny_annotation": 1,
+      "out_of_bounds_annotation": 1,
       "duplicate_overlap": 1,
       "nested_annotation": 1,
       "singleton_class": 2,

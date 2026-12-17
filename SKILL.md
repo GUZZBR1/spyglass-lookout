@@ -35,4 +35,5 @@ that shipped with the dataset.
 - Disagreement between models is a hypothesis, not proof of error.
 - Empty images can be valid negatives; ask what they cost and why they exist.
 - train == val means validation metrics are fake. Group-split video by source/time.
+- out_of_bounds_annotation: small single-edge overflow is usually a border-clipped object exported without clipping (clip in the exporter); large/multi-side overflow smells like a coordinate-transform bug.
 - Report precision honestly: issues found ≠ errors confirmed. Inspect a sample.

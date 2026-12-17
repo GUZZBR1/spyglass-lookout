@@ -48,3 +48,37 @@ def test_cli_json_and_exit_codes():
                         str(ROOT / "examples/sample_coco.json"), "--fail-on", "high"],
                        capture_output=True, text=True, env=env)
     assert p.returncode == 1
+
+def test_coco_out_of_bounds_evidence():
+    r = scan(load_dataset(ROOT / "examples/sample_coco.json"))
+    oob = [i for i in r["issues"] if i["type"] == "out_of_bounds_annotation"]
+    assert len(oob) == 1
+    ev = oob[0]["evidence"]
+    assert ev["sides"] == ["right"] and ev["overflow_px"]["right"] == 40
+    assert ev["overflow_pct_of_frame"]["right"] == 3.125
+    assert ev["clipped_bbox"] == [1240, 120, 40, 190]
+    assert "clipped by the frame" in oob[0]["hypothesis"]
+    plan = repair_plan(r)
+    assert any(a["type"] == "out_of_bounds_annotation" and "clip" in a["action"]
+               for a in plan["actions"])
+
+def test_yolo_out_of_bounds_normalized(tmp_path=None):
+    r = scan(load_dataset(ROOT / "examples/yolo"))
+    oob = [i for i in r["issues"] if i["type"] == "out_of_bounds_annotation"]
+    assert len(oob) == 1
+    ev = oob[0]["evidence"]
+    assert ev["sides"] == ["right"]
+    assert abs(ev["overflow_pct_of_frame"]["right"] - 3.0) < 0.01
+    assert "overflow_per_mille_of_frame" in ev
+
+def test_coco_segmentation_out_of_bounds(tmp_path):
+    ds = {"images": [{"id": 1, "file_name": "a.jpg", "width": 100, "height": 100}],
+          "categories": [{"id": 1, "name": "person"}],
+          "annotations": [{"id": 1, "image_id": 1, "category_id": 1,
+                           "bbox": [10, 10, 50, 50],
+                           "segmentation": [[10, 10, 112, 10, 112, 60, 10, 60]]}]}
+    f = tmp_path / "coco.json"; f.write_text(json.dumps(ds))
+    r = scan(load_dataset(f))
+    oob = [i for i in r["issues"] if i["type"] == "out_of_bounds_annotation"]
+    assert len(oob) == 1 and oob[0]["evidence"]["source"] == "segmentation"
+    assert oob[0]["evidence"]["overflow_px"]["right"] == 12
