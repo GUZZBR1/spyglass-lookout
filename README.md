@@ -58,7 +58,8 @@ lookout contrast ./dataset --class person --against poster,statue,reflection,man
 `margin = score(class) − max(score(competitor))`: a low/negative margin means a competing
 concept (poster, statue, reflection, mannequin) explains the region as well as the label —
 the classic represented-person false positive. On Spyglass runs this margin separated real
-from represented people with AUC 0.933 (London) / 0.926 (Brno), 2026-12-18. Lookout never
+from represented people with AUC 0.933 (London) / 0.926 (Brno), 2026-12-18
+(evidence and limits in the [ship log](ship-log.md)). Lookout never
 runs a model: scores are external evidence from a SAM 3 GPU run (Spyglass engine, Colab, your
 pipeline), consumed via `--scores scores.json`:
 
@@ -121,7 +122,7 @@ images when Pillow is present, explicit note when not).
 Exit codes: `0` ok · `1` issues at/above `--fail-on <severity>` · `2` usage/IO error.
 Every command speaks `--json` for agents and plain text for humans.
 
-## Quality loop (experimental, v0.5.0)
+## Quality loop (experimental, since v0.5.0)
 
 Detection is half the job. The loop closes it, with the agent adjudicating
 small verifiable claims and Lookout never editing a dataset:
@@ -149,7 +150,8 @@ lookout prototypes --embeddings embeddings.json --seeds seeds.json --json
   `--trigger margin-negative` also proposes unadjudicated margin<0
   suspects, labelled unconfirmed (measured on Spyglass runs: margin<0 in
   16/44 errors, 0/251 real; remove/relabel under that trigger corrected
-  26/26 flagged errors with zero observed damage — a sample, not a rate).
+  26/26 flagged errors with zero observed damage — a sample, not a rate;
+  [ship log](ship-log.md)).
 - **Prototypes**: external embeddings (e.g. DINO) + adjudicated seeds rank
   a second queue by resemblance to confirmed errors vs real instances
   (Brno precision@20 1.00 with diverse seeds). Fewer than three diverse
@@ -186,7 +188,7 @@ in [SKILL.md](SKILL.md) is
 Machine-readable summary: [llms.txt](llms.txt).
 
 Starter prompt: "Install spyglass-lookout, run `lookout capabilities
---json`, then audit <dataset>: scan, inspect the high-severity issues
+--json`, then audit YOUR_DATASET: scan, inspect the high-severity issues
 visually, and report confirmed errors separately from unconfirmed
 suspects. Do not modify the dataset." 
 
