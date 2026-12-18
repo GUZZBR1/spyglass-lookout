@@ -1,30 +1,28 @@
 """lookout CLI: agent-first, structured JSON, stable exit codes.
 
-Exit codes: 0 ok · 1 issues at/above --fail-on severity (with --baseline:
-only NEW issues count) · 2 usage/IO error.
+Exit codes: 0 ok · 1 issues at/above --fail-on severity · 2 usage/IO error.
 """
 from __future__ import annotations
 import argparse, json, sys
 from pathlib import Path
 from .core import (VERSION, load_dataset, scan, inspect_issue, repair_plan, triage,
                    make_baseline, apply_baseline, apply_suppressions, diff_reports,
-                   export_evidence, load_config, to_sarif, to_junit, report_schema,
-                   demo_report)
+                   export_evidence)
+from .loaders import DatasetError
+from .formats import to_sarif, to_junit, REPORT_SCHEMA, load_config, demo_dataset
+import tempfile
 
 SEV = {"info": 0, "low": 1, "medium": 2, "high": 3}
 
 def _emit(obj, as_json, human):
     print(json.dumps(obj, indent=2, ensure_ascii=False) if as_json else human)
 
-def _load_report_or_scan(source):
-    """Scan report JSON as-is; anything else is scanned as a dataset."""
-    src = Path(source)
-    if src.is_file() and src.suffix == ".json":
-        data = json.loads(src.read_text())
-        if isinstance(data, dict) and "issues" in data:
-            return data, None
-    ds = load_dataset(source)
-    return scan(ds), ds
+def _human(report):
+    return (f"verdict: {report['verdict']} | {report['dataset']['images']} images, "
+            f"{report['dataset']['annotations']} annotations, {report['summary']['total_issues']} issues "
+            f"{report['summary']['by_severity']}\n" +
+            "".join(f"note: {n}\n" for n in report["coverage"]["notes"]) +
+            "\n".join(f"[{i['severity']}] {i['id']} {i['type']}: {i['message']}" for i in report["issues"]))
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="lookout", description="Agent-native visual dataset debugging.")
@@ -34,22 +32,22 @@ def main(argv=None):
                         ("repair", "non-destructive repair plan (dry-run)")]:
         p = sub.add_parser(name, help=help_); p.add_argument("dataset")
         p.add_argument("--json", action="store_true"); p.add_argument("--out")
-        p.add_argument("--config", help="threshold overrides, JSON or TOML "
-                       "(unknown key / invalid value = exit 2)")
-        if name == "scan":
-            p.add_argument("--format", choices=["json", "sarif", "junit"], default="json",
-                           help="output format (sarif/junit for CI code scanning)")
+        p.add_argument("--config", help="thresholds file (.json, or .toml on Python>=3.11)")
         if name == "scan":
             p.add_argument("--fail-on", choices=list(SEV),
                            help="exit 1 on issues at/above this severity "
-                                "(with --baseline, only new issues count)")
+                                "(with --baseline, only NEW issues count)")
             p.add_argument("--baseline", help="baseline or previous scan JSON; "
                            "issues in it are 'known', the rest 'new'")
             p.add_argument("--write-baseline", help="write a baseline file from this scan")
             p.add_argument("--suppress", help="suppressions JSON (or baseline with "
                            "'suppressions'); suppressed issues leave the gate with a reason")
-        else:
-            p.add_argument("--dry-run", action="store_true", required=True)
+            p.add_argument("--format", choices=["text", "json", "sarif", "junit"],
+                           help="output format (default text; --json = json)")
+        else: p.add_argument("--dry-run", action="store_true", required=True)
+    sub.add_parser("schema", help="print the JSON Schema of the scan report")
+    p = sub.add_parser("demo", help="scan a built-in sample dataset (no data needed)")
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("diff", help="diff two scans/baselines: new, resolved, persisting")
     p.add_argument("old"); p.add_argument("new")
     p.add_argument("--json", action="store_true"); p.add_argument("--out")
@@ -65,32 +63,19 @@ def main(argv=None):
     p = sub.add_parser("inspect", help="full evidence for one issue")
     p.add_argument("source", help="dataset path or scan JSON report")
     p.add_argument("--issue", required=True); p.add_argument("--json", action="store_true")
-    p = sub.add_parser("schema", help="print the JSON Schema of the scan report")
-    p.add_argument("--json", action="store_true")
-    p = sub.add_parser("demo", help="scan + triage on a built-in synthetic dataset")
-    p.add_argument("--json", action="store_true"); p.add_argument("--out")
     p = sub.add_parser("triage", help="triage discovery candidates")
     p.add_argument("discovery"); p.add_argument("--json", action="store_true"); p.add_argument("--out")
     args = ap.parse_args(argv)
     try:
         if args.cmd == "schema":
-            print(json.dumps(report_schema(), indent=2, ensure_ascii=False))
-            return 0
+            print(json.dumps(REPORT_SCHEMA, indent=2)); return 0
         if args.cmd == "demo":
-            obj = demo_report()
-            human = (f"demo (synthetic): {obj['dataset']['images']} images, "
-                     f"{obj['summary']['total_issues']} issues {obj['summary']['by_severity']}\n" +
-                     "\n".join(f"[{i['severity']}] {i['type']}: {i['message']}" for i in obj["issues"]) +
-                     "\ntriage: " + ", ".join(
-                         f"{c['name']}#{c['rank']}" + (f"[{','.join(c['risk_flags'])}]" if c["risk_flags"] else "")
-                         for c in obj["triage_demo"]["candidates"]) +
-                     "\nNext: lookout scan ./your-dataset --json")
-            if args.out: Path(args.out).write_text(json.dumps(obj, indent=2))
-            _emit(obj, args.json, human)
-            return 0
+            f = demo_dataset(Path(tempfile.mkdtemp(prefix="lookout-demo-")))
+            report = scan(load_dataset(f))
+            print(json.dumps(report, indent=2) if args.json else _human(report)); return 0
         if args.cmd in ("scan", "repair"):
             cfg = load_config(args.config) if args.config else None
-            report = scan(load_dataset(args.dataset), config=cfg)
+            report = scan(load_dataset(args.dataset), cfg)
             if args.cmd == "scan":
                 if args.suppress:
                     apply_suppressions(report, json.loads(Path(args.suppress).read_text()))
@@ -100,42 +85,22 @@ def main(argv=None):
                     Path(args.write_baseline).write_text(
                         json.dumps(make_baseline(report), indent=2, ensure_ascii=False))
             obj = report if args.cmd == "scan" else repair_plan(report)
-            extra = ""
-            if args.cmd == "scan" and args.baseline:
-                extra = (f" · {report['summary']['new_issues']} new / "
-                         f"{report['summary']['known_issues']} known vs baseline")
-            if args.cmd == "scan" and args.suppress:
-                extra += f" · {report['summary']['suppressed_issues']} suppressed"
-            human = (f"{report['dataset']['images']} images, {report['dataset']['annotations']} annotations, "
-                     f"{report['summary']['total_issues']} issues {report['summary']['by_severity']}{extra}\n" +
-                     "\n".join(f"[{i['severity']}] {i['id']} {i['type']}: {i['message']}" +
-                               (f" ({i['status']})" if i.get("status") else "")
-                               for i in report["issues"]))
-            fmt = getattr(args, "format", "json")
-            if fmt == "sarif":
-                rendered = json.dumps(to_sarif(report), indent=2, ensure_ascii=False)
-            elif fmt == "junit":
-                rendered = to_junit(report)
-            else:
-                rendered = None
-            if getattr(args, "out", None):
-                Path(args.out).write_text(rendered if rendered is not None
-                                          else json.dumps(obj, indent=2))
-            if rendered is not None:
-                print(rendered, end="" if rendered.endswith("\n") else "\n")
-            else:
-                _emit(obj, args.json, human)
+            human = _human(report)
+            if getattr(args, "out", None): Path(args.out).write_text(json.dumps(obj, indent=2))
+            fmt = getattr(args, "format", None) or ("json" if args.json else "text")
+            if fmt == "sarif": print(json.dumps(to_sarif(report), indent=2))
+            elif fmt == "junit": print(to_junit(report, args.fail_on or "medium"), end="")
+            else: _emit(obj, fmt == "json", human)
             if args.cmd == "scan" and args.fail_on:
                 gated = [i for i in report["issues"]
                          if not args.baseline or i.get("status") == "new"]
                 return 1 if any(SEV[i["severity"]] >= SEV[args.fail_on] for i in gated) else 0
             return 0
         if args.cmd == "diff":
-            old = json.loads(Path(args.old).read_text())
-            new = json.loads(Path(args.new).read_text())
-            obj = diff_reports(old, new)
-            s = obj["summary"]
-            human = (f"{s['new']} new, {s['resolved']} resolved, {s['persisting']} persisting\n" +
+            obj = diff_reports(json.loads(Path(args.old).read_text()),
+                               json.loads(Path(args.new).read_text()))
+            sm = obj["summary"]
+            human = (f"{sm['new']} new, {sm['resolved']} resolved, {sm['persisting']} persisting\n" +
                      "\n".join(f"+ [{i['severity']}] {i['id']} {i['type']}: {i['message']}" for i in obj["new"]) +
                      ("\n" if obj["new"] and obj["resolved"] else "") +
                      "\n".join(f"- [{i['severity']}] {i['id']} {i['type']}: {i['message']}" for i in obj["resolved"]))
@@ -145,8 +110,14 @@ def main(argv=None):
                 return 1 if any(SEV[i["severity"]] >= SEV[args.fail_on] for i in obj["new"]) else 0
             return 0
         if args.cmd == "evidence":
-            report, ds = _load_report_or_scan(args.source)
-            if ds is None and args.dataset:
+            src = Path(args.source); report, ds = None, None
+            if src.is_file() and src.suffix == ".json":
+                data = json.loads(src.read_text())
+                if isinstance(data, dict) and "issues" in data:
+                    report = data
+            if report is None:
+                ds = load_dataset(args.source); report = scan(ds)
+            elif args.dataset:
                 ds = load_dataset(args.dataset)
             obj = export_evidence(report, args.out, ds=ds, issue_id=args.issue,
                                   issue_type=args.issue_type, limit=args.limit,
@@ -157,7 +128,12 @@ def main(argv=None):
             _emit(obj, args.json, human)
             return 0
         if args.cmd == "inspect":
-            report, _ = _load_report_or_scan(args.source)
+            src = Path(args.source)
+            if src.is_file() and src.suffix == ".json":
+                data = json.loads(src.read_text())
+                report = data if "issues" in data else scan(load_dataset(args.source))
+            else:
+                report = scan(load_dataset(args.source))
             obj = inspect_issue(report, args.issue)
             _emit(obj, args.json, json.dumps(obj, indent=2))
             return 0
@@ -168,8 +144,13 @@ def main(argv=None):
             if args.out: Path(args.out).write_text(json.dumps(obj, indent=2))
             _emit(obj, args.json, human)
             return 0
-    except (FileNotFoundError, KeyError, ValueError, json.JSONDecodeError) as e:
-        print(json.dumps({"error": str(e)}), file=sys.stderr); return 2
+    except DatasetError as e:
+        print(json.dumps({"error": {"code": e.code, "message": str(e), **e.detail}}), file=sys.stderr); return 2
+    except (FileNotFoundError, KeyError, json.JSONDecodeError, ValueError) as e:
+        print(json.dumps({"error": {"code": "invalid_input", "message": str(e)}}), file=sys.stderr); return 2
+    except Exception as e:  # contract: never a raw traceback; exit 2 + structured error
+        print(json.dumps({"error": {"code": "internal_error", "type": type(e).__name__,
+                                    "message": str(e)[:300]}}), file=sys.stderr); return 2
     return 2
 
 if __name__ == "__main__":

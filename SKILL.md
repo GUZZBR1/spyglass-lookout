@@ -30,26 +30,19 @@ that shipped with the dataset.
 5. **Repair** — `lookout repair <dataset> --dry-run --json`
    Non-destructive plan only. Apply fixes in your own pipeline, record every
    decision, then re-scan to verify. Never edit a dataset silently.
-6. **Gate in CI** — `lookout scan <ds> --write-baseline baseline.json` once,
-   commit it, then `lookout scan <ds> --baseline baseline.json --fail-on high`
-   fails only on NEW issues (stable fingerprints: type + image/annotation,
-   not counts). Accepted issues go in `--suppress` with a reason.
-   `lookout diff old.json new.json --json` shows new/resolved/persisting.
-7. **Evidence pack** — `lookout evidence <ds> --out evidence/ [--type T] [--limit N]`
-   Manifest with exact crop coordinates; crop images when Pillow is present,
-   explicit note when not. Hand this to a human or a vision model to judge.
 
 ## Rules
 - Disagreement between models is a hypothesis, not proof of error.
 - Empty images can be valid negatives; ask what they cost and why they exist.
 - train == val means validation metrics are fake. Group-split video by source/time.
 - out_of_bounds_annotation: small single-edge overflow is usually a border-clipped object exported without clipping (clip in the exporter); large/multi-side overflow smells like a coordinate-transform bug.
-- split_leakage (high): identical/near-duplicate frames across splits contaminate validation — drop leaked val/test copies, re-split by source/time. duplicate_image / near_duplicate_frames inside one split are warnings that a random split would leak.
 - Report precision honestly: issues found ≠ errors confirmed. Inspect a sample.
-8. **Tune / integrate** — `lookout scan <ds> --config thresholds.toml`
-   (10 thresholds, JSON or TOML; unknown key = exit 2, report records the
-   thresholds used), `--format sarif|junit` for CI code scanning,
-   `lookout schema` for the report JSON Schema, `lookout demo` to see it
-   work with no dataset. Note: `tiny_annotation` means "too small to
-   verify" (info/low, `verifiable: false`, measured flag precision 0.083 on
-   one dataset) — never auto-drop on it.
+
+## CI gating + evidence (v0.2.1)
+- `lookout scan <ds> --write-baseline baseline.json` once, commit it, then
+  `lookout scan <ds> --baseline baseline.json --fail-on high` fails only on
+  NEW issues (stable fingerprints). `--suppress` needs a reason.
+- `lookout diff old.json new.json --json` — new/resolved/persisting.
+- `lookout evidence <ds> --out evidence/` — crop manifest (+ crops if Pillow).
+- Split leakage (identical hash/signature, near-duplicate frames across
+  splits) is `high`: validation on leaked frames is memorization.

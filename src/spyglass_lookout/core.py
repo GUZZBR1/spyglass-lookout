@@ -1,282 +1,47 @@
 """Deterministic dataset investigation: loaders + checks. Stdlib only."""
 from __future__ import annotations
-import hashlib, json, math, os, re, struct
+import hashlib, json, math, os, re
 from collections import Counter, defaultdict
 from pathlib import Path
 
 VERSION = "0.2.1"
 
-# ---------- thresholds / config ----------
-DEFAULT_THRESHOLDS = {
-    "tiny_area_fraction": 0.0005,      # bbox area / frame area below this = too small to verify
-    "giant_area_fraction": 0.90,       # bbox area / frame area above this = scene-as-object
-    "duplicate_iou": 0.9,              # same-image pair IoU at/above = duplicate
-    "cross_class_iou": 0.5,            # cross-class pair IoU at/above = overlap issue
-    "nested_containment": 0.95,        # containment at/above = nested annotation
-    "imbalance_ratio": 20,             # max/min class count at/above = imbalance
-    "imbalance_dominance": 0.90,       # top class share at/above = imbalance
+DEFAULTS = {
+    "tiny_area_fraction": 0.0005,      # below: "too small to verify"
+    "unverifiable_area_fraction": 0.0001,  # below: info (sub-visible)
+    "giant_area_fraction": 0.90,
+    "duplicate_iou": 0.9,
+    "cross_class_iou": 0.5,
+    "nested_containment": 0.95,
+    "imbalance_ratio": 20.0,
+    "imbalance_dominance_share": 0.90,
+    "rare_class_share": 0.01,
+    "max_pairs_per_image": 200_000,
     "empty_ratio_medium": 0.05,        # empty-image ratio above this escalates severity
-    "oob_medium_pct": 5,               # overflow % of frame above this escalates severity
+    "oob_medium_pct": 5.0,             # overflow % of frame above this escalates severity
     "near_dup_mean_iou": 0.95,         # mean matched IoU at/above = near-duplicate frame
 }
 
-def load_config(path):
-    """Threshold overrides from JSON or TOML. Unknown key / bad value -> ValueError.
-
-    TOML via tomllib (py>=3.11); on older Python a flat key = number subset
-    is parsed, anything fancier is a structured error, never a guess.
-    """
-    p = Path(path)
-    text = p.read_text()
-    if p.suffix == ".toml":
-        try:
-            import tomllib
-            data = tomllib.loads(text)
-        except ModuleNotFoundError:
-            data = {}
-            for line in text.splitlines():
-                line = line.split("#")[0].strip()
-                if not line:
-                    continue
-                m = re.match(r"([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([0-9][0-9_.eE+-]*)$", line)
-                if not m:
-                    raise ValueError(f"unsupported TOML line (flat numeric thresholds only): {line!r}")
-                data[m.group(1)] = float(m.group(2))
-        except Exception as e:
-            raise ValueError(f"invalid TOML config: {e}")
-        if isinstance(data.get("thresholds"), dict):
-            data = data["thresholds"]
-    else:
-        try:
-            data = json.loads(text)
-        except json.JSONDecodeError as e:
-            raise ValueError(f"invalid JSON config: {e}")
-        if isinstance(data, dict) and isinstance(data.get("thresholds"), dict):
-            data = data["thresholds"]
-    if not isinstance(data, dict):
-        raise ValueError("config must be an object of threshold overrides")
-    unknown = sorted(set(data) - set(DEFAULT_THRESHOLDS))
-    if unknown:
-        raise ValueError(f"unknown threshold(s): {', '.join(unknown)}; "
-                         f"known: {', '.join(sorted(DEFAULT_THRESHOLDS))}")
-    cfg = dict(DEFAULT_THRESHOLDS)
-    for k, v in data.items():
-        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0:
-            raise ValueError(f"threshold {k} must be a non-negative number, got {v!r}")
-        cfg[k] = v
+def resolve_config(config=None):
+    cfg = dict(DEFAULTS)
+    for k, v in (config or {}).items():
+        if k not in DEFAULTS:
+            raise ValueError(f"unknown threshold {k!r}; valid: {sorted(DEFAULTS)}")
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+            raise ValueError(f"threshold {k!r} must be a non-negative number, got {v!r}")
+        cfg[k] = float(v)
     return cfg
 
-def _thresholds(config):
-    cfg = dict(DEFAULT_THRESHOLDS)
-    if config:
-        unknown = sorted(set(config) - set(DEFAULT_THRESHOLDS))
-        if unknown:
-            raise ValueError(f"unknown threshold(s): {', '.join(unknown)}")
-        cfg.update(config)
-    return cfg
-
-def _issue(kind, severity, message, evidence, hypothesis, next_step):
+def _issue(kind, severity, message, evidence, hypothesis, next_step, extra=None):
     raw = json.dumps([kind, evidence], sort_keys=True, default=str)
+    if extra: evidence = {**evidence, **extra}   # extras are not part of the stable id
     return {
         "id": hashlib.sha1(raw.encode()).hexdigest()[:10],
         "type": kind, "severity": severity, "message": message,
         "evidence": evidence, "hypothesis": hypothesis, "next_step": next_step,
     }
 
-# ---------- image headers (real dimensions, zero dependencies) ----------
-def image_size(path):
-    """(width, height) from the file header only: PNG/JPEG/GIF/BMP/WebP.
-
-    Reads a few KB, never decodes pixels. Returns None when the format is
-    unknown or the header is truncated — callers must not invent dimensions.
-    """
-    try:
-        with open(path, "rb") as f:
-            head = f.read(64 * 1024)
-    except OSError:
-        return None
-    if head[:8] == b"\x89PNG\r\n\x1a\n" and head[12:16] == b"IHDR" and len(head) >= 24:
-        return struct.unpack(">II", head[16:24])
-    if head[:6] in (b"GIF87a", b"GIF89a") and len(head) >= 10:
-        return struct.unpack("<HH", head[6:10])
-    if head[:2] == b"BM" and len(head) >= 26:
-        w, h = struct.unpack("<ii", head[18:26])
-        return (abs(w), abs(h))
-    if head[:4] == b"RIFF" and head[8:12] == b"WEBP" and len(head) >= 30:
-        if head[12:16] == b"VP8X":
-            return (int.from_bytes(head[24:27], "little") + 1,
-                    int.from_bytes(head[27:30], "little") + 1)
-        if head[12:16] == b"VP8L" and len(head) >= 25:
-            b = int.from_bytes(head[21:25], "little")
-            return ((b & 0x3FFF) + 1, ((b >> 14) & 0x3FFF) + 1)
-        if head[12:16] == b"VP8 " and len(head) >= 30:
-            return (struct.unpack("<H", head[26:28])[0] & 0x3FFF,
-                    struct.unpack("<H", head[28:30])[0] & 0x3FFF)
-        return None
-    if head[:2] == b"\xff\xd8":  # JPEG: walk segments to a Start-Of-Frame
-        i = 2
-        while i + 9 < len(head):
-            if head[i] != 0xFF:
-                i += 1
-                continue
-            marker = head[i + 1]
-            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
-                i += 2
-                continue
-            seg_len = struct.unpack(">H", head[i + 2:i + 4])[0]
-            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,
-                          0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
-                h, w = struct.unpack(">HH", head[i + 5:i + 9])
-                return (w, h)
-            if seg_len < 2:
-                return None
-            i += 2 + seg_len
-    return None
-
-_SPLIT_NAMES = {"train": "train", "training": "train", "val": "val",
-                "valid": "val", "validation": "val", "test": "test", "testing": "test"}
-
-def _split_of(parts):
-    """Split name from path components (images/train/..., val/...), else None."""
-    for part in parts:
-        s = _SPLIT_NAMES.get(str(part).lower())
-        if s:
-            return s
-    return None
-
-# ---------- loaders ----------
-def load_dataset(path):
-    p = Path(path)
-    if p.is_file() and p.suffix == ".json":
-        return _load_coco(p)
-    if p.is_dir():
-        cocos = sorted(p.rglob("*.json"))
-        for c in cocos:
-            try:
-                d = json.loads(c.read_text())
-            except Exception:
-                continue
-            if isinstance(d, dict) and "annotations" in d and "images" in d:
-                return _load_coco(c)
-        return _load_yolo(p)
-    raise FileNotFoundError(f"dataset not found or unsupported: {path}")
-
-def _load_coco(p: Path):
-    d = json.loads(p.read_text())
-    cats = {c["id"]: c.get("name", str(c["id"])) for c in d.get("categories", [])}
-    images = []
-    for im in d.get("images", []):
-        fname = im.get("file_name", str(im["id"]))
-        fpath = p.parent / fname
-        width, height = im.get("width"), im.get("height")
-        if (not width or not height) and fpath.is_file():
-            size = image_size(fpath)
-            if size:
-                width, height = size
-        images.append({"id": im["id"], "file": fname, "width": width, "height": height,
-                       "path": str(fpath) if fpath.is_file() else None,
-                       "split": _SPLIT_NAMES.get(str(im.get("split", "")).lower())
-                                or _split_of(Path(fname).parts),
-                       "timestamp": im.get("timestamp") or im.get("date_captured")})
-    anns = []
-    for a in d.get("annotations", []):
-        bbox = a.get("bbox")
-        seg_extent = None
-        seg = a.get("segmentation")
-        if isinstance(seg, list):
-            xs, ys = [], []
-            for poly in seg:
-                if isinstance(poly, list) and len(poly) >= 2:
-                    xs += poly[0::2]; ys += poly[1::2]
-            if xs and ys:
-                seg_extent = [min(xs), min(ys), max(xs)-min(xs), max(ys)-min(ys)]
-        anns.append({"id": a.get("id"), "image_id": a.get("image_id"),
-                     "category": cats.get(a.get("category_id"), str(a.get("category_id"))),
-                     "bbox": bbox, "area": a.get("area") or (bbox[2]*bbox[3] if bbox else None),
-                     "segmentation": bool(seg), "seg_extent": seg_extent})
-    return {"format": "coco", "source": str(p), "images": images,
-            "annotations": anns, "categories": sorted(set(cats.values())), "splits": None}
-
-def _parse_yaml_names(text):
-    names, m = [], re.search(r"names:\s*\[(.*?)\]", text, re.S)
-    if m:
-        names = [x.strip().strip("'\"") for x in m.group(1).split(",") if x.strip()]
-    else:
-        block = re.search(r"names:\s*\n((?:\s+.*\n?)+)", text)
-        if block:
-            for line in block.group(1).splitlines():
-                mm = re.match(r"\s*(?:-\s*|\d+:\s*)(.+)", line)
-                if mm: names.append(mm.group(1).strip().strip("'\""))
-    splits = {}
-    for k in ("train", "val", "test"):
-        mm = re.search(rf"^{k}:\s*(.+)$", text, re.M)
-        if mm: splits[k] = mm.group(1).strip()
-    return names, splits
-
-IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp"}
-
-def _yolo_key(root, f):
-    """Pairing key: relative parts minus images/labels dirs, plus stem.
-
-    images/train/a.jpg and labels/train/a.txt -> ('train', 'a').
-    """
-    parts = [p for p in f.relative_to(root).parts[:-1] if p not in ("images", "labels")]
-    return tuple(parts) + (f.stem,)
-
-def _load_yolo(root: Path):
-    names, splits = [], None
-    for y in list(root.glob("*.yaml")) + list(root.glob("*.yml")):
-        names, splits = _parse_yaml_names(y.read_text())
-        if names: break
-    label_files = sorted(root.rglob("*.txt"))
-    label_files = [f for f in label_files if f.name not in ("classes.txt",)]
-    image_files = sorted(f for f in root.rglob("*") if f.suffix.lower() in IMG_EXTS)
-    img_by_key = {}
-    for f in image_files:
-        img_by_key.setdefault(_yolo_key(root, f), f)
-    # union of labelled stems and image files: an image with no label file is
-    # an empty image too, and used to be invisible to the scan.
-    keys = []
-    label_by_key = {}
-    for lf in label_files:
-        k = _yolo_key(root, lf)
-        label_by_key[k] = lf
-        if k not in keys: keys.append(k)
-    for f in image_files:
-        k = _yolo_key(root, f)
-        if k not in label_by_key and k not in keys: keys.append(k)
-    stem_counts = Counter(k[-1] for k in keys)
-    images, anns, aid = [], [], 0
-    for k in keys:
-        img_id = k[-1] if stem_counts[k[-1]] == 1 else "/".join(k)
-        img_path = img_by_key.get(k)
-        size = image_size(img_path) if img_path else None
-        split = _split_of(k[:-1]) or (_split_of(img_path.relative_to(root).parts) if img_path else None)
-        images.append({"id": img_id,
-                       "file": img_path.name if img_path else k[-1],
-                       "width": size[0] if size else None,
-                       "height": size[1] if size else None,
-                       "path": str(img_path) if img_path else None,
-                       "split": split, "timestamp": None})
-        lf = label_by_key.get(k)
-        if not lf: continue
-        for line in lf.read_text().splitlines():
-            parts = line.split()
-            if len(parts) < 5: continue
-            cls = int(float(parts[0])); vals = [float(x) for x in parts[1:]]
-            if len(vals) == 4:  # cx cy w h normalized -> store normalized bbox scaled x1000
-                cx, cy, w, h = vals
-                bbox = [(cx-w/2)*1000, (cy-h/2)*1000, w*1000, h*1000]; seg = False
-            else:  # polygon
-                xs, ys = vals[0::2], vals[1::2]
-                bbox = [min(xs)*1000, min(ys)*1000, (max(xs)-min(xs))*1000, (max(ys)-min(ys))*1000]; seg = True
-            aid += 1
-            anns.append({"id": aid, "image_id": img_id,
-                         "category": names[cls] if cls < len(names) else str(cls),
-                         "bbox": bbox, "area": bbox[2]*bbox[3], "segmentation": seg, "normalized": True})
-    cats = names or sorted({a["category"] for a in anns})
-    return {"format": "yolo", "source": str(root), "images": images,
-            "annotations": anns, "categories": cats, "splits": splits}
+from .loaders import load_dataset, DatasetError, image_size  # noqa: E402  (loaders live in loaders.py)
 
 # ---------- geometry ----------
 def iou(a, b):
@@ -299,7 +64,314 @@ def overflow(bbox, W, H):
           "right": max(0.0, x+w-W), "bottom": max(0.0, y+h-H)}
     return {k: v for k, v in ov.items() if v > 0}
 
-# ---------- split leakage / near-duplicate frames ----------
+# ---------- scan ----------
+def scan(ds, config=None):
+    cfg = resolve_config(config)
+    issues = []
+    by_image = defaultdict(list)
+    for a in ds["annotations"]: by_image[a["image_id"]].append(a)
+    img_by_id = {im["id"]: im for im in ds["images"]}
+    empty = [im for im in ds["images"] if not by_image.get(im["id"])]
+    if empty:
+        issues.append(_issue("empty_images", "medium" if len(empty)/max(1,len(ds["images"])) > cfg["empty_ratio_medium"] else "low",
+            f"{len(empty)}/{len(ds['images'])} images have no annotations",
+            {"count": len(empty), "ratio": round(len(empty)/max(1,len(ds['images'])),4),
+             "sample": [im["file"] for im in empty[:10]]},
+            "Negatives can help training, but intro/outro or irrelevant frames paid as data are waste.",
+            "Inspect sample frames; decide keep-as-negative vs drop before training."))
+    for a in ds["annotations"]:
+        im = img_by_id.get(a["image_id"], {})
+        W, H = (1000, 1000) if a.get("normalized") else (im.get("width"), im.get("height"))
+        if not a.get("bbox") or not W or not H: continue
+        frac = (a["bbox"][2]*a["bbox"][3])/(W*H)
+        ev = {"annotation_id": a["id"], "image": im.get("file"), "category": a["category"],
+              "bbox": a["bbox"], "area_fraction": round(frac, 6)}
+        if a.get("normalized"):
+            ev["normalized"] = True
+            if im.get("width") and im.get("height"):
+                ev["image_size"] = [im["width"], im["height"]]
+                ev["bbox_px"] = [round(a["bbox"][0]*im["width"]/1000, 2),
+                                 round(a["bbox"][1]*im["height"]/1000, 2),
+                                 round(a["bbox"][2]*im["width"]/1000, 2),
+                                 round(a["bbox"][3]*im["height"]/1000, 2)]
+        for source, box in (("bbox", a["bbox"]), ("segmentation", a.get("seg_extent"))):
+            if not box: continue
+            ov = overflow(box, W, H)
+            if not ov: continue
+            units = "per_mille_of_frame" if a.get("normalized") else "px"
+            pct = {k: round(100*v/(W if k in ("left", "right") else H), 3) for k, v in ov.items()}
+            max_pct = max(pct.values())
+            clipped = [max(0, box[0]), max(0, box[1]),
+                       max(0, min(box[0]+box[2], W)-max(0, box[0])),
+                       max(0, min(box[1]+box[3], H)-max(0, box[1]))]
+            outside_frac = 1 - (clipped[2]*clipped[3])/(box[2]*box[3]) if box[2]*box[3] else 1.0
+            sev = "medium" if max_pct > cfg["oob_medium_pct"] or outside_frac > 0.5 else "low"
+            sides = "+".join(ov)
+            issues.append(_issue("out_of_bounds_annotation", sev,
+                f"{a['category']} {source} extends past the {sides} edge "
+                f"(max overflow {max(ov.values()):.2f} {units}, {max_pct:.2f}% of frame)",
+                {**ev, "source": source,
+                 "image_size": ev.get("image_size", [W, H]), "sides": list(ov),
+                 **({"overflow_px": {k: round(v * (im["width"] if k in ("left", "right")
+                        else im["height"]) / 1000, 2) for k, v in ov.items()}}
+                    if a.get("normalized") and im.get("width") and im.get("height") else {}),
+                 f"overflow_{units}": {k: round(v, 3) for k, v in ov.items()},
+                 "overflow_pct_of_frame": pct,
+                 "box_area_outside_pct": round(100*outside_frac, 2),
+                 "clipped_bbox": [round(v, 3) for v in clipped]},
+                "Small overflow at one edge: object clipped by the frame (e.g. a person cut off "
+                "at the border) exported without clipping, or rounding in the exporter. Large or "
+                "multi-side overflow: coordinate-transform/export bug — some trainers silently "
+                "clip, others drop or distort the annotation.",
+                "Inspect the border region; decide clip-to-frame vs drop, and fix clipping in "
+                "the exporter so downstream tools see identical geometry."))
+            break  # one OOB issue per annotation; bbox takes precedence over mask extent
+        if frac < cfg["tiny_area_fraction"]:
+            px = None
+            if not a.get("normalized") and W and H:
+                px = {"width_px": round(a["bbox"][2], 2), "height_px": round(a["bbox"][3], 2)}
+            sev = "info" if frac < cfg["unverifiable_area_fraction"] else "low"
+            issues.append(_issue("tiny_annotation", sev,
+                f"{a['category']} annotation too small to verify ({frac*100:.4f}% of frame)", ev,
+                "Too small for a human or a model to confirm from the frame. It may be a real distant object, "
+                "a fragment or noise: measured precision for 'tiny = error' is low, so this is a verification "
+                "limit, not a defect claim.",
+                "Do not auto-drop. Check at native resolution or exclude from evaluation; escalate only if "
+                "many tiny boxes cluster on one class or image.",
+                extra={"verifiable": False, **(px or {}), "image_size": [W, H]}))
+        elif frac > cfg["giant_area_fraction"]:
+            issues.append(_issue("giant_annotation", "high", f"Giant {a['category']} annotation covers {frac:.0%} of frame", ev,
+                "Scene/structure labeled as object, or merged instances.",
+                "Inspect the frame; check whether the class is background structure.",
+                extra={"image_size": [W, H]}))
+    comparisons, capped_images = 0, []
+    for img_id, anns in by_image.items():
+        boxed = sorted((a for a in anns if a.get("bbox")), key=lambda a: a["bbox"][0])
+        n_img, capped = 0, False
+        for i in range(len(boxed)):
+            if capped: break
+            a = boxed[i]; ax_end = a["bbox"][0] + a["bbox"][2]
+            for j in range(i + 1, len(boxed)):
+                b = boxed[j]
+                if b["bbox"][0] >= ax_end: break   # sorted by x: no further x-overlap possible
+                n_img += 1
+                if n_img > cfg["max_pairs_per_image"]:
+                    capped = True
+                    capped_images.append(img_by_id.get(img_id, {}).get("file", img_id)); break
+                v = iou(a["bbox"], b["bbox"])
+                if v <= 0: continue
+                ev = {"image": img_by_id.get(img_id, {}).get("file"),
+                      "annotations": [a["id"], b["id"]], "categories": [a["category"], b["category"]],
+                      "iou": round(v, 3)}
+                im_ = img_by_id.get(img_id, {})
+                WH = [1000, 1000] if a.get("normalized") else [im_.get("width"), im_.get("height")]
+                ux, uy = min(a["bbox"][0], b["bbox"][0]), min(a["bbox"][1], b["bbox"][1])
+                ux2 = max(a["bbox"][0] + a["bbox"][2], b["bbox"][0] + b["bbox"][2])
+                uy2 = max(a["bbox"][1] + a["bbox"][3], b["bbox"][1] + b["bbox"][3])
+                ex = {"bboxes": [a["bbox"], b["bbox"]], "union_bbox": [ux, uy, ux2 - ux, uy2 - uy], "image_size": WH}
+                if v >= cfg["duplicate_iou"]:
+                    issues.append(_issue("duplicate_overlap", "high",
+                        f"Near-duplicate annotations IoU={v:.2f}", ev,
+                        "Same instance labeled twice (possibly under two class names).",
+                        "Inspect both masks; keep one, record alias if classes differ.", extra=ex))
+                elif v >= cfg["cross_class_iou"] and a["category"] != b["category"]:
+                    issues.append(_issue("cross_class_overlap", "medium",
+                        f"{a['category']} overlaps {b['category']} IoU={v:.2f}", ev,
+                        "Broad/noisy class swallowing a precise one (e.g. printed person inside sign).",
+                        "Inspect the region; decide which class definition wins.", extra=ex))
+                elif containment(a["bbox"], b["bbox"]) >= cfg["nested_containment"] or containment(b["bbox"], a["bbox"]) >= cfg["nested_containment"]:
+                    if a["category"] != b["category"]:
+                        inner, outer = (a, b) if containment(a["bbox"], b["bbox"]) >= cfg["nested_containment"] else (b, a)
+                        issues.append(_issue("nested_annotation", "low",
+                            f"{inner['category']} nested in {outer['category']}", ev,
+                            "Part-whole or printed/represented object; may be valid or semantic noise.",
+                            "Inspect context; confirm class intent (real vs represented).", extra=ex))
+        comparisons += n_img
+    if capped_images:
+        issues.append(_issue("analysis_capped", "medium",
+            f"pairwise overlap analysis was capped on {len(capped_images)} image(s) (>{cfg["max_pairs_per_image"]} overlapping-candidate pairs each)",
+            {"images": capped_images[:10], "count": len(capped_images), "cap": cfg["max_pairs_per_image"]},
+            "Very dense images: overlap issues may be missing there. The report is NOT a clean bill for them.",
+            "Raise the cap or inspect those images directly."))
+    counts = Counter(a["category"] for a in ds["annotations"])
+    for cat in ds["categories"]:
+        if counts.get(cat, 0) == 0:
+            issues.append(_issue("empty_class", "medium", f"Class '{cat}' has zero annotations",
+                {"category": cat}, "Declared class never produced; slot wasted or discovery failure.",
+                "Remove the class or investigate why it never fires."))
+        elif counts[cat] == 1:
+            issues.append(_issue("singleton_class", "low", f"Class '{cat}' has a single annotation",
+                {"category": cat, "count": 1}, "Singleton classes cannot be learned or validated.",
+                "Merge into a parent class or collect more examples."))
+    total_ann = sum(counts.values())
+    if counts and total_ann:
+        ranked = counts.most_common()
+        hi, lo = ranked[0], ranked[-1]
+        share = {k: round(v / total_ann, 4) for k, v in ranked}
+        ratio = hi[1] / lo[1] if lo[1] else float("inf")
+        dominant = hi[1] / total_ann >= cfg["imbalance_dominance_share"] and len(counts) > 1
+        rare = [k for k, v in ranked if v / total_ann < cfg["rare_class_share"] and k != hi[0]]
+        if ratio >= cfg["imbalance_ratio"] or dominant:
+            split_counts = defaultdict(Counter)
+            for a_ in ds["annotations"]:
+                sp_ = (img_by_id.get(a_["image_id"]) or {}).get("split")
+                if sp_: split_counts[sp_][a_["category"]] += 1
+            issues.append(_issue("class_imbalance", "medium",
+                f"Class imbalance: '{hi[0]}' is {share[hi[0]]:.1%} of annotations; "
+                f"{hi[0]}:{lo[0]} = {ratio:.1f}:1",
+                {"counts": dict(counts)},
+                "Dominant class may be background structure, not signal; rare classes will be starved or "
+                "unmeasurable in validation.",
+                f"Check what '{hi[0]}' means before rebalancing. For rare classes ({', '.join(rare[:5]) or 'none <1%'}) "
+                "collect/oversample or report per-class metrics; do not trust the aggregate.",
+                extra={"share": share, "dominant_class": hi[0], "dominant_share": share[hi[0]],
+                       "ratio": round(ratio, 2) if math.isfinite(ratio) else None,
+                       "rare_classes": rare, "per_split": {k: dict(v) for k, v in split_counts.items()}}))
+        per = defaultdict(Counter)
+        for a_ in ds["annotations"]:
+            sp_ = (img_by_id.get(a_["image_id"]) or {}).get("split")
+            if sp_: per[sp_][a_["category"]] += 1
+        if len(per) >= 2:
+            for cat in counts:
+                present = [k for k in per if per[k].get(cat)]
+                absent = [k for k in per if not per[k].get(cat)]
+                if present and absent:
+                    issues.append(_issue("class_missing_in_split", "medium",
+                        f"Class '{cat}' appears in {', '.join(sorted(present))} but not in {', '.join(sorted(absent))}",
+                        {"category": cat, "present_in": sorted(present), "absent_from": sorted(absent)},
+                        "A class absent from a split cannot be evaluated there (or never gets trained on).",
+                        "Re-split stratified by class, or drop the class from evaluation explicitly."))
+    sp = ds.get("splits") or {}
+    if sp.get("train") and sp.get("train") == sp.get("val"):
+        issues.append(_issue("unsplit_train_val", "high",
+            "train and val point to the same images; validation metrics will be inflated",
+            {"splits": sp}, "Dataset is unsplit; an agent training immediately gets fake validation.",
+            "Split by source/time group before training; never random-split video frames."))
+    ts = [im["timestamp"] for im in ds["images"] if im.get("timestamp")]
+    if len(ts) >= 2:
+        issues.append(_issue("temporal_coverage", "info",
+            f"{len(ts)} images carry timestamps; check empty runs and near-duplicate neighbours",
+            {"timestamped": len(ts), "empty_ratio": round(len(empty)/max(1,len(ds['images'])),4)},
+            "Video-derived datasets leak through temporal neighbours across splits.",
+            "Group-split by source video/time; inspect empty runs."))
+    for p in ds.get("problems", []):
+        if p["severity"] == "info": continue
+        issues.append(_issue("integrity_" + p["kind"], p["severity"],
+            f"{p['count']} {p['message']}",
+            {"count": p["count"], "samples": p["samples"]},
+            "The dataset's own structure is inconsistent or unreadable here; any 'clean' verdict that ignored it would be false.",
+            "Fix or explain these records at the source, then re-scan."))
+    notes = [p["message"] for p in ds.get("problems", []) if p["severity"] == "info"]
+    validated = sum(1 for a in ds["annotations"] if a.get("bbox"))
+    if not ds["images"] and not ds["annotations"]:
+        issues.append(_issue("empty_dataset", "high", "dataset contains no images and no annotations",
+            {"source": ds["source"]}, "Wrong path, wrong format, or an export that produced nothing.",
+            "Check the path and format; an empty scan is not a clean dataset."))
+    elif not validated:
+        issues.append(_issue("nothing_validated", "high",
+            "no annotation had a usable bounding box: geometry checks validated nothing",
+            {"annotations": len(ds["annotations"])}, "All boxes were invalid/missing, or only unsupported geometry is present.",
+            "Fix the annotations or the format before trusting any result."))
+    leak_issues, leak_stats = _leakage_issues(ds, by_image, img_by_id,
+                                              mean_iou_min=cfg["near_dup_mean_iou"])
+    issues.extend(leak_issues)
+    for i in issues:
+        i["fingerprint"] = _fingerprint(i)
+    sev = Counter(i["severity"] for i in issues)
+    verdict = ("not_validated" if not validated else
+               "issues_found" if issues else "clean_within_checked_scope")
+    return {"tool": "spyglass-lookout", "version": VERSION, "dataset": {
+                "format": ds["format"], "source": ds["source"], "images": len(ds["images"]),
+                "annotations": len(ds["annotations"]), "categories": ds["categories"],
+                "class_counts": dict(counts), "empty_images": len(empty),
+                "splits": dict(Counter(im["split"] for im in ds["images"] if im.get("split"))) or None},
+            "verdict": verdict, "thresholds": cfg,
+            "coverage": {**ds.get("coverage", {}), "annotations_geometry_validated": validated,
+                         "annotations_total": len(ds["annotations"]), "notes": notes,
+                         "pair_comparisons": comparisons},
+            "issues": issues, "summary": {"total_issues": len(issues), "by_severity": dict(sev),
+                "by_type": dict(Counter(i["type"] for i in issues)), **leak_stats},
+            "next_steps": ["lookout inspect --issue <id> for evidence on any issue",
+                           "lookout repair --dry-run for a non-destructive repair plan",
+                           "lookout scan --write-baseline baseline.json to gate CI on new issues only"]}
+
+def _crop(box, W, H):
+    x, y, w, h = box; pad = max(w, h) * 0.5
+    x1, y1 = max(0, x - pad), max(0, y - pad)
+    x2, y2 = x + w + pad, y + h + pad
+    if W and H: x2, y2 = min(W, x2), min(H, y2)
+    return {"x": round(x1, 3), "y": round(y1, 3), "w": round(x2 - x1, 3), "h": round(y2 - y1, 3)}
+
+def inspect_issue(report, issue_id):
+    for i in report.get("issues", []):
+        if i["id"] == issue_id or i["id"].startswith(issue_id):
+            ev = i["evidence"]
+            box = ev.get("union_bbox") or ev.get("bbox")
+            size = ev.get("image_size") or [None, None]
+            crop = _crop(box, size[0], size[1]) if box else None
+            return {**i, "suggested_crop": crop,
+                    "crop_clamped_to_image": bool(crop and size[0]),
+                    "investigation": ["Open the image and overlay bbox/mask",
+                                      "Test the hypothesis against class intent",
+                                      "Decide: keep / drop / merge / relabel — record the decision, never edit silently"]}
+    raise KeyError(f"issue not found: {issue_id}")
+
+REPAIR = {"class_missing_in_split": "re-split stratified by class or drop the class from evaluation",
+          "out_of_bounds_annotation": "clip bbox/mask to frame in the exporter, or drop if the object is mostly outside; re-scan",
+          "empty_images": "tag as explicit negatives or drop, with count reported",
+          "tiny_annotation": "drop fragment or merge into parent instance",
+          "giant_annotation": "relabel as scene/background or split merged instances",
+          "duplicate_overlap": "keep highest-confidence instance, record alias",
+          "cross_class_overlap": "apply class-intent rule, keep one label",
+          "nested_annotation": "confirm real vs represented; annotate policy in manifest",
+          "empty_class": "remove class from taxonomy or fix discovery",
+          "singleton_class": "merge into parent class or collect more data",
+          "class_imbalance": "cap dominant class or oversample rare class after semantic check",
+          "unsplit_train_val": "group-split by source/time before any training",
+          "temporal_coverage": "group-split and deduplicate temporal neighbours",
+          "split_leakage": "drop leaked copies from val/test, re-split by source/time group, re-scan",
+          "duplicate_image": "keep one copy, fix the exporter/dedup step",
+          "near_duplicate_frames": "thin sampling or group-split so neighbours stay in one split"}
+
+def repair_plan(report):
+    return {"dry_run": True, "actions": [
+        {"issue_id": i["id"], "type": i["type"], "action": REPAIR.get(i["type"], "manual review"),
+         "destructive": False} for i in report.get("issues", [])],
+        "note": "v1 never modifies a dataset. Apply actions in your pipeline and re-scan."}
+
+# ---------- triage ----------
+STRUCTURE = {"wall","floor","ceiling","road","street","sidewalk","building","sky","ground",
+             "window","door","tree","grass","fence","pole","sign","lamp","bridge","roof","stairs"}
+PART_WORDS = {"facade","surface","branch","branches","trunk","foliage","canopy","texture","shadow",
+              "reflection","background","area","region","pattern","leaf","leaves","curb","edge"}
+def triage(payload):
+    cands = payload.get("candidates", payload if isinstance(payload, list) else [])
+    heads = Counter(c["name"].split()[-1].lower() for c in cands if c.get("name"))
+    out = []
+    for c in cands:
+        name = c.get("name", ""); low = name.lower(); words = low.split()
+        frames = c.get("frames_seen", c.get("count", 0)) or 0
+        risks = []
+        if words and (words[-1] in STRUCTURE or words[-1] in PART_WORDS): risks.append("structure_or_scene")
+        if words and len(words[-1]) >= 4 and not re.search(r"[aeiou]", words[-1]): risks.append("fragment")
+        if words and heads[words[-1]] > 1: risks.append("head_variant")
+        if frames <= 1: risks.append("singleton")
+        score = frames
+        for r, pen in [("structure_or_scene", .35), ("fragment", .2), ("singleton", .5), ("head_variant", .85)]:
+            if r in risks: score *= pen
+        out.append({"name": name, "frames_seen": frames, "aliases": c.get("aliases", []),
+                    "evidence": c.get("evidence", c.get("example_frames", [])),
+                    "risk_flags": risks, "corrected_score": round(score, 3)})
+    ranked = sorted(out, key=lambda x: -x["corrected_score"])
+    for i, r in enumerate(ranked): r["rank"] = i + 1
+    return {"tool": "spyglass-lookout", "version": VERSION,
+            "hypothesis": "Corrected ranking penalizes structure/fragment/singleton candidates; "
+                          "it is a declared hypothesis, not ground truth. Validate on your video.",
+            "candidates": ranked,
+            "summary": {"total": len(ranked), "flagged": sum(1 for r in ranked if r["risk_flags"])}}
+
+
+# ---------- v0.2.0 line: leakage, baseline/diff, evidence ----------
 def _file_sha256(path):
     h = hashlib.sha256()
     try:
@@ -515,289 +587,6 @@ def _fingerprint(issue):
             key.append(ev[field])
     return hashlib.sha1(json.dumps(key, sort_keys=True, default=str).encode()).hexdigest()[:12]
 
-# ---------- scan ----------
-def scan(ds, config=None):
-    cfg = _thresholds(config)
-    issues = []
-    by_image = defaultdict(list)
-    for a in ds["annotations"]: by_image[a["image_id"]].append(a)
-    img_by_id = {im["id"]: im for im in ds["images"]}
-    empty = [im for im in ds["images"] if not by_image.get(im["id"])]
-    if empty:
-        issues.append(_issue("empty_images", "medium" if len(empty)/max(1,len(ds["images"])) > cfg["empty_ratio_medium"] else "low",
-            f"{len(empty)}/{len(ds['images'])} images have no annotations",
-            {"count": len(empty), "ratio": round(len(empty)/max(1,len(ds['images'])),4),
-             "sample": [im["file"] for im in empty[:10]]},
-            "Negatives can help training, but intro/outro or irrelevant frames paid as data are waste.",
-            "Inspect sample frames; decide keep-as-negative vs drop before training."))
-    for a in ds["annotations"]:
-        im = img_by_id.get(a["image_id"], {})
-        W, H = (1000, 1000) if a.get("normalized") else (im.get("width"), im.get("height"))
-        if not a.get("bbox") or not W or not H: continue
-        frac = (a["bbox"][2]*a["bbox"][3])/(W*H)
-        ev = {"annotation_id": a["id"], "image": im.get("file"), "category": a["category"],
-              "bbox": a["bbox"], "area_fraction": round(frac, 6)}
-        if a.get("normalized"):
-            ev["normalized"] = True  # bbox units are per-mille of frame
-            if im.get("width") and im.get("height"):
-                ev["image_size"] = [im["width"], im["height"]]
-                ev["bbox_px"] = [round(a["bbox"][0]*im["width"]/1000, 2),
-                                 round(a["bbox"][1]*im["height"]/1000, 2),
-                                 round(a["bbox"][2]*im["width"]/1000, 2),
-                                 round(a["bbox"][3]*im["height"]/1000, 2)]
-        for source, box in (("bbox", a["bbox"]), ("segmentation", a.get("seg_extent"))):
-            if not box: continue
-            ov = overflow(box, W, H)
-            if not ov: continue
-            units = "per_mille_of_frame" if a.get("normalized") else "px"
-            pct = {k: round(100*v/(W if k in ("left", "right") else H), 3) for k, v in ov.items()}
-            max_pct = max(pct.values())
-            clipped = [max(0, box[0]), max(0, box[1]),
-                       max(0, min(box[0]+box[2], W)-max(0, box[0])),
-                       max(0, min(box[1]+box[3], H)-max(0, box[1]))]
-            outside_frac = 1 - (clipped[2]*clipped[3])/(box[2]*box[3]) if box[2]*box[3] else 1.0
-            sev = "medium" if max_pct > cfg["oob_medium_pct"] or outside_frac > 0.5 else "low"
-            sides = "+".join(ov)
-            oob_ev = {**ev, "source": source, "sides": list(ov),
-                      f"overflow_{units}": {k: round(v, 3) for k, v in ov.items()},
-                      "overflow_pct_of_frame": pct,
-                      "box_area_outside_pct": round(100*outside_frac, 2),
-                      "clipped_bbox": [round(v, 3) for v in clipped]}
-            if a.get("normalized") and im.get("width") and im.get("height"):
-                # real dimensions from the image header: overflow in true px too
-                oob_ev["overflow_px"] = {
-                    k: round(v * (im["width"] if k in ("left", "right") else im["height"]) / 1000, 2)
-                    for k, v in ov.items()}
-            else:
-                oob_ev["image_size"] = [W, H]
-            issues.append(_issue("out_of_bounds_annotation", sev,
-                f"{a['category']} {source} extends past the {sides} edge "
-                f"(max overflow {max(ov.values()):.2f} {units}, {max_pct:.2f}% of frame)",
-                oob_ev,
-                "Small overflow at one edge: object clipped by the frame (e.g. a person cut off "
-                "at the border) exported without clipping, or rounding in the exporter. Large or "
-                "multi-side overflow: coordinate-transform/export bug — some trainers silently "
-                "clip, others drop or distort the annotation.",
-                "Inspect the border region; decide clip-to-frame vs drop, and fix clipping in "
-                "the exporter so downstream tools see identical geometry."))
-            break  # one OOB issue per annotation; bbox takes precedence over mask extent
-        if frac < cfg["tiny_area_fraction"]:
-            # Honest tiny: measured precision of this flag on Bristol was
-            # 0.083 (367 suspects, mostly real distant pedestrians) — it is
-            # "too small to verify", not "probable error". Never medium.
-            tiny_ev = {**ev, "verifiable": False}
-            if ev.get("bbox_px"):
-                tiny_ev["size_px"] = [ev["bbox_px"][2], ev["bbox_px"][3]]
-            elif not a.get("normalized"):
-                tiny_ev["size_px"] = [a["bbox"][2], a["bbox"][3]]
-            sev = "info" if frac < cfg["tiny_area_fraction"] / 10 else "low"
-            issues.append(_issue("tiny_annotation", sev,
-                f"{a['category']} annotation too small to verify "
-                f"({frac:.4%} of frame)", tiny_ev,
-                "Below verifiable size at this resolution: measured precision of this "
-                "flag was 0.083 on the Bristol dataset (one class, 480p) — most such "
-                "boxes were real distant objects or unverifiable blur, not errors. "
-                "Severity is info/low by design; the new severity was not recalibrated "
-                "on any other dataset.",
-                "Do not auto-drop. Decide by training resolution: if the model input "
-                "downscales further, these instances are unlearnable; keep or drop as "
-                "a declared policy, and inspect a sample crop before deciding."))
-        elif frac > cfg["giant_area_fraction"]:
-            issues.append(_issue("giant_annotation", "high", f"Giant {a['category']} annotation covers {frac:.0%} of frame", ev,
-                "Scene/structure labeled as object, or merged instances.",
-                "Inspect the frame; check whether the class is background structure."))
-    for img_id, anns in by_image.items():
-        for i in range(len(anns)):
-            for j in range(i+1, len(anns)):
-                a, b = anns[i], anns[j]
-                if not a.get("bbox") or not b.get("bbox"): continue
-                v = iou(a["bbox"], b["bbox"])
-                _im = img_by_id.get(img_id, {})
-                ev = {"image": _im.get("file"),
-                      "annotations": [a["id"], b["id"]], "categories": [a["category"], b["category"]],
-                      "bboxes": [a["bbox"], b["bbox"]], "iou": round(v, 3)}
-                if _im.get("width") and _im.get("height"):
-                    ev["image_size"] = [_im["width"], _im["height"]]
-                if v >= cfg["duplicate_iou"]:
-                    issues.append(_issue("duplicate_overlap", "high",
-                        f"Near-duplicate annotations IoU={v:.2f}", ev,
-                        "Same instance labeled twice (possibly under two class names).",
-                        "Inspect both masks; keep one, record alias if classes differ."))
-                elif v >= cfg["cross_class_iou"] and a["category"] != b["category"]:
-                    issues.append(_issue("cross_class_overlap", "medium",
-                        f"{a['category']} overlaps {b['category']} IoU={v:.2f}", ev,
-                        "Broad/noisy class swallowing a precise one (e.g. printed person inside sign).",
-                        "Inspect the region; decide which class definition wins."))
-                elif containment(a["bbox"], b["bbox"]) >= cfg["nested_containment"] or containment(b["bbox"], a["bbox"]) >= cfg["nested_containment"]:
-                    if a["category"] != b["category"]:
-                        inner, outer = (a, b) if containment(a["bbox"], b["bbox"]) >= cfg["nested_containment"] else (b, a)
-                        issues.append(_issue("nested_annotation", "low",
-                            f"{inner['category']} nested in {outer['category']}", ev,
-                            "Part-whole or printed/represented object; may be valid or semantic noise.",
-                            "Inspect context; confirm class intent (real vs represented)."))
-    counts = Counter(a["category"] for a in ds["annotations"])
-    for cat in ds["categories"]:
-        if counts.get(cat, 0) == 0:
-            issues.append(_issue("empty_class", "medium", f"Class '{cat}' has zero annotations",
-                {"category": cat}, "Declared class never produced; slot wasted or discovery failure.",
-                "Remove the class or investigate why it never fires."))
-        elif counts[cat] == 1:
-            issues.append(_issue("singleton_class", "low", f"Class '{cat}' has a single annotation",
-                {"category": cat, "count": 1}, "Singleton classes cannot be learned or validated.",
-                "Merge into a parent class or collect more examples."))
-    if counts:
-        total_ann = sum(counts.values())
-        hi, lo = counts.most_common(1)[0], min(counts.items(), key=lambda kv: kv[1])
-        share = {c: round(n / total_ann, 4) for c, n in counts.items()}
-        rare = sorted(c for c, s in share.items() if s < 0.01)
-        by_split = {}
-        for a in ds["annotations"]:
-            sp_name = img_by_id.get(a["image_id"], {}).get("split")
-            if sp_name:
-                by_split.setdefault(sp_name, Counter())[a["category"]] += 1
-        ratio_hit = bool(lo[1]) and hi[1] / lo[1] >= cfg["imbalance_ratio"]
-        # dominance needs >=2 annotated classes: a single-class dataset is
-        # 100% dominant by construction, that is not an imbalance finding
-        dominance_hit = len(counts) > 1 and share[hi[0]] >= cfg["imbalance_dominance"]
-        if ratio_hit or dominance_hit:
-            why = (f"{hi[0]} is {share[hi[0]]:.0%} of all annotations"
-                   if dominance_hit else f"{hi[0]}:{lo[0]} = {hi[1]/lo[1]:.0f}:1")
-            issues.append(_issue("class_imbalance", "medium",
-                f"Class imbalance: {why}",
-                {"counts": dict(counts), "share": share, "rare_classes": rare,
-                 "counts_by_split": {k: dict(v) for k, v in by_split.items()},
-                 "recommendation": "Check whether the dominant class is background "
-                    "structure before rebalancing; for rare classes (<1%) collect more "
-                    "examples or merge upward — oversampling a handful of instances "
-                    "memorizes them, and cap the dominant class per image if it is scene."},
-                "Dominant class may be background structure, not signal; rare classes "
-                "under 1% cannot be validated per-split.",
-                "Check dominant class semantics before rebalancing blindly; then cap/"
-                "collect/merge per the recommendation in evidence."))
-        # class present overall but absent from a split that has images
-        split_images = Counter(im["split"] for im in ds["images"] if im.get("split"))
-        if len(split_images) > 1:
-            for cat in sorted(counts):
-                for sp_name in sorted(split_images):
-                    if by_split.get(sp_name, {}).get(cat, 0) == 0:
-                        issues.append(_issue("class_missing_in_split", "medium",
-                            f"Class '{cat}' has no annotations in split '{sp_name}'",
-                            {"category": cat, "split": sp_name,
-                             "counts_by_split": {k: dict(v) for k, v in by_split.items()},
-                             "split_images": dict(split_images)},
-                            "A class absent from val/test cannot be measured there; absent "
-                            "from train it cannot be learned. Usually a split-by-folder "
-                            "accident or a class that only occurs in one source/time block.",
-                            "Re-split stratified by class (grouped by source/time), or "
-                            "declare the class out of scope for that split in the manifest."))
-    sp = ds.get("splits") or {}
-    if sp.get("train") and sp.get("train") == sp.get("val"):
-        issues.append(_issue("unsplit_train_val", "high",
-            "train and val point to the same images; validation metrics will be inflated",
-            {"splits": sp}, "Dataset is unsplit; an agent training immediately gets fake validation.",
-            "Split by source/time group before training; never random-split video frames."))
-    ts = [im["timestamp"] for im in ds["images"] if im.get("timestamp")]
-    if len(ts) >= 2:
-        issues.append(_issue("temporal_coverage", "info",
-            f"{len(ts)} images carry timestamps; check empty runs and near-duplicate neighbours",
-            {"timestamped": len(ts), "empty_ratio": round(len(empty)/max(1,len(ds['images'])),4)},
-            "Video-derived datasets leak through temporal neighbours across splits.",
-            "Group-split by source video/time; inspect empty runs."))
-    leak_issues, leak_stats = _leakage_issues(ds, by_image, img_by_id, mean_iou_min=cfg["near_dup_mean_iou"])
-    issues.extend(leak_issues)
-    for i in issues:
-        i["fingerprint"] = _fingerprint(i)
-    split_counts = Counter(im["split"] for im in ds["images"] if im.get("split"))
-    sev = Counter(i["severity"] for i in issues)
-    return {"tool": "spyglass-lookout", "version": VERSION, "dataset": {
-                "format": ds["format"], "source": ds["source"], "images": len(ds["images"]),
-                "annotations": len(ds["annotations"]), "categories": ds["categories"],
-                "class_counts": dict(counts), "empty_images": len(empty),
-                "splits": dict(split_counts) or None},
-            "thresholds": cfg,
-            "issues": issues, "summary": {"total_issues": len(issues), "by_severity": dict(sev),
-                "by_type": dict(Counter(i["type"] for i in issues)), **leak_stats},
-            "next_steps": ["lookout inspect --issue <id> for evidence on any issue",
-                           "lookout repair --dry-run for a non-destructive repair plan",
-                           "lookout scan --write-baseline baseline.json to gate CI on new issues only"]}
-
-def inspect_issue(report, issue_id):
-    for i in report.get("issues", []):
-        if i["id"] == issue_id or i["id"].startswith(issue_id):
-            ev = i["evidence"]
-            crop = None
-            boxes = ev.get("bboxes") or ([ev["bbox"]] if ev.get("bbox") else [])
-            if boxes:
-                x = min(b[0] for b in boxes); y = min(b[1] for b in boxes)
-                x2 = max(b[0] + b[2] for b in boxes); y2 = max(b[1] + b[3] for b in boxes)
-                pad = max(x2 - x, y2 - y) * 0.5
-                cx, cy = max(0, x - pad), max(0, y - pad)
-                cw, ch = (x2 - x) + 2 * pad, (y2 - y) + 2 * pad
-                size = ev.get("image_size")
-                if size:  # clamp to the frame
-                    cw = min(cw, size[0] - cx); ch = min(ch, size[1] - cy)
-                crop = {"x": round(cx, 2), "y": round(cy, 2),
-                        "w": round(cw, 2), "h": round(ch, 2)}
-            return {**i, "suggested_crop": crop,
-                    "investigation": ["Open the image and overlay bbox/mask",
-                                      "Test the hypothesis against class intent",
-                                      "Decide: keep / drop / merge / relabel — record the decision, never edit silently"]}
-    raise KeyError(f"issue not found: {issue_id}")
-
-REPAIR = {"out_of_bounds_annotation": "clip bbox/mask to frame in the exporter, or drop if the object is mostly outside; re-scan",
-          "empty_images": "tag as explicit negatives or drop, with count reported",
-          "tiny_annotation": "declared policy: keep/drop by training resolution; never auto-drop (flag precision measured 0.083 on Bristol)",
-          "giant_annotation": "relabel as scene/background or split merged instances",
-          "duplicate_overlap": "keep highest-confidence instance, record alias",
-          "cross_class_overlap": "apply class-intent rule, keep one label",
-          "nested_annotation": "confirm real vs represented; annotate policy in manifest",
-          "empty_class": "remove class from taxonomy or fix discovery",
-          "singleton_class": "merge into parent class or collect more data",
-          "class_imbalance": "cap dominant class or oversample rare class after semantic check",
-          "class_missing_in_split": "re-split stratified by class (grouped by source/time) or declare out of scope per split",
-          "unsplit_train_val": "group-split by source/time before any training",
-          "split_leakage": "drop leaked copies from val/test, re-split by source/time group, re-scan",
-          "duplicate_image": "keep one copy, fix the exporter/dedup step",
-          "near_duplicate_frames": "thin sampling or group-split so neighbours stay in one split",
-          "temporal_coverage": "group-split and deduplicate temporal neighbours"}
-
-def repair_plan(report):
-    return {"dry_run": True, "actions": [
-        {"issue_id": i["id"], "type": i["type"], "action": REPAIR.get(i["type"], "manual review"),
-         "destructive": False} for i in report.get("issues", [])],
-        "note": "v1 never modifies a dataset. Apply actions in your pipeline and re-scan."}
-
-# ---------- triage ----------
-STRUCTURE = {"wall","floor","ceiling","road","street","sidewalk","building","sky","ground",
-             "window","door","tree","grass","fence","pole","sign","lamp","bridge","roof","stairs",
-             "facade","surface","branch"}  # building facade / road surface / tree branch
-def triage(payload):
-    cands = payload.get("candidates", payload if isinstance(payload, list) else [])
-    heads = Counter(c["name"].split()[-1].lower() for c in cands if c.get("name"))
-    out = []
-    for c in cands:
-        name = c.get("name", ""); low = name.lower(); words = low.split()
-        frames = c.get("frames_seen", c.get("count", 0)) or 0
-        risks = []
-        if words and words[-1] in STRUCTURE: risks.append("structure_or_scene")
-        if words and len(words[-1]) >= 4 and not re.search(r"[aeiou]", words[-1]): risks.append("fragment")
-        if words and heads[words[-1]] > 1: risks.append("head_variant")
-        if frames <= 1: risks.append("singleton")
-        score = frames
-        for r, pen in [("structure_or_scene", .35), ("fragment", .2), ("singleton", .5), ("head_variant", .85)]:
-            if r in risks: score *= pen
-        out.append({"name": name, "frames_seen": frames, "aliases": c.get("aliases", []),
-                    "evidence": c.get("evidence", c.get("example_frames", [])),
-                    "risk_flags": risks, "corrected_score": round(score, 3)})
-    ranked = sorted(out, key=lambda x: -x["corrected_score"])
-    for i, r in enumerate(ranked): r["rank"] = i + 1
-    return {"tool": "spyglass-lookout", "version": VERSION,
-            "hypothesis": "Corrected ranking penalizes structure/fragment/singleton candidates; "
-                          "it is a declared hypothesis, not ground truth. Validate on your video.",
-            "candidates": ranked,
-            "summary": {"total": len(ranked), "flagged": sum(1 for r in ranked if r["risk_flags"])}}
-
-# ---------- baseline / suppressions / diff (CI gating) ----------
 def _issue_keys(issue):
     """Match keys for an issue: fingerprint (v0.2+) and id (any version)."""
     keys = {issue.get("id")}
@@ -914,10 +703,9 @@ def diff_reports(old, new):
                         "new_by_type": dict(Counter(i["type"] for i in added)),
                         "resolved_by_type": dict(Counter(i["type"] for i in resolved))}}
 
-# ---------- evidence export ----------
 def _crop_box(ev, im):
     """Padded crop box in pixels when dimensions are known, else per-mille."""
-    bbox = ev.get("bbox_px") or ev.get("bbox")
+    bbox = ev.get("bbox_px") or ev.get("bbox") or ev.get("union_bbox")
     if not bbox:
         return None, None
     x, y, w, h = bbox
@@ -973,7 +761,7 @@ def export_evidence(report, out_dir, ds=None, issue_id=None, issue_type=None,
         entry = {"issue_id": i["id"], "fingerprint": i.get("fingerprint"),
                  "type": i["type"], "severity": i["severity"], "message": i["message"],
                  "image": ev.get("image"), "category": ev.get("category"),
-                 "bbox": ev.get("bbox"), "bbox_px": ev.get("bbox_px"),
+                 "bbox": ev.get("bbox") or ev.get("union_bbox"), "bbox_px": ev.get("bbox_px"),
                  "image_size": ev.get("image_size") or (
                      [im["width"], im["height"]] if im and im.get("width") else None),
                  "crop_box_xyxy": box, "crop_units": units,
@@ -1006,101 +794,3 @@ def export_evidence(report, out_dir, ds=None, issue_id=None, issue_type=None,
                 "entries": entries}
     (out / "evidence.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
     return manifest
-
-
-# ---------- output formats (SARIF / JUnit), schema, demo ----------
-_SEV_SARIF = {"info": "note", "low": "note", "medium": "warning", "high": "error"}
-
-def to_sarif(report):
-    """SARIF 2.1.0 for code-scanning UIs; one result per issue."""
-    rules = {}
-    results = []
-    for i in report.get("issues", []):
-        rules.setdefault(i["type"], {"id": i["type"],
-            "shortDescription": {"text": i["type"].replace("_", " ")},
-            "fullDescription": {"text": i.get("hypothesis", "")}})
-        results.append({"ruleId": i["type"], "level": _SEV_SARIF.get(i["severity"], "warning"),
-            "message": {"text": i["message"]},
-            "partialFingerprints": {"lookoutFingerprint": i.get("fingerprint") or _fingerprint(i)},
-            "properties": {"issue_id": i["id"], "severity": i["severity"],
-                           "evidence": i.get("evidence", {}), "next_step": i.get("next_step")},
-            "locations": [{"physicalLocation": {"artifactLocation": {
-                "uri": str(i.get("evidence", {}).get("image") or
-                           report.get("dataset", {}).get("source", "dataset"))}}}]})
-    return {"version": "2.1.0",
-            "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
-            "runs": [{"tool": {"driver": {"name": "spyglass-lookout", "version": VERSION,
-                                          "informationUri": "https://github.com/santleme/spyglass-lookout",
-                                          "rules": sorted(rules.values(), key=lambda r: r["id"])}},
-                      "results": results}]}
-
-def to_junit(report):
-    """JUnit XML: one testcase per issue type, failure per issue."""
-    from xml.sax.saxutils import escape, quoteattr
-    by_type = defaultdict(list)
-    for i in report.get("issues", []):
-        by_type[i["type"]].append(i)
-    total = len(report.get("issues", []))
-    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
-             f'<testsuites tests="{max(total,1)}" failures="{total}">',
-             f'  <testsuite name="spyglass-lookout" tests="{max(total,1)}" failures="{total}">']
-    if not total:
-        lines.append('    <testcase classname="spyglass-lookout" name="dataset-clean"/>')
-    for kind in sorted(by_type):
-        for i in by_type[kind]:
-            lines.append(f'    <testcase classname={quoteattr("spyglass-lookout." + kind)} '
-                         f'name={quoteattr(i["id"] + " " + i["message"])}>')
-            lines.append(f'      <failure type={quoteattr(i["severity"])} '
-                         f'message={quoteattr(i["message"])}>'
-                         f'{escape(json.dumps(i.get("evidence", {}), ensure_ascii=False))}'
-                         f'</failure>')
-            lines.append('    </testcase>')
-    lines += ['  </testsuite>', '</testsuites>']
-    return "\n".join(lines) + "\n"
-
-def report_schema():
-    """JSON Schema (draft 2020-12, descriptive) for the scan report."""
-    return {"$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$id": "https://github.com/santleme/spyglass-lookout/schema/scan-report.json",
-            "title": "spyglass-lookout scan report", "type": "object",
-            "required": ["tool", "version", "dataset", "thresholds", "issues", "summary"],
-            "properties": {
-                "tool": {"const": "spyglass-lookout"},
-                "version": {"type": "string"},
-                "dataset": {"type": "object", "required": ["format", "images", "annotations"],
-                            "properties": {"format": {"enum": ["coco", "yolo"]},
-                                           "images": {"type": "integer"},
-                                           "annotations": {"type": "integer"}}},
-                "thresholds": {"type": "object",
-                               "properties": {k: {"type": "number"} for k in DEFAULT_THRESHOLDS},
-                               "additionalProperties": False},
-                "issues": {"type": "array", "items": {"type": "object",
-                    "required": ["id", "fingerprint", "type", "severity", "message",
-                                 "evidence", "hypothesis", "next_step"],
-                    "properties": {"severity": {"enum": ["info", "low", "medium", "high"]},
-                                   "type": {"type": "string"}}}},
-                "summary": {"type": "object"}}}
-
-def demo_report():
-    """Scan + triage on a built-in synthetic dataset; no files needed."""
-    ds = {"format": "coco", "source": "lookout demo (synthetic, built-in)", "splits": None,
-          "categories": ["person", "sign", "umbrella"],
-          "images": [{"id": n, "file": f"frame_{n:03d}.jpg", "width": 1280, "height": 720,
-                      "path": None, "split": None, "timestamp": None} for n in range(1, 7)],
-          "annotations": [
-              {"id": 1, "image_id": 1, "category": "person", "bbox": [100, 100, 200, 400],
-               "area": 80000, "segmentation": True, "seg_extent": None},
-              {"id": 2, "image_id": 1, "category": "person", "bbox": [104, 102, 200, 400],
-               "area": 80000, "segmentation": True, "seg_extent": None},
-              {"id": 3, "image_id": 2, "category": "sign", "bbox": [10, 10, 1250, 700],
-               "area": 875000, "segmentation": False, "seg_extent": None},
-              {"id": 4, "image_id": 3, "category": "person", "bbox": [1240, 120, 80, 190],
-               "area": 15200, "segmentation": False, "seg_extent": None},
-              {"id": 5, "image_id": 4, "category": "umbrella", "bbox": [300, 200, 12, 9],
-               "area": 108, "segmentation": False, "seg_extent": None}]}
-    report = scan(ds)
-    report["demo"] = True
-    report["triage_demo"] = triage({"candidates": [
-        {"name": "person", "frames_seen": 20}, {"name": "tree", "frames_seen": 20},
-        {"name": "building facade", "frames_seen": 14}, {"name": "cedok", "frames_seen": 1}]})
-    return report

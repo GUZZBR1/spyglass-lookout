@@ -44,91 +44,42 @@ First public version, built during Merry Shipmas week.
   event's 2/2/1 feedback gate. That gate still requires feedback received
   in the event and an improvement shipped from it.
 
-## v0.2.0 — 2026-12-17 (America/Sao_Paulo)
-Deterministic improvements, zero runtime dependencies kept:
-- **Baseline / suppressions / diff for CI.** Every issue carries a stable
-  `fingerprint` (type + image/annotation/category, not measured counts, so
-  an aggregate issue survives its count moving). `scan --write-baseline`
-  freezes known issues; `scan --baseline ... --fail-on <severity>` gates
-  only on NEW issues; `--suppress` removes accepted issues from the gate
-  with a declared reason (reason-less suppressions are flagged, never
-  silent); `lookout diff old.json new.json` reports new/resolved/persisting
-  between scans or baselines (pre-0.2 reports accepted).
-- **Split leakage / near-duplicate frames.** Byte-identical images (SHA-256
-  of the file), identical annotation signatures, and near-duplicate frames
-  (same count/categories, greedy box matching, mean IoU ≥ 0.95, min ≥ 0.8;
-  bucketed with a 300k pair cap, compared/capped reported in the summary).
-  A duplicate group spanning train/val/test is `split_leakage` (high);
-  inside one split it is `duplicate_image` (medium) or
-  `near_duplicate_frames` (low). No pixel decoding: exact duplicates by
-  hash, near-duplicates by annotation geometry — a perceptual hash would
-  need a decoder dependency, which the zero-dependency contract forbids.
-- **Real YOLO dimensions.** Width/height parsed from PNG/JPEG/GIF/BMP/WebP
-  headers (a few KB read, no decoding), for YOLO and for COCO images whose
-  JSON omits dimensions. Out-of-bounds overflow now also in true px,
-  evidence carries `bbox_px`/`image_size`, splits are detected from
-  `images/train|val|test` layout, and images with no label file finally
-  count as empty images.
-- **Evidence export.** `lookout evidence <dataset|scan.json> --out dir
-  [--issue|--type|--limit]`: `evidence.json` manifest with exact padded
-  crop coordinates for every selected issue, plus crop PNGs when Pillow
-  happens to be installed; without Pillow (or unresolvable image files)
-  coordinates plus an explicit note — never a silent gap.
-- Bristol re-scanned with v0.2.0: **760 issues, identical to v0.1.2**
-  (368 medium + 392 low; same type counts). The new leakage checks compared
-  15,917 annotation-signature pairs across the 900 frames and found zero
-  identical files, zero identical signatures, zero near-duplicate frames —
-  consistent with frames sampled ~3.7 s apart from one video, and the
-  dataset remains unsplit, so no split_leakage claim either way.
-- Tests: 19 (was 9), covering header parsing, real-px overflow, leakage,
-  near-duplicates, baseline/suppression/diff, CLI gating and evidence
-  export with and without Pillow.
-- Honest note: like v0.1.2, this came from our own gap analysis, not from
-  Merry Shipmas event feedback, so it does NOT count toward the event's
-  2/2/1 feedback gate. That gate still requires feedback received in the
-  event and an improvement shipped from it.
+## v0.1.3 — 2026-12-17 (America/Sao_Paulo)
+- Integrity layer: no silent "clean" (verdict + coverage; empty/unreadable
+  dataset is `not_validated`), real YOLO layouts, Pascal VOC loader,
+  multi-file COCO, structured errors, sweep-based overlap with honest cap.
+
+## v0.1.4 — 2026-12-17 (America/Sao_Paulo)
+- Calibrated tiny ("too small to verify", info/low, `verifiable: false`),
+  actionable imbalance (dominance + share/rare/per-split) +
+  `class_missing_in_split`, clamped inspect crops for overlaps, threshold
+  config (JSON/TOML) with boundary tests, SARIF/JUnit/schema, `lookout demo`,
+  triage structure parts (building facade, road surface, tree branch).
+  32 tests.
+
+## v0.2.0 — 2026-12-17 (America/Sao_Paulo, parallel line)
+- Baseline/suppressions/diff for CI (stable fingerprints, gate on new issues
+  only), split-leakage + near-duplicate-frame detection (file hash +
+  annotation geometry), real YOLO dimensions from image headers, evidence
+  export (manifest + crops when Pillow present, coordinates + note otherwise).
+  Bristol: 760 issues, zero duplicates/near-duplicates in 15,917 pairs.
+  19 tests on that line.
 
 ## v0.2.1 — 2026-12-17 (America/Sao_Paulo)
-
-Reconciliation release: v0.2.0 (this repo line: baseline/suppressions/diff,
-split leakage + near-duplicates, real YOLO dimensions, evidence export) merged
-with a parallel v0.1.4 line built on v0.1.3 elsewhere. The v0.1.4 code was not
-reachable from here, so its described behavior was reimplemented on top of
-v0.2.0 and conflicts reconciled:
-
-- **Honest tiny.** `tiny_annotation` is now "too small to verify": severity
-  info/low, never medium, evidence `verifiable: false` + `size_px`. Type and
-  baseline fingerprint unchanged (fingerprint never included severity), so
-  v0.2.0 baselines keep matching — verified: all 760 Bristol fingerprints
-  identical before/after. The 0.083 precision was measured on Bristol only
-  (one class, 480p); the new severity was not recalibrated anywhere else.
-- **Actionable imbalance.** Fires on dominance (≥90% share, ≥2 annotated
-  classes — a single-class dataset is 100% by construction, not a finding)
-  as well as the 20:1 ratio; evidence carries share per class, rare classes
-  (<1%), counts by split and a concrete recommendation. New
-  `class_missing_in_split` issue type. Tested on synthetic datasets; Bristol
-  (single class) correctly does not fire.
-- **Inspect crops** now computed for overlap/nested issues too (union of both
-  boxes), clamped to the frame. Issue IDs for pair issues changed (evidence
-  gained `bboxes`); fingerprints did not.
-- **Config.** `--config` JSON or TOML, 10 thresholds, unknown key or invalid
-  value = structured error, exit 2. The report records `thresholds` used.
-  Boundary tests at/above threshold for tiny, giant, duplicate, imbalance.
-- **Triage** flags `building facade`, `road surface`, `tree branch` as
-  structure. **Formats:** `--format sarif|junit|json`, `lookout schema`
-  (JSON Schema), `lookout demo` (no dataset needed), README "30 seconds".
-- **Identical-signature cap.** Near-duplicate comparison now runs one
-  representative per identical-annotation-signature group instead of every
-  pair (10k identical frames was ~50M pair iterations, 114.5 s); identical
-  pairs are counted arithmetically and reported in the summary. Plus a
-  2px-shift tolerance for near-duplicate frames (small boxes nudged ≤2px
-  with sizes within 10% count as the same frame re-exported).
-- Bristol re-scanned with v0.2.1: **760 issues, 1 medium + 759 low**
-  (v0.2.0: 368 medium + 392 low — the 367 tiny demoted). Same types, same
-  counts, zero duplicates/near-duplicates in 15,917 compared pairs.
-- Tests: 32 (was 19).
-- Honest note: this came from our own gap analysis and reconciliation, not
-  from Merry Shipmas event feedback, so it does NOT count toward the event's
-  2/2/1 feedback gate (Linked). Still pending: silent false-"clean" cases,
-  real-world YOLO layouts, scale (huge JSON), evidence overlay/ranking,
-  PyPI, London multi-class protocol.
+- Reconciliation: v0.2.0 features ported onto the v0.1.4 codebase (the two
+  lines had diverged; an intermediate push briefly overwrote v0.1.3/v0.1.4
+  files and was corrected by this merge — history preserved, nothing lost).
+- Identical-signature pair cap: near-duplicate comparison runs one
+  representative per identical-signature group (10k identical frames was
+  ~50M pair iterations); identical pairs counted arithmetically in summary.
+  Plus 2px-shift near-duplicate tolerance for small boxes.
+- Thresholds unified: 13 keys (v0.1.4's 10 + empty_ratio_medium,
+  oob_medium_pct, near_dup_mean_iou); report records thresholds used.
+- Bristol re-scanned: **760 issues, 1 medium + 759 low** (v0.1.2 era:
+  368 medium + 392 low — tiny demoted), verdict `issues_found`, RLE note in
+  coverage, zero duplicates/near-duplicates in 15,917 compared pairs.
+- Tests: 39 (32 from v0.1.4 + 7 ported/new).
+- Honest note: from our own gap analysis/reconciliation, not Merry Shipmas
+  event feedback — does NOT count toward the 2/2/1 gate (Linked). Pending:
+  evidence overlay/ranking/contact sheet, RLE decoding, PyPI, scale
+  (huge-report JSON), London multi-class protocol, external users/reviews.

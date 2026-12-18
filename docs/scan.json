@@ -21,17 +21,33 @@
     "empty_images": 2,
     "splits": null
   },
+  "verdict": "issues_found",
   "thresholds": {
     "tiny_area_fraction": 0.0005,
+    "unverifiable_area_fraction": 0.0001,
     "giant_area_fraction": 0.9,
     "duplicate_iou": 0.9,
     "cross_class_iou": 0.5,
     "nested_containment": 0.95,
-    "imbalance_ratio": 20,
-    "imbalance_dominance": 0.9,
+    "imbalance_ratio": 20.0,
+    "imbalance_dominance_share": 0.9,
+    "rare_class_share": 0.01,
+    "max_pairs_per_image": 200000,
     "empty_ratio_medium": 0.05,
-    "oob_medium_pct": 5,
+    "oob_medium_pct": 5.0,
     "near_dup_mean_iou": 0.95
+  },
+  "coverage": {
+    "image_files_checked": false,
+    "annotation_files": [
+      "examples/sample_coco.json"
+    ],
+    "annotations_geometry_validated": 9,
+    "annotations_total": 9,
+    "notes": [
+      "no image files found next to the annotations: file-existence checks were skipped"
+    ],
+    "pair_comparisons": 2
   },
   "issues": [
     {
@@ -66,14 +82,18 @@
           1270,
           710
         ],
-        "area_fraction": 0.978407
+        "area_fraction": 0.978407,
+        "image_size": [
+          1280,
+          720
+        ]
       },
       "hypothesis": "Scene/structure labeled as object, or merged instances.",
       "next_step": "Inspect the frame; check whether the class is background structure.",
       "fingerprint": "14d3afe651ee"
     },
     {
-      "id": "5240193e23",
+      "id": "642df78e02",
       "type": "tiny_annotation",
       "severity": "info",
       "message": "car annotation too small to verify (0.0013% of frame)",
@@ -89,13 +109,15 @@
         ],
         "area_fraction": 1.3e-05,
         "verifiable": false,
-        "size_px": [
-          4,
-          3
+        "width_px": 4,
+        "height_px": 3,
+        "image_size": [
+          1280,
+          720
         ]
       },
-      "hypothesis": "Below verifiable size at this resolution: measured precision of this flag was 0.083 on the Bristol dataset (one class, 480p) \u2014 most such boxes were real distant objects or unverifiable blur, not errors. Severity is info/low by design; the new severity was not recalibrated on any other dataset.",
-      "next_step": "Do not auto-drop. Decide by training resolution: if the model input downscales further, these instances are unlearnable; keep or drop as a declared policy, and inspect a sample crop before deciding.",
+      "hypothesis": "Too small for a human or a model to confirm from the frame. It may be a real distant object, a fragment or noise: measured precision for 'tiny = error' is low, so this is a verification limit, not a defect claim.",
+      "next_step": "Do not auto-drop. Check at native resolution or exclude from evaluation; escalate only if many tiny boxes cluster on one class or image.",
       "fingerprint": "a0f01b3208fa"
     },
     {
@@ -115,6 +137,10 @@
         ],
         "area_fraction": 0.016493,
         "source": "bbox",
+        "image_size": [
+          1280,
+          720
+        ],
         "sides": [
           "right"
         ],
@@ -130,10 +156,6 @@
           120,
           40,
           190
-        ],
-        "image_size": [
-          1280,
-          720
         ]
       },
       "hypothesis": "Small overflow at one edge: object clipped by the frame (e.g. a person cut off at the border) exported without clipping, or rounding in the exporter. Large or multi-side overflow: coordinate-transform/export bug \u2014 some trainers silently clip, others drop or distort the annotation.",
@@ -141,7 +163,7 @@
       "fingerprint": "8c6119cdb9c5"
     },
     {
-      "id": "eab29c6be8",
+      "id": "3007894b75",
       "type": "duplicate_overlap",
       "severity": "high",
       "message": "Near-duplicate annotations IoU=0.96",
@@ -155,6 +177,7 @@
           "person",
           "person"
         ],
+        "iou": 0.958,
         "bboxes": [
           [
             100,
@@ -169,7 +192,12 @@
             199
           ]
         ],
-        "iou": 0.958,
+        "union_bbox": [
+          100,
+          100,
+          81,
+          200
+        ],
         "image_size": [
           1280,
           720
@@ -180,7 +208,7 @@
       "fingerprint": "f5e5d3bc491a"
     },
     {
-      "id": "b6ff7f9399",
+      "id": "ff72f137e9",
       "type": "nested_annotation",
       "severity": "low",
       "message": "person nested in sign",
@@ -194,6 +222,7 @@
           "sign",
           "person"
         ],
+        "iou": 0.01,
         "bboxes": [
           [
             0,
@@ -208,7 +237,12 @@
             150
           ]
         ],
-        "iou": 0.01,
+        "union_bbox": [
+          0,
+          0,
+          1270,
+          710
+        ],
         "image_size": [
           1280,
           720
