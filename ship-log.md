@@ -1,3 +1,12 @@
+## Sample report page — 2026-12-18 (America/Sao_Paulo)
+- Linked fix for Merry Shipmas review by @duc-34 ("no web demo or sample
+  dataset/report to click through"): docs/sample-report.html renders the real
+  Bristol scan (760 issues) and the demo fixture in the browser, filterable by
+  type/severity, raw JSON linked. No install needed to verify issues.
+- Mobile-responsive tables, per review by @c13592841376 (wide tables overflowed
+  on narrow screens).
+- Landing (docs/index.html) untouched.
+
 ## Landing rebuild — 2026-12-17 (America/Sao_Paulo)
 - Deep review of the minimal Georgia landing (bfbf179): honest copy, but no hierarchy,
   no visual proof, no CTA, no OG tags; a dev could not tell in 5s why to install.

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spyglass Lookout — sample report</title>
+<style>
+body{font-family:Georgia,serif;max-width:760px;margin:0 auto;padding:24px 16px;line-height:1.55;color:#111}
+h1{font-size:1.6rem} .card{border:1px solid #ccc;border-radius:8px;padding:14px;margin:14px 0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;word-break:break-word}
+.wrap{overflow-x:auto}select,button{font:inherit;padding:6px 10px;margin:4px 4px 4px 0}
+.issue{border-bottom:1px solid #eee;padding:8px 0}.sev{font-weight:bold}
+@media(max-width:560px){table{font-size:.9rem}th,td{padding:5px 4px}}
+</style></head><body>
+<h1>Spyglass Lookout — sample report</h1>
+<p>No install needed. This page renders real scan output in your browser.
+Install later with <code>pipx install git+https://github.com/santleme/spyglass-lookout</code>
+and run <code>lookout scan your-dataset.json</code>.</p>
+
+<div class="card"><h2>Bristol pedestrians — real dataset</h2>
+<p>900 images, 5,023 <code>person</code> annotations, verdict <strong>issues_found</strong>:
+<strong>760 issues</strong> (1 medium, 759 low). 15,917 near-duplicate pairs compared, 0 duplicates.
+Raw JSON: <a href="scan-bristol.json">scan-bristol.json</a>.</p>
+<div class="wrap"><table><tr><th>Type</th><th>Count</th><th>What it means</th></tr>
+<tr><td>out_of_bounds_annotation</td><td>392</td><td>Box extends past the frame edge (max overflow 4.47px). Hypothesis: export rounding, not wrong objects.</td></tr>
+<tr><td>tiny_annotation</td><td>367</td><td>Too small to verify semantically. Measured flag precision on Bristol: 0.083 — most are legitimate distant people.</td></tr>
+<tr><td>empty_images</td><td>1</td><td>213 of 900 frames have no annotations, grouped as one issue.</td></tr>
+</table></div>
+<p><button onclick="load('scan-bristol.json')">Browse Bristol issues</button>
+<button onclick="load('scan.json')">Browse demo fixture issues</button></p>
+<label>Type <select id="type" onchange="render()"><option value="">all</option></select></label>
+<label>Severity <select id="sev" onchange="render()"><option value="">all</option></select></label>
+<div id="list"><p>Pick a report above to browse its issues here.</p></div></div>
+
+<div class="card"><h2>Demo fixture</h2>
+<p>Synthetic dataset with planted problems: 9 issues including a giant box,
+a duplicate overlap and a nested annotation. Raw JSON: <a href="scan.json">scan.json</a>.
+The same scan runs offline via <code>lookout demo</code>.</p></div>
+
+<p><a href="./">Back to Spyglass Lookout</a> ·
+<a href="https://github.com/santleme/spyglass-lookout">GitHub</a></p>
+<script>
+let issues=[];
+async function load(f){const d=await (await fetch(f)).json();issues=d.issues||[];
+ const fill=(id,vals)=>{const s=document.getElementById(id);s.innerHTML='<option value="">all</option>'+[...new Set(vals)].sort().map(v=>`<option>${v}</option>`).join('')};
+ fill('type',issues.map(i=>i.type));fill('sev',issues.map(i=>i.severity));render();}
+function render(){const t=document.getElementById('type').value,s=document.getElementById('sev').value;
+ const rows=issues.filter(i=>(!t||i.type===t)&&(!s||i.severity===s));
+ document.getElementById('list').innerHTML=`<p>${rows.length} issue(s), showing first 100.</p>`+
+ rows.slice(0,100).map(i=>`<div class="issue"><span class="sev">${i.severity}</span> <code>${i.type}</code><br>${i.message||''}</div>`).join('');}
+</script></body></html>

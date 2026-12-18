@@ -24,6 +24,8 @@ threshold configs need ≥ 3.11, JSON configs work on 3.10).
 
 ## Try it in 30 seconds (no dataset needed)
 
+No install at all: browse the [hosted sample report](https://santleme.github.io/spyglass-lookout/sample-report.html) — the real Bristol scan (760 issues) and the demo fixture, filterable by type and severity in the browser.
+
 ```bash
 pip install git+https://github.com/santleme/spyglass-lookout
 lookout demo          # scans a built-in sample with one of each planted problem
