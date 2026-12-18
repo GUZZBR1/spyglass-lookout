@@ -1,0 +1,5 @@
+{"verdicts": [
+  {"annotation_id": 1, "verdict": "confirmed_error", "operation": "exclude",
+   "reason": "poster figure labelled as person", "judge": "example"},
+  {"annotation_id": 2, "verdict": "real",
+   "reason": "real pedestrian", "judge": "example"}]}
