@@ -725,8 +725,66 @@ def _crop_box(ev, im):
         return [round(v, 2) for v in box], "px"
     return [round(v, 2) for v in box], "per_mille_of_frame"
 
+
+RANK_FIELDS = ["severity", "class_share", "confidence"]
+
+def rank_issues(report):
+    """Declared, simple ordering (not a quality score): severity, then how broad the class is
+    (broad classes are where semantic noise hurts most), then detector/flag confidence.
+    Ties break on id so the order is reproducible."""
+    counts = (report.get("dataset") or {}).get("class_counts") or {}
+    total = sum(counts.values()) or 1
+    order = {"info": 0, "low": 1, "medium": 2, "high": 3}
+    def key(i):
+        ev = i.get("evidence", {})
+        share = counts.get(ev.get("category"), 0) / total
+        conf = ev.get("detector_score", ev.get("iou", 0.5))
+        return (-order.get(i["severity"], 0), -share, -(conf if isinstance(conf, (int, float)) else 0.5), i["id"])
+    return sorted(report.get("issues", []), key=key)
+
+def _boxes_px(ev, size):
+    """[(xywh_px, color)] to draw for an issue; per-mille boxes are converted with real dimensions."""
+    raw = ev.get("bboxes") or ([ev["bbox_px"]] if ev.get("bbox_px") else [ev["bbox"]] if ev.get("bbox") else [])
+    out = []
+    for n, b in enumerate(raw):
+        if not b: continue
+        if ev.get("normalized") and not ev.get("bbox_px") and size:
+            b = [b[0]*size[0]/1000, b[1]*size[1]/1000, b[2]*size[0]/1000, b[3]*size[1]/1000]
+        out.append((b, ("red", "yellow")[n % 2]))
+    return out
+
+def _overlay(img, ibox, boxes):
+    from PIL import ImageDraw
+    crop = img.crop(ibox).copy()
+    d = ImageDraw.Draw(crop)
+    for (x, y, w, h), color in boxes:
+        d.rectangle([x - ibox[0], y - ibox[1], x + w - ibox[0], y + h - ibox[1]], outline=color, width=3)
+    return crop
+
+def _contact_sheet(entries, out_dir, per_sheet=24, cols=4, thumb=256):
+    from PIL import Image, ImageDraw
+    sheets = []
+    by_type = defaultdict(list)
+    for e in entries:
+        if e.get("overlay_file"): by_type[e["type"]].append(e)
+    for typ, items in by_type.items():
+        for n in range(0, len(items), per_sheet):
+            chunk = items[n:n + per_sheet]
+            rows = (len(chunk) + cols - 1) // cols
+            sheet = Image.new("RGB", (cols * thumb, rows * (thumb + 18)), "white")
+            d = ImageDraw.Draw(sheet)
+            for k, e in enumerate(chunk):
+                with Image.open(Path(out_dir) / e["overlay_file"]) as im:
+                    im = im.convert("RGB"); im.thumbnail((thumb, thumb))
+                    x, y = (k % cols) * thumb, (k // cols) * (thumb + 18)
+                    sheet.paste(im, (x, y + 18))
+                    d.text((x + 2, y + 2), f"#{e['rank']} {e['issue_id']} {e['severity']}", fill="black")
+            name = f"sheet_{typ}_{n // per_sheet + 1}.png"
+            sheet.save(Path(out_dir) / name); sheets.append(name)
+    return sheets
+
 def export_evidence(report, out_dir, ds=None, issue_id=None, issue_type=None,
-                    limit=None, crops=True):
+                    limit=None, crops=True, overlay=True, sheet=False):
     """Write evidence.json (+ crop images when PIL is available) to out_dir.
 
     Zero-dependency contract holds: without PIL, or when the image file
@@ -745,7 +803,7 @@ def export_evidence(report, out_dir, ds=None, issue_id=None, issue_type=None,
         have_pil = True
     except ImportError:
         have_pil = False
-    issues = report.get("issues", [])
+    issues = rank_issues(report)
     if issue_id:
         issues = [i for i in issues if i["id"].startswith(issue_id)]
     if issue_type:
@@ -758,14 +816,14 @@ def export_evidence(report, out_dir, ds=None, issue_id=None, issue_type=None,
         im = img_by_file.get(ev.get("image")) or img_by_file.get(
             Path(ev["image"]).name) if ev.get("image") else None
         box, units = _crop_box(ev, im)
-        entry = {"issue_id": i["id"], "fingerprint": i.get("fingerprint"),
+        entry = {"rank": len(entries) + 1, "issue_id": i["id"], "fingerprint": i.get("fingerprint"),
                  "type": i["type"], "severity": i["severity"], "message": i["message"],
                  "image": ev.get("image"), "category": ev.get("category"),
                  "bbox": ev.get("bbox") or ev.get("union_bbox"), "bbox_px": ev.get("bbox_px"),
                  "image_size": ev.get("image_size") or (
                      [im["width"], im["height"]] if im and im.get("width") else None),
                  "crop_box_xyxy": box, "crop_units": units,
-                 "crop_file": None, "hypothesis": i.get("hypothesis")}
+                 "crop_file": None, "overlay_file": None, "hypothesis": i.get("hypothesis")}
         if not box:
             entry["note"] = "no bbox on this issue; evidence is aggregate (see scan report)"
         elif not crops:
@@ -781,9 +839,17 @@ def export_evidence(report, out_dir, ds=None, issue_id=None, issue_type=None,
                 crop_dir = out / "crops"
                 crop_dir.mkdir(exist_ok=True)
                 name = f"{i['id']}_{i['type']}.png"
+                ibox = tuple(int(round(v)) for v in box)
                 with Image.open(im["path"]) as img:
-                    img.crop(tuple(int(round(v)) for v in box)).save(crop_dir / name)
-                entry["crop_file"] = f"crops/{name}"
+                    img = img.convert("RGB")
+                    img.crop(ibox).save(crop_dir / name)
+                    entry["crop_file"] = f"crops/{name}"
+                    if overlay:
+                        boxes = _boxes_px(ev, entry["image_size"])
+                        if boxes:
+                            oname = name.replace(".png", "_overlay.png")
+                            _overlay(img, ibox, boxes).save(crop_dir / oname)
+                            entry["overlay_file"] = f"crops/{oname}"
             except Exception as e:  # unreadable image: record, never crash the export
                 entry["note"] = f"crop failed: {e}"
         entries.append(entry)
@@ -791,6 +857,15 @@ def export_evidence(report, out_dir, ds=None, issue_id=None, issue_type=None,
                 "dataset": report.get("dataset"), "pil_available": have_pil,
                 "exported": len(entries),
                 "crops_written": sum(1 for e in entries if e["crop_file"]),
-                "entries": entries}
+                "overlays_written": sum(1 for e in entries if e["overlay_file"]),
+                "ranking": {"fields": RANK_FIELDS, "note": "ordering only; not a quality score"},
+                "masks_drawn": False,
+                "mask_note": "boxes are drawn; segmentation masks are not rendered (RLE is not decoded)",
+                "contact_sheets": [], "entries": entries}
+    if sheet:
+        if have_pil:
+            manifest["contact_sheets"] = _contact_sheet(entries, out)
+        else:
+            manifest["contact_sheets_note"] = "PIL not installed; no contact sheets"
     (out / "evidence.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
     return manifest

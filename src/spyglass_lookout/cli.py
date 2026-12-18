@@ -63,7 +63,10 @@ def main(argv=None):
     p.add_argument("source", help="dataset path or scan JSON report")
     p.add_argument("--out", required=True, help="output directory")
     p.add_argument("--issue"); p.add_argument("--type", dest="issue_type")
-    p.add_argument("--limit", type=int); p.add_argument("--no-crops", action="store_true")
+    p.add_argument("--limit", "--top", dest="limit", type=int, help="top-N after ranking")
+    p.add_argument("--no-crops", action="store_true")
+    p.add_argument("--no-overlay", action="store_true", help="skip box overlays on crops")
+    p.add_argument("--sheet", action="store_true", help="contact sheets per issue type (needs Pillow)")
     p.add_argument("--dataset", help="dataset path to resolve image files when source is a report")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("omissions", help="candidate omissions from an independent detector's detections")
@@ -152,7 +155,8 @@ def main(argv=None):
                 ds = load_dataset(args.dataset)
             obj = export_evidence(report, args.out, ds=ds, issue_id=args.issue,
                                   issue_type=args.issue_type, limit=args.limit,
-                                  crops=not args.no_crops)
+                                  crops=not args.no_crops, overlay=not args.no_overlay,
+                                  sheet=args.sheet)
             human = (f"{obj['exported']} evidence entries, {obj['crops_written']} crops "
                      f"-> {args.out}/evidence.json"
                      + ("" if obj["pil_available"] else " (PIL not installed: coordinates only)"))
