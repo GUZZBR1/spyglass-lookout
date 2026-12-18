@@ -24,12 +24,18 @@ def _positive_int(text):
 def _emit(obj, as_json, human):
     print(json.dumps(obj, indent=2, ensure_ascii=False) if as_json else human)
 
-def _human(report):
+def _human(report, cap=50):
+    issues = report["issues"]
+    lines = [f"[{i['severity']}] {i['id']} {i['type']}: {i['message']}"
+             for i in issues[:cap]]
+    if len(issues) > cap:
+        lines.append(f"... {len(issues) - cap} more issues omitted; "
+                     "use --json or --compact for the full list")
     return (f"verdict: {report['verdict']} | {report['dataset']['images']} images, "
             f"{report['dataset']['annotations']} annotations, {report['summary']['total_issues']} issues "
             f"{report['summary']['by_severity']}\n" +
             "".join(f"note: {n}\n" for n in report["coverage"]["notes"]) +
-            "\n".join(f"[{i['severity']}] {i['id']} {i['type']}: {i['message']}" for i in report["issues"]))
+            "\n".join(lines))
 
 class _Parser(argparse.ArgumentParser):
     """Usage errors are structured JSON too when the agent asked for JSON."""

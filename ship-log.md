@@ -2,6 +2,17 @@
 
 Recent entries first; v0.1.0-v0.3.1 history below in chronological order.
 
+## v0.5.2 — first external agent user — 2026-12-18 (America/Sao_Paulo)
+- An outside person's agent audited a third-party YOLO-seg dataset
+  (Carparts-Seg, 3,833 images, 32,658 polygons) end to end: install,
+  scan, investigation, cleaned copy, re-scan, gate flip. Verdict 6/10,
+  would reuse as a first integrity pass. Findings fixed same day:
+  LICENSE.txt no longer read as a label (was 2 false high issues),
+  coordinate exactly 1.0 is inside the frame (epsilon), diff/baseline
+  fingerprints are geometry-based so YOLO id renumbering no longer
+  reports thousands of false "new" issues, human output capped at 50
+  issue lines. 229 tests passing.
+
 ## Judge-audit polish — 2026-12-18 (America/Sao_Paulo)
 - External judge audit (blind test + rules + competitive field) scored the
   project 7.2/10 weighted; fixes applied same day: landing now tells the

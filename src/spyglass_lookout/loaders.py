@@ -331,7 +331,11 @@ def _load_yolo(root: Path):
     # split list files (train.txt / val.txt with image paths) vs label files
     list_files, label_files = {}, []
     for f in sorted(root.rglob("*.txt")):
-        if _skip_dir(f, root) or f.name.lower() in ("classes.txt", "labels.txt", "readme.txt", "requirements.txt"):
+        if _skip_dir(f, root) or f.name.lower() in (
+                "classes.txt", "labels.txt", "readme.txt", "requirements.txt",
+                "license.txt", "licence.txt", "copying.txt", "notice.txt",
+                "changelog.txt", "authors.txt", "contributors.txt",
+                "license", "licence"):
             continue
         if _is_list_file(f):
             list_files[f] = [Path(l.strip()).with_suffix("").as_posix().lstrip("./") for l in f.read_text().splitlines() if l.strip()]
