@@ -4,7 +4,7 @@ import hashlib, json, math, os, re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSION = "0.5.1"
+VERSION = "0.5.2"
 
 DEFAULTS = {
     "tiny_area_fraction": 0.0005,      # below: "too small to verify"
@@ -76,11 +76,17 @@ def containment(inner, outer):
     return inter/(iw*ih) if iw*ih else 0.0
 
 def overflow(bbox, W, H):
-    """Per-side overflow past the frame edge, in bbox units. {} if inside."""
+    """Per-side overflow past the frame edge, in bbox units. {} if inside.
+
+    Epsilon: a coordinate of exactly 1.0 (normalized) is inside the frame;
+    float dust below 0.05% of the frame dimension is rounding, not overflow.
+    """
     x, y, w, h = bbox
     ov = {"left": max(0.0, -x), "top": max(0.0, -y),
           "right": max(0.0, x+w-W), "bottom": max(0.0, y+h-H)}
-    return {k: v for k, v in ov.items() if v > 0}
+    eps = {"left": W * 0.0005, "right": W * 0.0005,
+           "top": H * 0.0005, "bottom": H * 0.0005}
+    return {k: v for k, v in ov.items() if v > eps[k]}
 
 # ---------- scan ----------
 def scan(ds, config=None):
@@ -723,9 +729,22 @@ def _fingerprint(issue):
     """
     ev = issue.get("evidence", {})
     key = [issue["type"]]
-    for field in ("annotation_id", "annotations", "category", "split", "image", "images"):
-        if ev.get(field) is not None:
-            key.append(ev[field])
+    # Geometry identity beats annotation ids: YOLO ids are assigned in file
+    # order, so removing one label file renumbers every annotation and a
+    # diff would report thousands of "new" issues for a handful of changes
+    # (external-agent finding, Carparts-Seg, 2026-12-18).
+    if ev.get("image") and (ev.get("bbox") or ev.get("bboxes")):
+        boxes = ev.get("bboxes") or [ev["bbox"]]
+        key += [ev["image"], ev.get("category") or ev.get("categories"),
+                [[round(float(v), 1) for v in b] for b in boxes]]
+    elif ev.get("image"):
+        key += [ev["image"], ev.get("category") or ev.get("categories")]
+    else:
+        # aggregate issue: identity is type + category/split, never the
+        # member list (counts and members move between scans)
+        for field in ("category", "split"):
+            if ev.get(field) is not None:
+                key.append(ev[field])
     return hashlib.sha1(json.dumps(key, sort_keys=True, default=str).encode()).hexdigest()[:12]
 
 def _issue_keys(issue):
