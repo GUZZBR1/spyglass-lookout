@@ -47,6 +47,29 @@ lookout scan ./dataset --format sarif</pre>
   <li>broken records: orphan annotations, null or negative boxes, duplicate ids, missing files, wrong RLE size</li>
 </ul>
 
+<h2>semantic audit (experimental)</h2>
+<p>
+Structural checks find broken records. They do not find a poster labelled
+<code>person</code>. <code>lookout contrast</code> ranks annotations by semantic margin —
+score(class) minus the best competing concept (poster, statue, reflection,
+mannequin) — using external SAM 3 scores; lookout runs no model. Measured
+AUC 0.933 (London) and 0.926 (Brno, competitors frozen) on real runs.
+Around it, a quality loop: declare a semantic contract, adjudicate the
+suspects, get reversible correction proposals, and a second queue from
+adjudicated seeds. Margin ranks investigation; it never auto-deletes.
+Evidence and limits: <a href="https://github.com/santleme/spyglass-lookout/blob/main/ship-log.md">ship log</a>.
+</p>
+
+<h2>built for agents</h2>
+<pre>lookout capabilities --json
+lookout schema --kind verdicts</pre>
+<p>
+A fresh agent orients itself without a human: a machine-readable manifest
+of every command, a schema with an example for every file contract,
+structured JSON errors with a next step. In a blind test, an agent given
+only the skill, the README and the CLI completed a full audit unaided.
+</p>
+
 <h2>one rule</h2>
 <p>
 It will not say "clean" because it looked at nothing. An empty or unreadable dataset

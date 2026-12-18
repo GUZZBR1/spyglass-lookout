@@ -2,6 +2,14 @@
 
 Recent entries first; v0.1.0-v0.3.1 history below in chronological order.
 
+## Judge-audit polish — 2026-12-18 (America/Sao_Paulo)
+- External judge audit (blind test + rules + competitive field) scored the
+  project 7.2/10 weighted; fixes applied same day: landing now tells the
+  semantic-audit and agent-first story, sample-report demo count matches
+  the current demo (8 issues, regenerated scan.json at v0.5.1), starter
+  prompt placeholder survives GitHub rendering, headline claims link to
+  this log as evidence.
+
 ## v0.5.1 — agent-first surface — 2026-12-18 (America/Sao_Paulo)
 - A fresh agent orients itself without a human: `lookout capabilities
   --json` (machine-readable manifest of every command, input, output,

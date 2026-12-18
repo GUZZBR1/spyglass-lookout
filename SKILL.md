@@ -32,7 +32,7 @@ dependencies, Python ≥ 3.10). No dataset handy? `lookout demo --json` scans
 a built-in sample with planted problems.
 
 Starter prompt for a fresh agent: "Install spyglass-lookout, run
-`lookout capabilities --json`, then audit <dataset>: scan, inspect the
+`lookout capabilities --json`, then audit YOUR_DATASET: scan, inspect the
 high-severity issues visually, and report confirmed errors separately from
 unconfirmed suspects. Do not modify the dataset."
 
