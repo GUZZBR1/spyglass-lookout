@@ -106,6 +106,8 @@ def contract_report(raw, class_name=None):
     return {"tool": "spyglass-lookout", "version": VERSION, "kind": "contract",
             "experimental": True, "verdict": "valid",
             "contract": contract,
+            "next_steps": ["lookout contrast <dataset> --class <class> "
+                           "--contract <this file> --scores scores.json --json"],
             "competitors": {c: e["competitors"]
                             for c, e in contract["classes"].items()
                             if class_name is None or c == class_name}}
@@ -250,6 +252,10 @@ def adjudicate(report, raw_verdicts):
                                         "operation", "target_class", "reason",
                                         "judge", "confidence", "rank")}
                      for d in decided.values()],
+        "next_steps": ["lookout refine <dataset> --contrast <report> "
+                       "--verdicts <verdicts> --dry-run --json",
+                       "lookout prototypes --embeddings emb.json "
+                       "--seeds <this report> --json"],
         "coverage": {"notes": [
             "Precision is over adjudicated suspects only; unadjudicated "
             "suspects are unresolved, not clean. Judge identity is recorded "
@@ -366,6 +372,9 @@ def refine(ds, contrast_report=None, raw_verdicts=None, policy="exclude",
                                        for p in proposals),
                     "skipped": dict(skipped)},
         "proposals": proposals,
+        "next_steps": ["review proposals; apply confirmed ones to a copy "
+                       "with lookout refine --apply-to <new-dir>",
+                       "re-scan the copy and lookout diff old vs new"],
         "coverage": {"notes": [
             "Proposals only: the dataset was not modified. Reclassify "
             "preserves the original geometry; resegment flags geometry that "

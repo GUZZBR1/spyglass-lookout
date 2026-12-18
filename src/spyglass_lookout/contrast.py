@@ -302,5 +302,8 @@ def contrast(ds, class_name, against, raw_scores, config=None):
                         "margin_median": pct(0.5), "margin_p75": pct(0.75),
                         "by_severity": {"low": len(issues)} if issues else {},
                         "by_type": {"semantic_contrast_suspect": len(issues)}},
+            "next_steps": ["adjudicate suspects visually, write verdicts "
+                           "(lookout schema --kind verdicts), then lookout "
+                           "adjudicate <this report> --verdicts verdicts.json"],
             "closest": [evidence(r) for r in ranked[:10]],
             "issues": issues}

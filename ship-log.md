@@ -2,6 +2,19 @@
 
 Recent entries first; v0.1.0-v0.3.1 history below in chronological order.
 
+## v0.5.1 — agent-first surface — 2026-12-18 (America/Sao_Paulo)
+- A fresh agent orients itself without a human: `lookout capabilities
+  --json` (machine-readable manifest of every command, input, output,
+  exit code and guarantee), `lookout schema --kind
+  scan|contract|verdicts|scores|embeddings|seeds|patch|discovery|detections`
+  (schema + example for every file contract — no guessing formats from
+  prose), session JSON mode (`lookout --json <cmd>` / `LOOKOUT_JSON=1`),
+  structured JSON usage errors with next_step, next_steps on quality
+  reports, SKILL.md loop reordered with inline file formats and a starter
+  prompt, SIGPIPE-clean piping.
+- Tests: see suite count in the PR. From our own review, not event
+  feedback — does not count toward the Merry Shipmas Linked gate.
+
 ## v0.5.0 — Quality Core loop (experimental) — 2026-12-18 (America/Sao_Paulo)
 - Closes the loop the Spyglass semantic-quality research proved the same
   day, as file contracts (Lookout still runs no model, edits no dataset):

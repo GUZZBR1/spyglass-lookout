@@ -4,7 +4,7 @@ import hashlib, json, math, os, re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 
 DEFAULTS = {
     "tiny_area_fraction": 0.0005,      # below: "too small to verify"
@@ -295,6 +295,8 @@ def scan(ds, config=None):
     issues.extend(leak_issues)
     for i in issues:
         i["fingerprint"] = _fingerprint(i)
+    for i in issues:
+        i.setdefault("fingerprint", _fingerprint(i))
     sev = Counter(i["severity"] for i in issues)
     verdict = ("not_validated" if not validated else
                "issues_found" if issues else "clean_within_checked_scope")
