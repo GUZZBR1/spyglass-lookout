@@ -55,7 +55,13 @@ No dataset handy? `lookout demo` scans a built-in sample with planted problems.
    Ranked top-N crops with box overlays and per-type contact sheets (Pillow
    optional; without it, coordinates + explicit note). Ranking is a declared
    ordering (severity, class breadth, confidence), not a quality score.
-   Masks are not rendered (RLE is not decoded).
+   Masks are not rendered (RLE counts are decoded and validated; the mask is not drawn).
+
+9. **Adapters** — feeding an external detector into omissions/contrast?
+   Use `spyglass_lookout.adapters` for coordinate conversion (square
+   padding, letterbox, crop/tile) and prove it on landscape/portrait/square
+   frames before trusting a benchmark: padded-square coordinates scaled by
+   (W, H) separately compress boxes silently.
 
 ## Rules
 - Disagreement between models is a hypothesis, not proof of error.

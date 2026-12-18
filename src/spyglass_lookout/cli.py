@@ -11,9 +11,15 @@ from .core import (VERSION, load_dataset, scan, inspect_issue, repair_plan, tria
 from .loaders import DatasetError
 from .compact import compact_report, write_ndjson
 from .formats import to_sarif, to_junit, REPORT_SCHEMA, load_config, demo_dataset
-import tempfile
+import shutil, tempfile
 
 SEV = {"info": 0, "low": 1, "medium": 2, "high": 3}
+
+def _positive_int(text):
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be a positive integer, got {text!r}")
+    return value
 
 def _emit(obj, as_json, human):
     print(json.dumps(obj, indent=2, ensure_ascii=False) if as_json else human)
@@ -46,7 +52,7 @@ def main(argv=None):
             p.add_argument("--compact", action="store_true",
                            help="group per-annotation tiny/out-of-bounds issues in the JSON output "
                                 "(gates and baselines still use the full list)")
-            p.add_argument("--max-samples", type=int, default=5, help="samples per compact group")
+            p.add_argument("--max-samples", type=_positive_int, default=5, help="samples per compact group")
             p.add_argument("--out-ndjson", help="write EVERY issue as NDJSON (header line + one issue per line)")
             p.add_argument("--format", choices=["text", "json", "sarif", "junit"],
                            help="output format (default text; --json = json)")
@@ -63,7 +69,7 @@ def main(argv=None):
     p.add_argument("source", help="dataset path or scan JSON report")
     p.add_argument("--out", required=True, help="output directory")
     p.add_argument("--issue"); p.add_argument("--type", dest="issue_type")
-    p.add_argument("--limit", "--top", dest="limit", type=int, help="top-N after ranking")
+    p.add_argument("--limit", "--top", dest="limit", type=_positive_int, help="top-N after ranking")
     p.add_argument("--no-crops", action="store_true")
     p.add_argument("--no-overlay", action="store_true", help="skip box overlays on crops")
     p.add_argument("--sheet", action="store_true", help="contact sheets per issue type (needs Pillow)")
@@ -74,7 +80,7 @@ def main(argv=None):
                    help="COCO-results JSON list from any detector")
     p.add_argument("--class-map", help="JSON {detector_label: dataset_class}")
     p.add_argument("--min-score", type=float); p.add_argument("--match-iou", type=float)
-    p.add_argument("--max-per-class", type=int); p.add_argument("--json", action="store_true")
+    p.add_argument("--max-per-class", type=_positive_int); p.add_argument("--json", action="store_true")
     p.add_argument("--out")
     p = sub.add_parser("contrast", help="EXPERIMENTAL: rank class annotations by semantic "
                        "contrast margin vs competing concepts (needs external SAM 3 scores)")
@@ -86,7 +92,7 @@ def main(argv=None):
                    "SAM 3 GPU run (Spyglass/Colab); without it, structured scores_required error")
     p.add_argument("--margin-threshold", type=float,
                    help="suspect when margin <= this (default 0.0: competitor ties or wins)")
-    p.add_argument("--top", type=int, help="max suspects listed, worst margin first (default 200)")
+    p.add_argument("--top", type=_positive_int, help="max suspects listed, worst margin first (default 200)")
     p.add_argument("--json", action="store_true"); p.add_argument("--out")
     p = sub.add_parser("inspect", help="full evidence for one issue")
     p.add_argument("source", help="dataset path or scan JSON report")
@@ -133,8 +139,11 @@ def main(argv=None):
         if args.cmd == "schema":
             print(json.dumps(REPORT_SCHEMA, indent=2)); return 0
         if args.cmd == "demo":
-            f = demo_dataset(Path(tempfile.mkdtemp(prefix="lookout-demo-")))
-            report = scan(load_dataset(f))
+            tmp = Path(tempfile.mkdtemp(prefix="lookout-demo-"))
+            try:
+                report = scan(load_dataset(demo_dataset(tmp)))
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
             print(json.dumps(report, indent=2) if args.json else _human(report)); return 0
         if args.cmd in ("scan", "repair"):
             cfg = load_config(args.config) if args.config else None
@@ -153,12 +162,26 @@ def main(argv=None):
                     write_ndjson(report, args.out_ndjson)
                 if args.compact:
                     obj = compact_report(report, args.max_samples)
-            human = _human(obj if args.cmd == "scan" else report)
-            if getattr(args, "out", None): Path(args.out).write_text(json.dumps(obj, indent=2))
             fmt = getattr(args, "format", None) or ("json" if args.json else "text")
-            if fmt == "sarif": print(json.dumps(to_sarif(report), indent=2))
-            elif fmt == "junit": print(to_junit(report, args.fail_on or "medium"), end="")
-            else: _emit(obj, fmt == "json", human)
+            if args.cmd == "repair":
+                human = ("repair plan (dry-run, dataset untouched):\n" +
+                         "\n".join(f"  {a['issue_id']} {a['type']}: {a['action']}"
+                                   for a in obj["actions"]) +
+                         f"\n{obj['note']}")
+            else:
+                human = _human(obj)
+            if fmt == "sarif":
+                rendered = json.dumps(to_sarif(report), indent=2)
+            elif fmt == "junit":
+                rendered = to_junit(report, args.fail_on or "medium")
+            elif fmt == "json":
+                rendered = json.dumps(obj, indent=2, ensure_ascii=False)
+            else:
+                rendered = human
+            if getattr(args, "out", None):
+                Path(args.out).write_text(rendered if rendered.endswith("\n")
+                                          else rendered + "\n")
+            print(rendered, end="" if rendered.endswith("\n") else "\n")
             if args.cmd == "scan" and args.fail_on:
                 gated = [i for i in report["issues"]
                          if not args.baseline or i.get("status") == "new"]

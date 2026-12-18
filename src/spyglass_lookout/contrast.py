@@ -129,7 +129,16 @@ def _parse_scores(raw):
 
 def contrast(ds, class_name, against, raw_scores, config=None):
     cfg = {**CONTRAST_DEFAULTS, **(config or {})}
-    against = [str(a).strip() for a in against if str(a).strip()]
+    if not _num(cfg["margin_threshold"]):
+        raise DatasetError("invalid_contrast",
+                           f"margin_threshold must be a finite number, got {cfg['margin_threshold']!r}")
+    if isinstance(cfg["top"], bool) or not isinstance(cfg["top"], int) or cfg["top"] < 1:
+        raise DatasetError("invalid_contrast",
+                           f"top must be a positive integer, got {cfg['top']!r}")
+    if not _num(cfg["match_iou"]) or not 0.0 <= cfg["match_iou"] <= 1.0:
+        raise DatasetError("invalid_contrast",
+                           f"match_iou must be in [0, 1], got {cfg['match_iou']!r}")
+    against = list(dict.fromkeys(str(a).strip() for a in against if str(a).strip()))
     if not against:
         raise DatasetError("invalid_contrast",
                            "--against needs at least one competing concept, "
