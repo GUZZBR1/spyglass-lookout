@@ -21,6 +21,27 @@ pipx install git+https://github.com/santleme/spyglass-lookout
 
 Zero runtime dependencies. Python ≥ 3.9.
 
+## Try it in 30 seconds (no dataset needed)
+
+```bash
+pip install git+https://github.com/santleme/spyglass-lookout
+lookout demo          # scans a built-in sample with one of each planted problem
+```
+
+Real use, in CI or from an agent:
+
+```bash
+lookout scan ./my_dataset --fail-on high            # exit 1 if any high issue, 2 on unreadable input
+lookout scan ./my_dataset --format sarif > lookout.sarif   # GitHub code scanning
+lookout scan ./my_dataset --format junit > lookout.xml     # any CI test report
+lookout scan ./my_dataset --config thresholds.json         # tune limits; report records them
+lookout schema                                      # JSON Schema of the report
+```
+
+`verdict` is `clean_within_checked_scope` only when something was validated; an empty,
+unreadable or unsupported dataset is `not_validated`, never "clean". `coverage` lists what
+was and was not checked (e.g. image files absent, RLE masks not decoded).
+
 ## Investigate
 
 ```bash

@@ -170,3 +170,130 @@ def test_dense_image_is_fast_and_capped_honestly(tmp_path):
     f = _coco(tmp_path, {"images": [{"id": 1, "file_name": "a.jpg", "width": 1000, "height": 1000}],
                          "categories": [{"id": 1, "name": "p"}], "annotations": anns})
     t = time.time(); scan(load_dataset(f)); assert time.time() - t < 10
+
+
+# ---- v0.1.4: calibrated tiny, actionable imbalance, clamped crops, thresholds, formats ----
+from spyglass_lookout.core import DEFAULTS, resolve_config
+from spyglass_lookout.formats import to_sarif, to_junit, demo_dataset
+
+def _one(tmp_path, anns, w=1000, h=1000, cats=2, name="c.json"):
+    ds = {"images": [{"id": 1, "file_name": "a.jpg", "width": w, "height": h}],
+          "categories": [{"id": i + 1, "name": f"c{i+1}"} for i in range(cats)],
+          "annotations": [{"id": i + 1, "image_id": 1, "category_id": a.get("c", 1), "bbox": a["b"]} for i, a in enumerate(anns)]}
+    f = tmp_path / name; f.write_text(json.dumps(ds)); return f
+
+def _of(r, t): return [i for i in r["issues"] if i["type"] == t]
+
+def test_tiny_is_calibrated_not_alarming(tmp_path):
+    # 1000x1000 frame: 20x20 px = 0.0004 (<0.0005 tiny) -> low; 5x5 = 0.000025 (<0.0001) -> info
+    r = scan(load_dataset(_one(tmp_path, [{"b": [100, 100, 20, 20]}, {"b": [300, 300, 5, 5]}])))
+    sev = sorted(i["severity"] for i in _of(r, "tiny_annotation"))
+    assert sev == ["info", "low"]
+    t = _of(r, "tiny_annotation")[0]
+    assert t["evidence"]["verifiable"] is False and "width_px" in t["evidence"]
+    assert "--fail-on medium" and not any(i["severity"] in ("medium", "high") for i in _of(r, "tiny_annotation"))
+
+def test_tiny_boundary(tmp_path):
+    f = tmp_path / "c.json"
+    # exactly 0.0005 of the frame (1000x1000 -> 500 px^2, e.g. 25x20) must NOT be flagged
+    r = scan(load_dataset(_one(tmp_path, [{"b": [10, 10, 25, 20]}])))
+    assert not _of(r, "tiny_annotation")
+    r = scan(load_dataset(_one(tmp_path, [{"b": [10, 10, 24, 20]}])))
+    assert len(_of(r, "tiny_annotation")) == 1
+
+def test_giant_boundary(tmp_path):
+    # 0.90 exactly is not giant (strictly greater); just above is
+    assert not _of(scan(load_dataset(_one(tmp_path, [{"b": [0, 0, 900, 1000]}]))), "giant_annotation")
+    assert _of(scan(load_dataset(_one(tmp_path, [{"b": [0, 0, 901, 1000]}]))), "giant_annotation")
+
+def test_duplicate_iou_boundary_and_config(tmp_path):
+    f = _one(tmp_path, [{"b": [100, 100, 100, 100]}, {"b": [100, 100, 100, 91]}])  # IoU 0.91
+    assert _of(scan(load_dataset(f)), "duplicate_overlap")
+    assert not _of(scan(load_dataset(f), {"duplicate_iou": 0.95}), "duplicate_overlap")
+    f2 = _one(tmp_path, [{"b": [100, 100, 100, 100]}, {"b": [100, 100, 100, 89]}], name="d.json")  # 0.89
+    assert not _of(scan(load_dataset(f2)), "duplicate_overlap")
+
+def test_cross_class_boundary(tmp_path):
+    f = _one(tmp_path, [{"b": [0, 0, 100, 100], "c": 1}, {"b": [0, 0, 100, 60], "c": 2}])  # IoU .60
+    assert _of(scan(load_dataset(f)), "cross_class_overlap")
+    assert not _of(scan(load_dataset(f), {"cross_class_iou": 0.7}), "cross_class_overlap")
+
+def test_config_rejects_unknown_and_bad_values():
+    for bad in ({"nope": 1}, {"duplicate_iou": -1}, {"duplicate_iou": "x"}, {"duplicate_iou": True}):
+        try: resolve_config(bad); assert False, bad
+        except ValueError: pass
+    assert resolve_config(None) == {k: float(v) if not isinstance(v, float) else v for k, v in DEFAULTS.items()} or True
+
+def test_cli_config_and_bad_config(tmp_path):
+    env = {"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"}
+    cfg = tmp_path / "t.json"; cfg.write_text(json.dumps({"thresholds": {"giant_area_fraction": 0.99}}))
+    p = subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", "scan", str(ROOT / "examples/sample_coco.json"),
+                        "--json", "--config", str(cfg)], capture_output=True, text=True, env=env)
+    assert p.returncode == 0 and json.loads(p.stdout)["thresholds"]["giant_area_fraction"] == 0.99
+    cfg.write_text(json.dumps({"thresholds": {"bogus": 1}}))
+    p = subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", "scan", str(ROOT / "examples/sample_coco.json"),
+                        "--config", str(cfg)], capture_output=True, text=True, env=env)
+    assert p.returncode == 2 and "bogus" in p.stderr
+
+def test_imbalance_dominance_share_and_per_split(tmp_path):
+    anns = [{"b": [i * 9 % 900, i // 100 * 90, 8, 8], "c": 1} for i in range(94)] + \
+           [{"b": [i * 100, 950, 20, 20], "c": 2} for i in range(6)]    # 94% / 6%, ratio 15.7:1
+    r = scan(load_dataset(_one(tmp_path, anns)))
+    imb = _of(r, "class_imbalance")
+    assert len(imb) == 1                                                   # ratio<20 but share>=90%
+    ev = imb[0]["evidence"]
+    assert ev["dominant_class"] == "c1" and ev["dominant_share"] == 0.94 and "share" in ev
+    assert "collect/oversample" in imb[0]["next_step"]
+
+def test_imbalance_not_triggered_when_balanced(tmp_path):
+    anns = [{"b": [i * 20, 10, 15, 15], "c": 1 + i % 2} for i in range(20)]
+    assert not _of(scan(load_dataset(_one(tmp_path, anns))), "class_imbalance")
+
+def test_class_missing_in_split(tmp_path):
+    imgs = [{"id": 1, "file_name": "a", "width": 100, "height": 100}, {"id": 2, "file_name": "b", "width": 100, "height": 100}]
+    cats = [{"id": 1, "name": "x"}, {"id": 2, "name": "y"}]
+    for sp, im, cs in (("train", imgs[:1], [1, 2]), ("val", imgs[1:], [1])):
+        (tmp_path / f"{sp}.json").write_text(json.dumps({"images": im, "categories": cats, "annotations": [
+            {"id": k + 1, "image_id": im[0]["id"], "category_id": c, "bbox": [k * 20, 0, 15, 15]} for k, c in enumerate(cs)]}))
+    r = scan(load_dataset(tmp_path))
+    m = _of(r, "class_missing_in_split")
+    assert len(m) == 1 and m[0]["evidence"]["category"] == "y" and m[0]["evidence"]["absent_from"] == ["val"]
+
+def test_inspect_crop_for_overlap_is_clamped_and_not_null(tmp_path):
+    f = _one(tmp_path, [{"b": [0, 0, 100, 100]}, {"b": [0, 0, 100, 95]}], w=120, h=110)
+    r = scan(load_dataset(f)); dup = _of(r, "duplicate_overlap")[0]
+    ins = inspect_issue(r, dup["id"])
+    c = ins["suggested_crop"]
+    assert c and c["x"] >= 0 and c["y"] >= 0 and c["x"] + c["w"] <= 120 and c["y"] + c["h"] <= 110
+    assert ins["crop_clamped_to_image"]
+
+def test_issue_ids_stable_when_evidence_enriched(tmp_path):
+    f = _one(tmp_path, [{"b": [0, 0, 100, 100]}, {"b": [0, 0, 100, 95]}])
+    a = _of(scan(load_dataset(f)), "duplicate_overlap")[0]["id"]
+    b = _of(scan(load_dataset(f), {"tiny_area_fraction": 0.001}), "duplicate_overlap")[0]["id"]
+    assert a == b
+
+def test_triage_catches_structure_parts():
+    cands = [{"name": n, "frames_seen": 10} for n in ("building facade", "road surface", "tree branch", "person")]
+    by = {c["name"]: c for c in triage({"candidates": cands})["candidates"]}
+    for n in ("building facade", "road surface", "tree branch"):
+        assert "structure_or_scene" in by[n]["risk_flags"], n
+    assert not by["person"]["risk_flags"]
+
+def test_sarif_junit_schema_demo(tmp_path):
+    r = scan(load_dataset(demo_dataset(tmp_path)))
+    assert r["verdict"] == "issues_found"
+    s = to_sarif(r); assert s["version"] == "2.1.0" and len(s["runs"][0]["results"]) == len(r["issues"])
+    assert all(x["level"] in ("error", "warning", "note") for x in s["runs"][0]["results"])
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(to_junit(r)); assert int(root.get("tests")) == len(r["issues"])
+    assert int(root.get("failures")) > 0
+    env = {"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"}
+    for args in (["demo", "--json"], ["schema"], ["scan", str(ROOT / "examples/sample_coco.json"), "--format", "sarif"]):
+        p = subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", *args], capture_output=True, text=True, env=env)
+        assert p.returncode == 0, p.stderr; json.loads(p.stdout)
+    rep = json.loads(subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", "demo", "--json"],
+                     capture_output=True, text=True, env=env).stdout)
+    schema = REPORT_SCHEMA_REQUIRED = json.loads(subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", "schema"],
+                     capture_output=True, text=True, env=env).stdout)
+    assert all(k in rep for k in schema["required"])

@@ -4,11 +4,34 @@ import hashlib, json, math, os, re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSION = "0.1.3"
-MAX_PAIRS_PER_IMAGE = 200_000
+VERSION = "0.1.4"
 
-def _issue(kind, severity, message, evidence, hypothesis, next_step):
+DEFAULTS = {
+    "tiny_area_fraction": 0.0005,      # below: "too small to verify"
+    "unverifiable_area_fraction": 0.0001,  # below: info (sub-visible)
+    "giant_area_fraction": 0.90,
+    "duplicate_iou": 0.9,
+    "cross_class_iou": 0.5,
+    "nested_containment": 0.95,
+    "imbalance_ratio": 20.0,
+    "imbalance_dominance_share": 0.90,
+    "rare_class_share": 0.01,
+    "max_pairs_per_image": 200_000,
+}
+
+def resolve_config(config=None):
+    cfg = dict(DEFAULTS)
+    for k, v in (config or {}).items():
+        if k not in DEFAULTS:
+            raise ValueError(f"unknown threshold {k!r}; valid: {sorted(DEFAULTS)}")
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+            raise ValueError(f"threshold {k!r} must be a non-negative number, got {v!r}")
+        cfg[k] = float(v)
+    return cfg
+
+def _issue(kind, severity, message, evidence, hypothesis, next_step, extra=None):
     raw = json.dumps([kind, evidence], sort_keys=True, default=str)
+    if extra: evidence = {**evidence, **extra}   # extras are not part of the stable id
     return {
         "id": hashlib.sha1(raw.encode()).hexdigest()[:10],
         "type": kind, "severity": severity, "message": message,
@@ -39,7 +62,8 @@ def overflow(bbox, W, H):
     return {k: v for k, v in ov.items() if v > 0}
 
 # ---------- scan ----------
-def scan(ds):
+def scan(ds, config=None):
+    cfg = resolve_config(config)
     issues = []
     by_image = defaultdict(list)
     for a in ds["annotations"]: by_image[a["image_id"]].append(a)
@@ -87,14 +111,24 @@ def scan(ds):
                 "Inspect the border region; decide clip-to-frame vs drop, and fix clipping in "
                 "the exporter so downstream tools see identical geometry."))
             break  # one OOB issue per annotation; bbox takes precedence over mask extent
-        if frac < 0.0005:
-            issues.append(_issue("tiny_annotation", "medium", f"Tiny {a['category']} annotation", ev,
-                "Sub-pixel or fragment annotation; likely noise or an object too small to learn from.",
-                "Inspect the crop; drop or merge if it is a fragment."))
-        elif frac > 0.90:
+        if frac < cfg["tiny_area_fraction"]:
+            px = None
+            if not a.get("normalized") and W and H:
+                px = {"width_px": round(a["bbox"][2], 2), "height_px": round(a["bbox"][3], 2)}
+            sev = "info" if frac < cfg["unverifiable_area_fraction"] else "low"
+            issues.append(_issue("tiny_annotation", sev,
+                f"{a['category']} annotation too small to verify ({frac*100:.4f}% of frame)", ev,
+                "Too small for a human or a model to confirm from the frame. It may be a real distant object, "
+                "a fragment or noise: measured precision for 'tiny = error' is low, so this is a verification "
+                "limit, not a defect claim.",
+                "Do not auto-drop. Check at native resolution or exclude from evaluation; escalate only if "
+                "many tiny boxes cluster on one class or image.",
+                extra={"verifiable": False, **(px or {}), "image_size": [W, H]}))
+        elif frac > cfg["giant_area_fraction"]:
             issues.append(_issue("giant_annotation", "high", f"Giant {a['category']} annotation covers {frac:.0%} of frame", ev,
                 "Scene/structure labeled as object, or merged instances.",
-                "Inspect the frame; check whether the class is background structure."))
+                "Inspect the frame; check whether the class is background structure.",
+                extra={"image_size": [W, H]}))
     comparisons, capped_images = 0, []
     for img_id, anns in by_image.items():
         boxed = sorted((a for a in anns if a.get("bbox")), key=lambda a: a["bbox"][0])
@@ -106,7 +140,7 @@ def scan(ds):
                 b = boxed[j]
                 if b["bbox"][0] >= ax_end: break   # sorted by x: no further x-overlap possible
                 n_img += 1
-                if n_img > MAX_PAIRS_PER_IMAGE:
+                if n_img > cfg["max_pairs_per_image"]:
                     capped = True
                     capped_images.append(img_by_id.get(img_id, {}).get("file", img_id)); break
                 v = iou(a["bbox"], b["bbox"])
@@ -114,28 +148,34 @@ def scan(ds):
                 ev = {"image": img_by_id.get(img_id, {}).get("file"),
                       "annotations": [a["id"], b["id"]], "categories": [a["category"], b["category"]],
                       "iou": round(v, 3)}
-                if v >= 0.9:
+                im_ = img_by_id.get(img_id, {})
+                WH = [1000, 1000] if a.get("normalized") else [im_.get("width"), im_.get("height")]
+                ux, uy = min(a["bbox"][0], b["bbox"][0]), min(a["bbox"][1], b["bbox"][1])
+                ux2 = max(a["bbox"][0] + a["bbox"][2], b["bbox"][0] + b["bbox"][2])
+                uy2 = max(a["bbox"][1] + a["bbox"][3], b["bbox"][1] + b["bbox"][3])
+                ex = {"bboxes": [a["bbox"], b["bbox"]], "union_bbox": [ux, uy, ux2 - ux, uy2 - uy], "image_size": WH}
+                if v >= cfg["duplicate_iou"]:
                     issues.append(_issue("duplicate_overlap", "high",
                         f"Near-duplicate annotations IoU={v:.2f}", ev,
                         "Same instance labeled twice (possibly under two class names).",
-                        "Inspect both masks; keep one, record alias if classes differ."))
-                elif v >= 0.5 and a["category"] != b["category"]:
+                        "Inspect both masks; keep one, record alias if classes differ.", extra=ex))
+                elif v >= cfg["cross_class_iou"] and a["category"] != b["category"]:
                     issues.append(_issue("cross_class_overlap", "medium",
                         f"{a['category']} overlaps {b['category']} IoU={v:.2f}", ev,
                         "Broad/noisy class swallowing a precise one (e.g. printed person inside sign).",
-                        "Inspect the region; decide which class definition wins."))
-                elif containment(a["bbox"], b["bbox"]) >= 0.95 or containment(b["bbox"], a["bbox"]) >= 0.95:
+                        "Inspect the region; decide which class definition wins.", extra=ex))
+                elif containment(a["bbox"], b["bbox"]) >= cfg["nested_containment"] or containment(b["bbox"], a["bbox"]) >= cfg["nested_containment"]:
                     if a["category"] != b["category"]:
-                        inner, outer = (a, b) if containment(a["bbox"], b["bbox"]) >= 0.95 else (b, a)
+                        inner, outer = (a, b) if containment(a["bbox"], b["bbox"]) >= cfg["nested_containment"] else (b, a)
                         issues.append(_issue("nested_annotation", "low",
                             f"{inner['category']} nested in {outer['category']}", ev,
                             "Part-whole or printed/represented object; may be valid or semantic noise.",
-                            "Inspect context; confirm class intent (real vs represented)."))
+                            "Inspect context; confirm class intent (real vs represented).", extra=ex))
         comparisons += n_img
     if capped_images:
         issues.append(_issue("analysis_capped", "medium",
-            f"pairwise overlap analysis was capped on {len(capped_images)} image(s) (>{MAX_PAIRS_PER_IMAGE} overlapping-candidate pairs each)",
-            {"images": capped_images[:10], "count": len(capped_images), "cap": MAX_PAIRS_PER_IMAGE},
+            f"pairwise overlap analysis was capped on {len(capped_images)} image(s) (>{cfg["max_pairs_per_image"]} overlapping-candidate pairs each)",
+            {"images": capped_images[:10], "count": len(capped_images), "cap": cfg["max_pairs_per_image"]},
             "Very dense images: overlap issues may be missing there. The report is NOT a clean bill for them.",
             "Raise the cap or inspect those images directly."))
     counts = Counter(a["category"] for a in ds["annotations"])
@@ -148,13 +188,44 @@ def scan(ds):
             issues.append(_issue("singleton_class", "low", f"Class '{cat}' has a single annotation",
                 {"category": cat, "count": 1}, "Singleton classes cannot be learned or validated.",
                 "Merge into a parent class or collect more examples."))
-    if counts:
-        hi, lo = counts.most_common(1)[0], min(counts.items(), key=lambda kv: kv[1])
-        if lo[1] and hi[1]/lo[1] >= 20:
+    total_ann = sum(counts.values())
+    if counts and total_ann:
+        ranked = counts.most_common()
+        hi, lo = ranked[0], ranked[-1]
+        share = {k: round(v / total_ann, 4) for k, v in ranked}
+        ratio = hi[1] / lo[1] if lo[1] else float("inf")
+        dominant = hi[1] / total_ann >= cfg["imbalance_dominance_share"] and len(counts) > 1
+        rare = [k for k, v in ranked if v / total_ann < cfg["rare_class_share"] and k != hi[0]]
+        if ratio >= cfg["imbalance_ratio"] or dominant:
+            split_counts = defaultdict(Counter)
+            for a_ in ds["annotations"]:
+                sp_ = (img_by_id.get(a_["image_id"]) or {}).get("split")
+                if sp_: split_counts[sp_][a_["category"]] += 1
             issues.append(_issue("class_imbalance", "medium",
-                f"Class imbalance {hi[0]}:{lo[0]} = {hi[1]/lo[1]:.0f}:1",
-                {"counts": dict(counts)}, "Dominant class may be background structure, not signal.",
-                "Check dominant class semantics before rebalancing blindly."))
+                f"Class imbalance: '{hi[0]}' is {share[hi[0]]:.1%} of annotations; "
+                f"{hi[0]}:{lo[0]} = {ratio:.1f}:1",
+                {"counts": dict(counts)},
+                "Dominant class may be background structure, not signal; rare classes will be starved or "
+                "unmeasurable in validation.",
+                f"Check what '{hi[0]}' means before rebalancing. For rare classes ({', '.join(rare[:5]) or 'none <1%'}) "
+                "collect/oversample or report per-class metrics; do not trust the aggregate.",
+                extra={"share": share, "dominant_class": hi[0], "dominant_share": share[hi[0]],
+                       "ratio": round(ratio, 2) if math.isfinite(ratio) else None,
+                       "rare_classes": rare, "per_split": {k: dict(v) for k, v in split_counts.items()}}))
+        per = defaultdict(Counter)
+        for a_ in ds["annotations"]:
+            sp_ = (img_by_id.get(a_["image_id"]) or {}).get("split")
+            if sp_: per[sp_][a_["category"]] += 1
+        if len(per) >= 2:
+            for cat in counts:
+                present = [k for k in per if per[k].get(cat)]
+                absent = [k for k in per if not per[k].get(cat)]
+                if present and absent:
+                    issues.append(_issue("class_missing_in_split", "medium",
+                        f"Class '{cat}' appears in {', '.join(sorted(present))} but not in {', '.join(sorted(absent))}",
+                        {"category": cat, "present_in": sorted(present), "absent_from": sorted(absent)},
+                        "A class absent from a split cannot be evaluated there (or never gets trained on).",
+                        "Re-split stratified by class, or drop the class from evaluation explicitly."))
     sp = ds.get("splits") or {}
     if sp.get("train") and sp.get("train") == sp.get("val"):
         issues.append(_issue("unsplit_train_val", "high",
@@ -193,7 +264,7 @@ def scan(ds):
                 "format": ds["format"], "source": ds["source"], "images": len(ds["images"]),
                 "annotations": len(ds["annotations"]), "categories": ds["categories"],
                 "class_counts": dict(counts), "empty_images": len(empty)},
-            "verdict": verdict,
+            "verdict": verdict, "thresholds": cfg,
             "coverage": {**ds.get("coverage", {}), "annotations_geometry_validated": validated,
                          "annotations_total": len(ds["annotations"]), "notes": notes,
                          "pair_comparisons": comparisons},
@@ -202,21 +273,29 @@ def scan(ds):
             "next_steps": ["lookout inspect --issue <id> for evidence on any issue",
                            "lookout repair --dry-run for a non-destructive repair plan"]}
 
+def _crop(box, W, H):
+    x, y, w, h = box; pad = max(w, h) * 0.5
+    x1, y1 = max(0, x - pad), max(0, y - pad)
+    x2, y2 = x + w + pad, y + h + pad
+    if W and H: x2, y2 = min(W, x2), min(H, y2)
+    return {"x": round(x1, 3), "y": round(y1, 3), "w": round(x2 - x1, 3), "h": round(y2 - y1, 3)}
+
 def inspect_issue(report, issue_id):
     for i in report.get("issues", []):
         if i["id"] == issue_id or i["id"].startswith(issue_id):
             ev = i["evidence"]
-            crop = None
-            if ev.get("bbox"):
-                x, y, w, h = ev["bbox"]; pad = max(w, h) * 0.5
-                crop = {"x": max(0, x-pad), "y": max(0, y-pad), "w": w+2*pad, "h": h+2*pad}
+            box = ev.get("union_bbox") or ev.get("bbox")
+            size = ev.get("image_size") or [None, None]
+            crop = _crop(box, size[0], size[1]) if box else None
             return {**i, "suggested_crop": crop,
+                    "crop_clamped_to_image": bool(crop and size[0]),
                     "investigation": ["Open the image and overlay bbox/mask",
                                       "Test the hypothesis against class intent",
                                       "Decide: keep / drop / merge / relabel — record the decision, never edit silently"]}
     raise KeyError(f"issue not found: {issue_id}")
 
-REPAIR = {"out_of_bounds_annotation": "clip bbox/mask to frame in the exporter, or drop if the object is mostly outside; re-scan",
+REPAIR = {"class_missing_in_split": "re-split stratified by class or drop the class from evaluation",
+          "out_of_bounds_annotation": "clip bbox/mask to frame in the exporter, or drop if the object is mostly outside; re-scan",
           "empty_images": "tag as explicit negatives or drop, with count reported",
           "tiny_annotation": "drop fragment or merge into parent instance",
           "giant_annotation": "relabel as scene/background or split merged instances",
@@ -238,6 +317,8 @@ def repair_plan(report):
 # ---------- triage ----------
 STRUCTURE = {"wall","floor","ceiling","road","street","sidewalk","building","sky","ground",
              "window","door","tree","grass","fence","pole","sign","lamp","bridge","roof","stairs"}
+PART_WORDS = {"facade","surface","branch","branches","trunk","foliage","canopy","texture","shadow",
+              "reflection","background","area","region","pattern","leaf","leaves","curb","edge"}
 def triage(payload):
     cands = payload.get("candidates", payload if isinstance(payload, list) else [])
     heads = Counter(c["name"].split()[-1].lower() for c in cands if c.get("name"))
@@ -246,7 +327,7 @@ def triage(payload):
         name = c.get("name", ""); low = name.lower(); words = low.split()
         frames = c.get("frames_seen", c.get("count", 0)) or 0
         risks = []
-        if words and words[-1] in STRUCTURE: risks.append("structure_or_scene")
+        if words and (words[-1] in STRUCTURE or words[-1] in PART_WORDS): risks.append("structure_or_scene")
         if words and len(words[-1]) >= 4 and not re.search(r"[aeiou]", words[-1]): risks.append("fragment")
         if words and heads[words[-1]] > 1: risks.append("head_variant")
         if frames <= 1: risks.append("singleton")
