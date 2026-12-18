@@ -5,6 +5,9 @@
   with copy button, scan/inspect/repair, checks, never-silent-clean rule, honest
   evidence incl. the negative Molmo3 bench. Single file, no framework, responsive.
 - From our own review, not event feedback — does not count toward the Merry gate.
+- **Reverted the same day (1f4e4dc):** the redesign (21cd86c) was not approved;
+  Lucas's minimal landing (bfbf179) was restored. This entry is kept as
+  history, not as shipped state — see "Landing revert" below.
 
 # Ship log
 
@@ -91,3 +94,54 @@ First public version, built during Merry Shipmas week.
   event feedback — does NOT count toward the 2/2/1 gate (Linked). Pending:
   evidence overlay/ranking/contact sheet, RLE decoding, PyPI, scale
   (huge-report JSON), London multi-class protocol, external users/reviews.
+
+## Landing revert — 2026-12-17 (America/Sao_Paulo)
+- The landing redesign shipped as 21cd86c (hero, real Bristol terminal, CTA,
+  OG tags; logged at the top of this file) was **not approved** and was
+  reverted in 1f4e4dc, restoring Lucas's minimal landing from bfbf179
+  (plain HTML, no JS, no CSS framework). The redesign is not live; the
+  minimal page is.
+- Honest note: neither the redesign nor its revert came from Merry Shipmas
+  event feedback — neither counts toward the 2/2/1 gate (Linked).
+
+## v0.3.0 — 2026-12-17 (America/Sao_Paulo)
+- `lookout omissions` (727c7de): detector-agnostic candidate matching —
+  COCO-results detections from any independent detector matched geometrically
+  against the labels; Lookout never runs a detector. Candidates are
+  unconfirmed until adjudicated (precision-of-candidates, not recall);
+  classes the detector cannot cover are reported as not measured.
+- Scale (727c7de): `scan --compact` groups per-annotation tiny/out-of-bounds
+  issues in the JSON output, `--out-ndjson` streams every issue; compaction
+  changes serialization only (baselines/diff/`--fail-on` use the full list).
+  Incremental COCO loader. Memory is still ~600 MB for 500k annotations in
+  one COCO file.
+- Evidence (d81437d): ranked top-N (`--top`), box overlays on crops,
+  per-type contact sheets (`--sheet`). Ranking is a declared ordering
+  (severity, class breadth, confidence), not a quality score; masks are not
+  rendered (RLE not decoded).
+- London harness (5ea27f4, `bench/london/`): protocol freeze, blind sampler,
+  adjudication page, second judge (always `source: llm`, never ground
+  truth), analyzer with Bristol gate, features, detector runner. Harness
+  only — covered by synthetic tests, **not run on real London data**; no
+  London result exists yet.
+- Tests: 62 test functions across 5 files (was 39 at v0.2.1).
+- Docs drift fixed after the release: README Status, SKILL.md and llms.txt
+  now describe v0.3.0 and all nine commands (scan, repair, schema, demo,
+  diff, evidence, omissions, inspect, triage). Python floor declared as
+  ≥3.10 in pyproject/README, matching the lowest version CI tests
+  (3.10/3.12): the code parses under the 3.9 grammar, but 3.9 was never
+  CI-tested, so the declared floor is the tested floor, not an untested
+  claim. TOML threshold configs still need ≥3.11.
+- Honest note: from our own gap analysis, not Merry Shipmas event feedback —
+  does NOT count toward the 2/2/1 gate (Linked). Pending: RLE decoding,
+  PyPI, running the London protocol on real data, external users/reviews.
+
+## Fase 1 — 2026-12-18 (America/Sao_Paulo)
+- Scale: exact spatial pruning for near-duplicate leakage (joint grid on first
+  three signature boxes + sweep-line IoU candidates, equivalence-tested against
+  brute force). Synthetic 500k annotations / 10k images: >240s (killed) -> 30.8s,
+  no pair cap hit. Bristol identical issues: 760 (1 medium + 759 low), 0.85s.
+- Tests: imbalance_ratio threshold pinned by boundary test; 53 passed, 2 skipped.
+- Docs drift fixed to v0.3.0; Python floor declared >=3.10 matching CI.
+- From our own gap analysis, not event feedback — does not count toward the
+  Merry Shipmas Linked gate.

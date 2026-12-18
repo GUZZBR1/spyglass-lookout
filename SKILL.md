@@ -9,7 +9,9 @@ Every dataset has bugs. Your job is to investigate, not to trust the report
 that shipped with the dataset.
 
 ## Install
-`pipx install git+https://github.com/santleme/spyglass-lookout` (zero dependencies)
+`pipx install git+https://github.com/santleme/spyglass-lookout` (zero dependencies, Python ≥ 3.10)
+No dataset handy? `lookout demo` scans a built-in sample with planted problems.
+`lookout schema` prints the JSON Schema of the scan report.
 
 ## The investigation loop
 1. **Scan** — `lookout scan <dataset> --json`
@@ -30,6 +32,18 @@ that shipped with the dataset.
 5. **Repair** — `lookout repair <dataset> --dry-run --json`
    Non-destructive plan only. Apply fixes in your own pipeline, record every
    decision, then re-scan to verify. Never edit a dataset silently.
+6. **Omissions** (optional, needs an independent detector) —
+   `lookout omissions <dataset> --detections preds.json [--class-map map.json] --json`
+   Geometric matching of COCO-results detections (any detector; Lookout never
+   runs one) against the labels. Output is *candidates* an independent
+   detector sees but labels lack — unconfirmed until adjudicated, never a
+   recall figure. Classes the detector cannot cover are reported as not
+   measured, not as zero omissions.
+7. **Evidence** — `lookout evidence <dataset|scan.json> --out evidence/ --top 40 --sheet`
+   Ranked top-N crops with box overlays and per-type contact sheets (Pillow
+   optional; without it, coordinates + explicit note). Ranking is a declared
+   ordering (severity, class breadth, confidence), not a quality score.
+   Masks are not rendered (RLE is not decoded).
 
 ## Rules
 - Disagreement between models is a hypothesis, not proof of error.
@@ -38,11 +52,20 @@ that shipped with the dataset.
 - out_of_bounds_annotation: small single-edge overflow is usually a border-clipped object exported without clipping (clip in the exporter); large/multi-side overflow smells like a coordinate-transform bug.
 - Report precision honestly: issues found ≠ errors confirmed. Inspect a sample.
 
-## CI gating + evidence (v0.2.1)
+## CI gating, scale + formats (v0.3.0)
 - `lookout scan <ds> --write-baseline baseline.json` once, commit it, then
   `lookout scan <ds> --baseline baseline.json --fail-on high` fails only on
   NEW issues (stable fingerprints). `--suppress` needs a reason.
-- `lookout diff old.json new.json --json` — new/resolved/persisting.
-- `lookout evidence <ds> --out evidence/` — crop manifest (+ crops if Pillow).
+- `lookout diff old.json new.json --json [--fail-on high]` — new/resolved/persisting.
+- Large datasets: `lookout scan big.json --compact --out-ndjson all.ndjson`
+  groups per-annotation tiny/out-of-bounds issues in the JSON output and
+  streams every issue as NDJSON. Compaction changes serialization only —
+  baselines, diff and `--fail-on` still use the full issue list.
+- `lookout scan <ds> --format sarif|junit` for code scanning / CI test reports;
+  `--config thresholds.json` tunes limits and the report records them
+  (TOML configs need Python ≥ 3.11).
+- Exit codes: `0` ok · `1` issues at/above `--fail-on` · `2` usage/IO error
+  (structured JSON error, never a traceback). `verdict: not_validated` means
+  nothing was validated — never report it as clean.
 - Split leakage (identical hash/signature, near-duplicate frames across
   splits) is `high`: validation on leaked frames is memorization.

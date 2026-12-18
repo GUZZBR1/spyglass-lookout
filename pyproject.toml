@@ -7,7 +7,7 @@ name = "spyglass-lookout"
 version = "0.3.0"
 description = "Agent-native visual dataset debugging. Every dataset has bugs. Give your AI agent the tools to find them."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = {text = "MIT"}
 dependencies = []
 

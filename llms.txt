@@ -1,15 +1,22 @@
 # spyglass-lookout
 > Agent-native visual dataset debugging. Every dataset has bugs. Give your AI agent the tools to find them.
-Open-source CLI + agent skill to investigate COCO/YOLO/YOLO-seg dataset quality. Zero dependencies, structured JSON, stable exit codes.
+Open-source CLI + agent skill to investigate COCO/YOLO/YOLO-seg dataset quality. Zero dependencies, Python >= 3.10, structured JSON, stable exit codes (0 ok, 1 issues at/above --fail-on, 2 usage/IO error). Current version: v0.3.0.
 ## Commands
-- lookout scan <dataset> --json — structured quality issues with evidence and hypotheses
-- lookout inspect <dataset> --issue <id> --json — full evidence, suggested crop, investigation steps
+- lookout scan <dataset> --json — structured quality issues with evidence and hypotheses; verdict is never a silent "clean" (empty/unreadable = not_validated)
+- lookout scan <dataset> --fail-on high — exit 1 on issues at/above severity; --format sarif|junit for CI; --config thresholds.json tunes limits (TOML needs Python >= 3.11)
+- lookout scan <dataset> --write-baseline baseline.json / --baseline baseline.json --fail-on high — CI gate on NEW issues only (stable fingerprints); --suppress removes accepted issues with a declared reason
+- lookout scan <dataset> --compact --out-ndjson all.ndjson — large datasets: grouped JSON output + every issue streamed as NDJSON (gates/baselines still use the full list)
+- lookout inspect <dataset|scan.json> --issue <id> --json — full evidence, suggested crop, investigation steps
 - lookout triage <discovery.json> --json — discovery candidate risk flags and corrected ranking (declared hypothesis)
-- lookout repair <dataset> --dry-run --json — non-destructive repair plan
+- lookout repair <dataset> --dry-run --json — non-destructive repair plan (never edits data)
+- lookout diff <old.json> <new.json> --json [--fail-on high] — new/resolved/persisting issues between two scans/baselines
+- lookout evidence <dataset|scan.json> --out dir [--top N] [--sheet] — ranked evidence manifest + crops with box overlays and contact sheets (PIL optional; masks not rendered, RLE not decoded)
+- lookout omissions <dataset> --detections preds.json [--class-map map.json] --json — candidate omissions from an independent detector's COCO-results detections; candidates are unconfirmed until adjudicated, uncovered classes are not measured
+- lookout schema — JSON Schema of the scan report
+- lookout demo [--json] — scan a built-in sample dataset with planted problems (no data needed)
 ## Docs
-- SKILL.md — investigation loop for agents
+- SKILL.md — investigation loop for agents (scan -> inspect -> hypothesize -> triage/omissions/evidence -> repair --dry-run)
 - README.md — install and rationale
 - ship-log.md — version history
-- lookout scan <dataset> --write-baseline baseline.json / --baseline baseline.json --fail-on high — CI gate on NEW issues only
-- lookout diff <old.json> <new.json> --json — new/resolved/persisting
-- lookout evidence <dataset|scan.json> --out dir — evidence manifest + crops (PIL optional)
+- bench/london/README.md — London experiment harness (freeze/blind sample/adjudication/second judge/analyzer); not yet run on real London data
+- bench/RESULTS.md — Molmo3 semantic-verification bench: negative result, not integrated

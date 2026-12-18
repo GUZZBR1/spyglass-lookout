@@ -398,7 +398,15 @@ def _ann_signature(anns, im):
         items.append((a["category"], box))
     return tuple(sorted(items))
 
-def _near_dup_similarity(anns_a, anns_b, mean_iou_min=0.95):
+def _prep_boxes(anns):
+    boxed = sorted((j for j, b in enumerate(anns) if b.get('bbox')), key=lambda j: anns[j]['bbox'][0])
+    starts = [anns[j]['bbox'][0] for j in boxed]
+    max_w = max((anns[j]['bbox'][2] for j in boxed), default=0)
+    by_centre = sorted(boxed, key=lambda j: anns[j]['bbox'][0] + anns[j]['bbox'][2] / 2)
+    centres = [anns[j]['bbox'][0] + anns[j]['bbox'][2] / 2 for j in by_centre]
+    return boxed, starts, max_w, by_centre, centres
+
+def _near_dup_similarity(anns_a, anns_b, mean_iou_min=0.95, prep_b=None, same_categories=False):
     """Greedy best-IoU matching; (mean, min) IoU or None if not near-duplicate.
 
     Near-duplicate frame = same annotation count and categories, every box
@@ -408,34 +416,66 @@ def _near_dup_similarity(anns_a, anns_b, mean_iou_min=0.95):
     """
     if len(anns_a) != len(anns_b) or not anns_a:
         return None
-    if sorted(a["category"] for a in anns_a) != sorted(b["category"] for b in anns_b):
+    if not same_categories and sorted(a["category"] for a in anns_a) != sorted(b["category"] for b in anns_b):
         return None
-    pairs = sorted(((iou(a["bbox"], b["bbox"]), i, j)
-                    for i, a in enumerate(anns_a) for j, b in enumerate(anns_b)
-                    if a["category"] == b["category"] and a.get("bbox") and b.get("bbox")),
-                   reverse=True)
+    # Exact sweep: a successful match needs every pair at IoU >= 0.8, which
+    # requires x-overlap. Generating only x-overlapping candidates preserves
+    # the greedy result exactly while avoiding the O(n^2) pair matrix.
+    boxed_b, starts_b, max_w_b, _bc, _ct = prep_b or _prep_boxes(anns_b)
+    import bisect as _bisect
+    cand = []
+    for i, a in enumerate(anns_a):
+        if not a.get("bbox"):
+            continue
+        ax_end = a["bbox"][0] + a["bbox"][2]
+        hi = _bisect.bisect_left(starts_b, ax_end)
+        lo = _bisect.bisect_left(starts_b, a["bbox"][0] - max_w_b)
+        for j in boxed_b[lo:hi]:
+            b = anns_b[j]
+            if a["category"] != b["category"]:
+                continue
+            if b["bbox"][0] + b["bbox"][2] <= a["bbox"][0]:
+                continue
+            v = iou(a["bbox"], b["bbox"])
+            if v >= 0.8:
+                cand.append((v, i, j))
+    pairs = sorted(cand, reverse=True)
     used_a, used_b, matched = set(), set(), []
     for v, i, j in pairs:
         if i in used_a or j in used_b:
             continue
         used_a.add(i); used_b.add(j); matched.append(v)
     if len(matched) != len(anns_a):
-        return None
+        matched = matched or [0.0]
+        mean = sum(matched) / len(anns_a)
+        # fall through to shift tolerance below
+        return _shift_tolerance(anns_a, anns_b, mean, min(matched), prep_b=prep_b)
     mean = sum(matched) / len(matched)
     if mean >= mean_iou_min and min(matched) >= 0.8:
         return (mean, min(matched))
-    # 2px-shift tolerance: same boxes nudged <=2 units (px, or per-mille for
-    # YOLO) with sizes within 10% — small boxes lose IoU fast under a nudge
-    # that is still the same frame re-exported, not a different scene.
-    used_a, used_b, ok = set(), set(), True
+    return _shift_tolerance(anns_a, anns_b, mean, min(matched), prep_b=prep_b)
+
+def _shift_tolerance(anns_a, anns_b, mean, min_iou, prep_b=None):
+    # 2px-shift tolerance: same boxes nudged <=2 units with sizes within 10%.
+    # Exact sweep by centre-x: shift<=2 requires |dcx|<=2.
+    import bisect as _bisect
+    _b, _s, _w, boxed_b, centres_b = prep_b or _prep_boxes(anns_b)
+    used_a, used_b = set(), set()
     shift_pairs = []
     for i, a in enumerate(anns_a):
-        for j, b in enumerate(anns_b):
-            if a["category"] != b["category"] or not a.get("bbox") or not b.get("bbox"):
+        if not a.get("bbox"):
+            continue
+        ax, ay, aw, ah = a["bbox"]
+        cx = ax + aw / 2
+        lo = _bisect.bisect_left(centres_b, cx - 2)
+        hi = _bisect.bisect_right(centres_b, cx + 2)
+        for j in boxed_b[lo:hi]:
+            b = anns_b[j]
+            if a["category"] != b["category"]:
                 continue
-            ax, ay, aw, ah = a["bbox"]; bx, by, bw, bh = b["bbox"]
-            shift = max(abs((ax+aw/2)-(bx+bw/2)), abs((ay+ah/2)-(by+bh/2)))
-            size_ok = aw and ah and abs(bw-aw) <= 0.1*aw and abs(bh-ah) <= 0.1*ah
+            bx, by, bw, bh = b["bbox"]
+            shift = max(abs(cx - (bx + bw / 2)), abs((ay + ah / 2) - (by + bh / 2)))
+            size_ok = aw and ah and abs(bw - aw) <= 0.1 * aw and abs(bh - ah) <= 0.1 * ah
             if shift <= 2 and size_ok:
                 shift_pairs.append((shift, i, j))
     for shift, i, j in sorted(shift_pairs):
@@ -443,7 +483,7 @@ def _near_dup_similarity(anns_a, anns_b, mean_iou_min=0.95):
             continue
         used_a.add(i); used_b.add(j)
     if len(used_a) == len(anns_a):
-        return (mean, min(matched))
+        return (mean, min_iou)
     return None
 
 def _leakage_issues(ds, by_image, img_by_id, max_pairs=300_000, mean_iou_min=0.95):
@@ -503,6 +543,7 @@ def _leakage_issues(ds, by_image, img_by_id, max_pairs=300_000, mean_iou_min=0.9
     # whole groups. Total identical pairs are counted arithmetically.
     identical_pairs = sum(len(ids) * (len(ids) - 1) // 2 for ids in by_sig.values())
     compared, capped = 0, False
+    prep_cache = {}
     for ids in buckets.values():
         if len(ids) < 2:
             continue
@@ -510,14 +551,63 @@ def _leakage_issues(ds, by_image, img_by_id, max_pairs=300_000, mean_iou_min=0.9
         for img_id in ids:
             groups.setdefault(sigs[img_id], []).append(img_id)
         reps = [g[0] for g in groups.values()]
-        for x in range(len(reps)):
-            for y in range(x + 1, len(reps)):
+        # Exact candidate pruning: near-dup requires the first signature box
+        # to match a box in the other frame at IoU>=0.8 or shift<=2, which
+        # bounds centre distance by 0.25*max(w,h)+tol (normalised units).
+        # Grid-index reps by that box centre; only neighbours can match.
+        cell = 0.02
+        def _sig_box(img_id, k):
+            if k >= len(sigs[img_id]):
+                return None
+            cat, (x, y, w, h) = sigs[img_id][k]
+            return x + w / 2, y + h / 2, max(w, h)
+        # Joint grid on first two signature boxes: both must match near a box
+        # in the other frame, so candidate pairs must be neighbours in both.
+        grid = defaultdict(list)
+        fallback = []
+        for idx, img_id in enumerate(reps):
+            if any((_sig_box(img_id, k) or (0, 0, 0))[2] > 0.12 for k in (0, 1, 2)):
+                fallback.append(idx); continue
+            keys = []
+            for k in (0, 1, 2):
+                b = _sig_box(img_id, k)
+                keys.append(None if b is None else (int(b[0] / cell), int(b[1] / cell)))
+            grid[tuple(keys)].append(idx)
+        cand_pairs = set()
+        for idx in fallback:
+            for jdx in range(len(reps)):
+                if jdx != idx:
+                    cand_pairs.add((min(idx, jdx), max(idx, jdx)))
+        for idx, img_id in enumerate(reps):
+            if idx in fallback:
+                continue
+            ranges = []
+            for k in (0, 1, 2):
+                b = _sig_box(img_id, k)
+                if b is None:
+                    ranges.append([None]); continue
+                r = 0.25 * b[2] + 0.01
+                ranges.append([(gx, gy)
+                               for gx in range(int((b[0] - r) / cell), int((b[0] + r) / cell) + 1)
+                               for gy in range(int((b[1] - r) / cell), int((b[1] + r) / cell) + 1)])
+            for k0 in ranges[0]:
+                for k1 in ranges[1]:
+                    for k2 in ranges[2]:
+                        for jdx in grid.get((k0, k1, k2), ()):
+                            if jdx > idx:
+                                cand_pairs.add((idx, jdx))
+        for x, y in sorted(cand_pairs):
+            if True:
                 if compared >= max_pairs:
                     capped = True
                     break
                 compared += 1
+                prep = prep_cache.get(reps[y])
+                if prep is None:
+                    prep = prep_cache[reps[y]] = _prep_boxes(by_image[reps[y]])
                 sim = _near_dup_similarity(by_image[reps[x]], by_image[reps[y]],
-                                           mean_iou_min=mean_iou_min)
+                                           mean_iou_min=mean_iou_min, prep_b=prep,
+                                           same_categories=True)
                 if sim:
                     gx, gy = groups[sigs[reps[x]]], groups[sigs[reps[y]]]
                     for a in gx:

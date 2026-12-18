@@ -19,7 +19,8 @@ pipx install git+https://github.com/santleme/spyglass-lookout
 # or: pip install git+https://github.com/santleme/spyglass-lookout
 ```
 
-Zero runtime dependencies. Python ≥ 3.9.
+Zero runtime dependencies. Python ≥ 3.10 (the lowest version CI tests; TOML
+threshold configs need ≥ 3.11, JSON configs work on 3.10).
 
 ## Try it in 30 seconds (no dataset needed)
 
@@ -108,15 +109,25 @@ after training.
 
 ## Status
 
-v0.2.1 — reconciliation of the v0.1.3/v0.1.4 integrity line with the v0.2.0
-baseline/leakage/evidence line, plus a live scan of a real public dataset
-([Bristol pedestrians](https://huggingface.co/datasets/PascalAkdov/bristol-pedestrians):
+v0.3.0 — on top of the v0.2.1 reconciliation (v0.1.3/v0.1.4 integrity line +
+v0.2.0 baseline/leakage/evidence line), this release adds: `lookout omissions`
+(detector-agnostic candidate matching: objects an independent detector sees
+that the labels lack — candidates, not confirmed errors), compact/NDJSON
+reports for large datasets (`scan --compact --out-ndjson`, incremental COCO
+loading), ranked evidence export (`evidence --top N --sheet`: declared
+ordering, box overlays, contact sheets; masks are not rendered), and the
+London experiment harness in [bench/london/](bench/london/README.md) (protocol
+freeze, blind sampler, adjudication page, second judge, analyzer with a
+Bristol gate, features, detector runner). The harness is code + synthetic
+tests only — it has **not** been run on real London data. Live scan of a real
+public dataset ([Bristol pedestrians](https://huggingface.co/datasets/PascalAkdov/bristol-pedestrians):
 900 images, 5,023 annotations, 760 issues — 1 medium + 759 low) on the
 [project page](https://santleme.github.io/spyglass-lookout/), raw report in
 [docs/scan-bristol.json](docs/scan-bristol.json). Semantic verification (a second, independent
-perception model judging suspect annotations) is experimental and gated on
-a frozen benchmark protocol against real errors; results, positive or
-negative, will be published in this repo. See [ship-log.md](ship-log.md).
+perception model judging suspect annotations) stays experimental and gated on
+a frozen benchmark protocol against real errors; the first such bench
+(Molmo3 on Bristol) came back negative and was not integrated — see
+[bench/RESULTS.md](bench/RESULTS.md). See [ship-log.md](ship-log.md).
 
 ## License
 
