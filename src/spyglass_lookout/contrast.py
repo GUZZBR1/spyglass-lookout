@@ -207,6 +207,21 @@ def contrast(ds, class_name, against, raw_scores, config=None):
     for i, r in enumerate(ranked, 1):
         r["rank"] = i
 
+    # Cross-reference structural duplicates: a suspect that duplicates
+    # another annotation is a pair to resolve, not a lone exclusion.
+    from .core import iou as _iou
+    by_image = {}
+    for a in ds["annotations"]:
+        if a.get("bbox"):
+            by_image.setdefault(a["image_id"], []).append(a)
+    def duplicates_of(ann):
+        if not ann.get("bbox"):
+            return []
+        return [{"annotation_id": o["id"], "category": o["category"],
+                 "iou": round(_iou(ann["bbox"], o["bbox"]), 3)}
+                for o in by_image.get(ann["image_id"], [])
+                if o["id"] != ann["id"] and _iou(ann["bbox"], o["bbox"]) >= 0.9]
+
     def evidence(r):
         a, im = r["ann"], images.get(r["ann"]["image_id"], {})
         return {"image": im.get("file"), "image_id": a["image_id"],
@@ -218,7 +233,8 @@ def contrast(ds, class_name, against, raw_scores, config=None):
                 "class_score": round(r["class_score"], 4),
                 "best_competitor": r["best_competitor"],
                 "competitor_score": round(r["competitor_score"], 4),
-                "margin": round(r["margin"], 4), "rank": r["rank"]}
+                "margin": round(r["margin"], 4), "rank": r["rank"],
+                "duplicate_of": duplicates_of(a)}
 
     suspects = [r for r in ranked if r["margin"] <= cfg["margin_threshold"]]
     issues = []
@@ -226,7 +242,9 @@ def contrast(ds, class_name, against, raw_scores, config=None):
         ev = evidence(r)
         issues.append({
             "id": _cid({k: ev[k] for k in ("image", "annotation_id", "category")}),
-            "type": "semantic_contrast_suspect", "severity": "low",
+            "type": "semantic_contrast_suspect",
+            "severity": ("high" if r["margin"] <= -0.2 else
+                         "medium" if r["margin"] <= 0 else "low"),
             "message": (f"'{r['best_competitor']}' explains this '{class_name}' region "
                         f"as well as the label (margin {r['margin']:.3f} = "
                         f"{class_name} {r['class_score']:.3f} - "
@@ -300,10 +318,18 @@ def contrast(ds, class_name, against, raw_scores, config=None):
                         "by_best_competitor": dict(wins),
                         "margin_min": pct(0.0), "margin_p25": pct(0.25),
                         "margin_median": pct(0.5), "margin_p75": pct(0.75),
-                        "by_severity": {"low": len(issues)} if issues else {},
+                        "by_severity": dict(Counter(i["severity"]
+                                                    for i in issues)),
                         "by_type": {"semantic_contrast_suspect": len(issues)}},
-            "next_steps": ["adjudicate suspects visually, write verdicts "
+            "next_steps": ["generate crops: lookout evidence <dataset> "
+                           "--out evidence/ --sheet (needs image files; "
+                           "without them, adjudicate from the source "
+                           "pipeline or mark unsure)",
+                           "adjudicate suspects visually, write verdicts "
                            "(lookout schema --kind verdicts), then lookout "
-                           "adjudicate <this report> --verdicts verdicts.json"],
-            "closest": [evidence(r) for r in ranked[:10]],
+                           "adjudicate <this report> --verdicts verdicts.json",
+                           "suspects with duplicate_of set are pairs to "
+                           "resolve together, not lone exclusions"],
+            "closest": [evidence(r) for r in
+                        ranked[:len(suspects) + 5]],
             "issues": issues}

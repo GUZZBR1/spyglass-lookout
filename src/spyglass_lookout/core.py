@@ -339,7 +339,8 @@ def inspect_issue(report, issue_id):
 REPAIR = {"class_missing_in_split": "re-split stratified by class or drop the class from evaluation",
           "out_of_bounds_annotation": "clip bbox/mask to frame in the exporter, or drop if the object is mostly outside; re-scan",
           "empty_images": "tag as explicit negatives or drop, with count reported",
-          "tiny_annotation": "drop fragment or merge into parent instance",
+          "tiny_annotation": "verify visually or keep out of evaluation; do NOT auto-drop "
+                             "(measured precision for 'tiny = error' is low)",
           "giant_annotation": "relabel as scene/background or split merged instances",
           "duplicate_overlap": "keep highest-confidence instance, record alias",
           "cross_class_overlap": "apply class-intent rule, keep one label",
@@ -354,10 +355,19 @@ REPAIR = {"class_missing_in_split": "re-split stratified by class or drop the cl
           "near_duplicate_frames": "thin sampling or group-split so neighbours stay in one split"}
 
 def repair_plan(report):
+    def targets(issue):
+        ev = issue.get("evidence") or {}
+        ids = ev.get("annotation_ids") or ([ev["annotation_id"]]
+                                           if "annotation_id" in ev else [])
+        return {"annotation_ids": ids, "image": ev.get("image"),
+                "category": ev.get("category")}
     return {"dry_run": True, "actions": [
-        {"issue_id": i["id"], "type": i["type"], "action": REPAIR.get(i["type"], "manual review"),
-         "destructive": False} for i in report.get("issues", [])],
-        "note": "v1 never modifies a dataset. Apply actions in your pipeline and re-scan."}
+        {"issue_id": i["id"], "type": i["type"], "severity": i.get("severity"),
+         "action": REPAIR.get(i["type"], "manual review"),
+         "targets": targets(i), "destructive": False}
+        for i in report.get("issues", [])],
+        "note": f"lookout {VERSION} never modifies a dataset. Actions are "
+                "proposals: apply in your pipeline, record decisions, re-scan."}
 
 # ---------- triage ----------
 STRUCTURE = {"wall","floor","ceiling","road","street","sidewalk","building","sky","ground",

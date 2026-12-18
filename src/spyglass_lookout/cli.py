@@ -206,10 +206,15 @@ def main(argv=None):
                         f"{sorted(contract['classes'])}")
                 against = against or entry["competitors"]
             if not against:
+                missing = ["--against or --contract with competitors for "
+                           f"class {args.class_name!r}"]
+                if raw is None:
+                    missing.append("--scores scores.json (external SAM 3 "
+                                   "concept scores; lookout schema --kind scores)")
                 raise DatasetError(
                     "invalid_contrast",
-                    "contrast needs --against or --contract with competitors "
-                    f"for class {args.class_name!r}")
+                    "contrast is missing: " + "; ".join(missing),
+                    missing=missing)
             rep = contrast(load_dataset(args.dataset), args.class_name,
                            against, raw, cfg)
             if args.out: Path(args.out).write_text(json.dumps(rep, indent=2))

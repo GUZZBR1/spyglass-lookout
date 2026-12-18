@@ -67,3 +67,39 @@ def test_usage_error_is_structured_json(capsys):
 def test_reports_carry_next_steps(capsys, tmp_path):
     assert main(["--json", "demo"]) == 0
     assert json.loads(capsys.readouterr().out)["next_steps"]
+
+
+def test_repair_never_contradicts_scan_on_tiny(capsys):
+    # Blind-test finding: scan said "do not auto-drop" tiny boxes while
+    # repair proposed dropping them. The plan must agree with the scan.
+    from spyglass_lookout import load_dataset, repair_plan, scan
+    rep = scan(load_dataset("examples/sample_coco.json"))
+    plan = repair_plan(rep)
+    for action in plan["actions"]:
+        assert "drop fragment" not in action["action"]
+        assert "annotation_ids" in action["targets"]
+    assert "never modifies" in plan["note"] and "v1" not in plan["note"]
+
+
+def test_contrast_severity_scales_with_margin_and_cross_refs_duplicates():
+    from spyglass_lookout import load_dataset
+    from spyglass_lookout.contrast import contrast
+    ds = load_dataset("examples/sample_coco.json")
+    scores = {"scores": [
+        {"annotation_id": a["id"], "scores": {"person": 0.41, "poster": 0.83}}
+        if a["id"] == 1 else
+        {"annotation_id": a["id"], "scores": {"person": 0.9, "poster": 0.05}}
+        for a in ds["annotations"] if a["category"] == "person"]}
+    rep = contrast(ds, "person", ["poster"], scores)
+    issue = rep["issues"][0]
+    assert issue["severity"] == "high"  # margin -0.42
+    assert issue["evidence"]["duplicate_of"], "ann 1 duplicates ann 2"
+    assert rep["summary"]["by_severity"] == {"high": 1}
+
+
+def test_contrast_missing_everything_reports_all_at_once(capsys):
+    assert main(["contrast", "examples/sample_coco.json",
+                 "--class", "person", "--json"]) == 2
+    err = json.loads(capsys.readouterr().err)["error"]
+    assert len(err["missing"]) == 2
+    assert "--scores" in err["message"]
