@@ -9,6 +9,7 @@ from .core import (VERSION, load_dataset, scan, inspect_issue, repair_plan, tria
                    make_baseline, apply_baseline, apply_suppressions, diff_reports,
                    export_evidence)
 from .loaders import DatasetError
+from .compact import compact_report, write_ndjson
 from .formats import to_sarif, to_junit, REPORT_SCHEMA, load_config, demo_dataset
 import tempfile
 
@@ -42,6 +43,11 @@ def main(argv=None):
             p.add_argument("--write-baseline", help="write a baseline file from this scan")
             p.add_argument("--suppress", help="suppressions JSON (or baseline with "
                            "'suppressions'); suppressed issues leave the gate with a reason")
+            p.add_argument("--compact", action="store_true",
+                           help="group per-annotation tiny/out-of-bounds issues in the JSON output "
+                                "(gates and baselines still use the full list)")
+            p.add_argument("--max-samples", type=int, default=5, help="samples per compact group")
+            p.add_argument("--out-ndjson", help="write EVERY issue as NDJSON (header line + one issue per line)")
             p.add_argument("--format", choices=["text", "json", "sarif", "junit"],
                            help="output format (default text; --json = json)")
         else: p.add_argument("--dry-run", action="store_true", required=True)
@@ -60,6 +66,13 @@ def main(argv=None):
     p.add_argument("--limit", type=int); p.add_argument("--no-crops", action="store_true")
     p.add_argument("--dataset", help="dataset path to resolve image files when source is a report")
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("omissions", help="candidate omissions from an independent detector's detections")
+    p.add_argument("dataset"); p.add_argument("--detections", required=True,
+                   help="COCO-results JSON list from any detector")
+    p.add_argument("--class-map", help="JSON {detector_label: dataset_class}")
+    p.add_argument("--min-score", type=float); p.add_argument("--match-iou", type=float)
+    p.add_argument("--max-per-class", type=int); p.add_argument("--json", action="store_true")
+    p.add_argument("--out")
     p = sub.add_parser("inspect", help="full evidence for one issue")
     p.add_argument("source", help="dataset path or scan JSON report")
     p.add_argument("--issue", required=True); p.add_argument("--json", action="store_true")
@@ -67,6 +80,19 @@ def main(argv=None):
     p.add_argument("discovery"); p.add_argument("--json", action="store_true"); p.add_argument("--out")
     args = ap.parse_args(argv)
     try:
+        if args.cmd == "omissions":
+            from .omissions import find_omissions
+            cfg = {k: v for k, v in (("min_score", args.min_score), ("match_iou", args.match_iou),
+                                     ("max_candidates_per_class", args.max_per_class)) if v is not None}
+            cmap = json.loads(Path(args.class_map).read_text()) if args.class_map else None
+            rep = find_omissions(load_dataset(args.dataset), json.loads(Path(args.detections).read_text()), cmap, cfg)
+            if args.out: Path(args.out).write_text(json.dumps(rep, indent=2))
+            if args.json: print(json.dumps(rep, indent=2))
+            else:
+                print(f"verdict: {rep['verdict']} | {rep['summary']['total_issues']} candidates")
+                for n in rep["coverage"]["notes"]: print("note:", n)
+                for c, v in rep["per_class"].items(): print(f"  {c}: {v}")
+            return 0
         if args.cmd == "schema":
             print(json.dumps(REPORT_SCHEMA, indent=2)); return 0
         if args.cmd == "demo":
@@ -85,7 +111,12 @@ def main(argv=None):
                     Path(args.write_baseline).write_text(
                         json.dumps(make_baseline(report), indent=2, ensure_ascii=False))
             obj = report if args.cmd == "scan" else repair_plan(report)
-            human = _human(report)
+            if args.cmd == "scan":
+                if args.out_ndjson:
+                    write_ndjson(report, args.out_ndjson)
+                if args.compact:
+                    obj = compact_report(report, args.max_samples)
+            human = _human(obj if args.cmd == "scan" else report)
             if getattr(args, "out", None): Path(args.out).write_text(json.dumps(obj, indent=2))
             fmt = getattr(args, "format", None) or ("json" if args.json else "text")
             if fmt == "sarif": print(json.dumps(to_sarif(report), indent=2))

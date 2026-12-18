@@ -68,7 +68,8 @@ def _load_coco_files(files, root: Path, probs: Problems):
     img_files = _index_images(root)
     checked_files = bool(img_files)
     for path, split in files:
-        d = json.loads(path.read_text())
+        with open(path, encoding="utf-8") as fh:
+            d = json.load(fh)
         prefix = f"{split}:" if multi and split else (f"{path.stem}:" if multi else "")
         cats = {}
         for c in d.get("categories") or []:
@@ -102,7 +103,10 @@ def _load_coco_files(files, root: Path, probs: Problems):
                    "path": str(fpath) if fpath else None,
                    "timestamp": im.get("timestamp") or im.get("date_captured")}
             images.append(rec); local_imgs[im["id"]] = rec
-        for a in d["annotations"]:
+        raw = d["annotations"]; d["annotations"] = None
+        raw.reverse()          # consume in original order, freeing each raw dict as we go (peak memory)
+        while raw:
+            a = raw.pop()
             if not isinstance(a, dict):
                 probs.add("malformed_annotation", "high", "annotation is not an object", entry=str(a)[:80]); continue
             aid = a.get("id")
