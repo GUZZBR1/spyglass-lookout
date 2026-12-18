@@ -1,3 +1,21 @@
+## v0.4.0 — contrast (experimental) — 2026-12-18 (America/Sao_Paulo)
+- `lookout contrast <dataset> --class person --against poster,statue,reflection,mannequin
+  [--scores scores.json] [--margin-threshold 0.0] [--top 200] --json`: ranks class
+  annotations by semantic contrast margin = score(class) - max(score(competitor)).
+  Motivation measured on Spyglass runs: person margin AUC 0.933 (London) / 0.926
+  (Brno) separating real from represented people. Model-free like omissions:
+  scores are external SAM 3 GPU evidence (Spyglass engine/Colab/your pipeline)
+  consumed via --scores (canonical {"scores":[{"annotation_id","scores":{...}}]};
+  bare list, {annotation_id:{concept:score}}, long-form and image+bbox region
+  entries accepted). Without --scores: structured `scores_required` error,
+  exit 2, with generation instructions + schema example — no faked inference.
+  Suspects (margin <= threshold) carry image/bbox/all concept scores/best
+  competitor/margin/rank; coverage declares unscored/incomplete/unknown entries
+  as not measured. Margin is investigation ranking only, never auto-delete/
+  relabel/exclude. Dataset read-only. Landing (docs/index.html) untouched.
+- Tests: 10 new in tests/test_contrast.py (ranking, tie, threshold/top, honest
+  no-scores error, coverage, score shapes, CLI JSON + dataset hash preserved).
+
 ## Sample report page — 2026-12-18 (America/Sao_Paulo)
 - Linked fix for Merry Shipmas review by @duc-34 ("no web demo or sample
   dataset/report to click through"): docs/sample-report.html renders the real

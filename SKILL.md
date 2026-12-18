@@ -39,7 +39,19 @@ No dataset handy? `lookout demo` scans a built-in sample with planted problems.
    detector sees but labels lack — unconfirmed until adjudicated, never a
    recall figure. Classes the detector cannot cover are reported as not
    measured, not as zero omissions.
-7. **Evidence** — `lookout evidence <dataset|scan.json> --out evidence/ --top 40 --sheet`
+7. **Contrast** (experimental, needs external SAM 3 scores) —
+   `lookout contrast <dataset> --class person --against poster,statue,reflection,mannequin --scores scores.json --json`
+   Ranks `person` annotations by margin = score(person) − max(score(competitor));
+   low/negative margin = a represented object (poster/statue/reflection/mannequin)
+   explains the region as well as the label (measured AUC 0.933 London / 0.926 Brno,
+   2026-12-18). Scores come from a GPU SAM 3 run (Spyglass engine/Colab/your pipeline)
+   as `{"scores": [{"annotation_id": id, "scores": {concept: score}}]}` (list, mapping,
+   long-form and image+bbox region entries also accepted). Without `--scores` it refuses
+   with structured `scores_required` (exit 2) + generation instructions — Lookout never
+   runs a model or fakes inference. Unscored/incomplete annotations are reported as not
+   measured. Margin is investigation ranking ONLY: adjudicate visually, never auto-delete,
+   relabel or exclude from margin alone.
+8. **Evidence** — `lookout evidence <dataset|scan.json> --out evidence/ --top 40 --sheet`
    Ranked top-N crops with box overlays and per-type contact sheets (Pillow
    optional; without it, coordinates + explicit note). Ranking is a declared
    ordering (severity, class breadth, confidence), not a quality score.

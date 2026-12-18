@@ -51,7 +51,34 @@ was and was not checked (e.g. image files absent, RLE masks not decoded).
 lookout scan big.json --compact --out-ndjson all_issues.ndjson   # grouped JSON + every issue streamed
 lookout evidence ./dataset --out ev --top 40 --sheet             # ranked crops, box overlays, contact sheets
 lookout omissions ./dataset --detections preds.json              # candidates an independent detector sees but labels lack
+lookout contrast ./dataset --class person --against poster,statue,reflection,mannequin --scores scores.json --json
 ```
+
+**Semantic contrast (experimental, v0.4.0).** `contrast` ranks annotations of a class by
+`margin = score(class) − max(score(competitor))`: a low/negative margin means a competing
+concept (poster, statue, reflection, mannequin) explains the region as well as the label —
+the classic represented-person false positive. On Spyglass runs this margin separated real
+from represented people with AUC 0.933 (London) / 0.926 (Brno), 2026-12-18. Lookout never
+runs a model: scores are external evidence from a SAM 3 GPU run (Spyglass engine, Colab, your
+pipeline), consumed via `--scores scores.json`:
+
+```json
+{"model": "sam3", "source": "spyglass engine",
+ "scores": [{"annotation_id": 101, "image_id": 7,
+             "scores": {"person": 0.42, "poster": 0.81, "statue": 0.05,
+                        "reflection": 0.11, "mannequin": 0.02}}]}
+```
+
+A bare list of entries, `{annotation_id: {concept: score}}`, long-form
+`{"annotation_id", "concept", "score"}` entries, and region entries
+(`{"image_id"|"file_name", "bbox", "scores"}`, matched by IoU ≥ 0.5) are also accepted.
+Suspects are margin ≤ `--margin-threshold` (default 0.0: competitor ties or wins), worst
+first, capped by `--top` (default 200); the report carries per-suspect evidence (image, bbox,
+all concept scores, best competitor, margin, rank), margin distribution, and honest coverage
+(unscored/incomplete annotations are *not measured*, never "clean"). **Without `--scores` the
+command refuses** with a structured `scores_required` error (exit 2) explaining how to generate
+scores — it does not fake inference. Margin is an investigation ranking only: never
+auto-delete, relabel or exclude from margin alone. The dataset is read-only.
 
 `--compact` only changes the JSON output; baselines and `--fail-on` still use the full list.
 Evidence ranking is an ordering (severity, class breadth, confidence), not a quality score. Omission
@@ -111,7 +138,9 @@ after training.
 
 ## Status
 
-v0.3.0 — on top of the v0.2.1 reconciliation (v0.1.3/v0.1.4 integrity line +
+v0.4.0 adds experimental `lookout contrast` (semantic contrast margin vs competing
+concepts, external SAM 3 scores only — see above). v0.3.1 was P0 fixes (order-invariant
+leakage, 1-to-1 omissions matching, RLE validation). v0.3.0 — on top of the v0.2.1 reconciliation (v0.1.3/v0.1.4 integrity line +
 v0.2.0 baseline/leakage/evidence line), this release adds: `lookout omissions`
 (detector-agnostic candidate matching: objects an independent detector sees
 that the labels lack — candidates, not confirmed errors), compact/NDJSON

@@ -76,6 +76,18 @@ def main(argv=None):
     p.add_argument("--min-score", type=float); p.add_argument("--match-iou", type=float)
     p.add_argument("--max-per-class", type=int); p.add_argument("--json", action="store_true")
     p.add_argument("--out")
+    p = sub.add_parser("contrast", help="EXPERIMENTAL: rank class annotations by semantic "
+                       "contrast margin vs competing concepts (needs external SAM 3 scores)")
+    p.add_argument("dataset")
+    p.add_argument("--class", dest="class_name", required=True, help="dataset class to audit, e.g. person")
+    p.add_argument("--against", required=True,
+                   help="comma-separated competing concepts, e.g. poster,statue,reflection,mannequin")
+    p.add_argument("--scores", help="JSON with per-annotation concept scores from an external "
+                   "SAM 3 GPU run (Spyglass/Colab); without it, structured scores_required error")
+    p.add_argument("--margin-threshold", type=float,
+                   help="suspect when margin <= this (default 0.0: competitor ties or wins)")
+    p.add_argument("--top", type=int, help="max suspects listed, worst margin first (default 200)")
+    p.add_argument("--json", action="store_true"); p.add_argument("--out")
     p = sub.add_parser("inspect", help="full evidence for one issue")
     p.add_argument("source", help="dataset path or scan JSON report")
     p.add_argument("--issue", required=True); p.add_argument("--json", action="store_true")
@@ -95,6 +107,28 @@ def main(argv=None):
                 print(f"verdict: {rep['verdict']} | {rep['summary']['total_issues']} candidates")
                 for n in rep["coverage"]["notes"]: print("note:", n)
                 for c, v in rep["per_class"].items(): print(f"  {c}: {v}")
+            return 0
+        if args.cmd == "contrast":
+            from .contrast import contrast
+            cfg = {k: v for k, v in (("margin_threshold", args.margin_threshold),
+                                     ("top", args.top)) if v is not None}
+            raw = json.loads(Path(args.scores).read_text()) if args.scores else None
+            rep = contrast(load_dataset(args.dataset), args.class_name,
+                           args.against.split(","), raw, cfg)
+            if args.out: Path(args.out).write_text(json.dumps(rep, indent=2))
+            if args.json: print(json.dumps(rep, indent=2))
+            else:
+                sm = rep["summary"]
+                print(f"verdict: {rep['verdict']} (experimental) | {sm['suspects']} suspects "
+                      f"of {sm['scored']} scored '{args.class_name}' "
+                      f"(margin <= {rep['contrast']['margin_threshold']})")
+                for n in rep["coverage"]["notes"]: print("note:", n)
+                for i in rep["issues"]:
+                    ev = i["evidence"]
+                    print(f"  margin {ev['margin']:+.3f} ann {ev['annotation_id']} "
+                          f"{ev['image']} bbox={ev['bbox']} best={ev['best_competitor']} "
+                          f"({args.class_name} {ev['class_score']:.3f} vs "
+                          f"{ev['competitor_score']:.3f})")
             return 0
         if args.cmd == "schema":
             print(json.dumps(REPORT_SCHEMA, indent=2)); return 0
