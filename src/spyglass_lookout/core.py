@@ -4,7 +4,8 @@ import hashlib, json, math, os, re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSION = "0.1.2"
+VERSION = "0.1.3"
+MAX_PAIRS_PER_IMAGE = 200_000
 
 def _issue(kind, severity, message, evidence, hypothesis, next_step):
     raw = json.dumps([kind, evidence], sort_keys=True, default=str)
@@ -14,92 +15,7 @@ def _issue(kind, severity, message, evidence, hypothesis, next_step):
         "evidence": evidence, "hypothesis": hypothesis, "next_step": next_step,
     }
 
-# ---------- loaders ----------
-def load_dataset(path):
-    p = Path(path)
-    if p.is_file() and p.suffix == ".json":
-        return _load_coco(p)
-    if p.is_dir():
-        cocos = sorted(p.rglob("*.json"))
-        for c in cocos:
-            try:
-                d = json.loads(c.read_text())
-            except Exception:
-                continue
-            if isinstance(d, dict) and "annotations" in d and "images" in d:
-                return _load_coco(c)
-        return _load_yolo(p)
-    raise FileNotFoundError(f"dataset not found or unsupported: {path}")
-
-def _load_coco(p: Path):
-    d = json.loads(p.read_text())
-    cats = {c["id"]: c.get("name", str(c["id"])) for c in d.get("categories", [])}
-    images = [{"id": im["id"], "file": im.get("file_name", str(im["id"])),
-               "width": im.get("width"), "height": im.get("height"),
-               "timestamp": im.get("timestamp") or im.get("date_captured")} for im in d.get("images", [])]
-    anns = []
-    for a in d.get("annotations", []):
-        bbox = a.get("bbox")
-        seg_extent = None
-        seg = a.get("segmentation")
-        if isinstance(seg, list):
-            xs, ys = [], []
-            for poly in seg:
-                if isinstance(poly, list) and len(poly) >= 2:
-                    xs += poly[0::2]; ys += poly[1::2]
-            if xs and ys:
-                seg_extent = [min(xs), min(ys), max(xs)-min(xs), max(ys)-min(ys)]
-        anns.append({"id": a.get("id"), "image_id": a.get("image_id"),
-                     "category": cats.get(a.get("category_id"), str(a.get("category_id"))),
-                     "bbox": bbox, "area": a.get("area") or (bbox[2]*bbox[3] if bbox else None),
-                     "segmentation": bool(seg), "seg_extent": seg_extent})
-    return {"format": "coco", "source": str(p), "images": images,
-            "annotations": anns, "categories": sorted(set(cats.values())), "splits": None}
-
-def _parse_yaml_names(text):
-    names, m = [], re.search(r"names:\s*\[(.*?)\]", text, re.S)
-    if m:
-        names = [x.strip().strip("'\"") for x in m.group(1).split(",") if x.strip()]
-    else:
-        block = re.search(r"names:\s*\n((?:\s+.*\n?)+)", text)
-        if block:
-            for line in block.group(1).splitlines():
-                mm = re.match(r"\s*(?:-\s*|\d+:\s*)(.+)", line)
-                if mm: names.append(mm.group(1).strip().strip("'\""))
-    splits = {}
-    for k in ("train", "val", "test"):
-        mm = re.search(rf"^{k}:\s*(.+)$", text, re.M)
-        if mm: splits[k] = mm.group(1).strip()
-    return names, splits
-
-def _load_yolo(root: Path):
-    names, splits = [], None
-    for y in list(root.glob("*.yaml")) + list(root.glob("*.yml")):
-        names, splits = _parse_yaml_names(y.read_text())
-        if names: break
-    label_files = sorted(root.rglob("*.txt"))
-    label_files = [f for f in label_files if f.name not in ("classes.txt",)]
-    images, anns, aid = [], [], 0
-    for lf in label_files:
-        img_id = lf.stem
-        images.append({"id": img_id, "file": img_id, "width": None, "height": None, "timestamp": None})
-        for line in lf.read_text().splitlines():
-            parts = line.split()
-            if len(parts) < 5: continue
-            cls = int(float(parts[0])); vals = [float(x) for x in parts[1:]]
-            if len(vals) == 4:  # cx cy w h normalized -> store normalized bbox scaled x1000
-                cx, cy, w, h = vals
-                bbox = [(cx-w/2)*1000, (cy-h/2)*1000, w*1000, h*1000]; seg = False
-            else:  # polygon
-                xs, ys = vals[0::2], vals[1::2]
-                bbox = [min(xs)*1000, min(ys)*1000, (max(xs)-min(xs))*1000, (max(ys)-min(ys))*1000]; seg = True
-            aid += 1
-            anns.append({"id": aid, "image_id": img_id,
-                         "category": names[cls] if cls < len(names) else str(cls),
-                         "bbox": bbox, "area": bbox[2]*bbox[3], "segmentation": seg, "normalized": True})
-    cats = names or sorted({a["category"] for a in anns})
-    return {"format": "yolo", "source": str(root), "images": images,
-            "annotations": anns, "categories": cats, "splits": splits}
+from .loaders import load_dataset, DatasetError  # noqa: E402  (loaders live in loaders.py)
 
 # ---------- geometry ----------
 def iou(a, b):
@@ -179,12 +95,22 @@ def scan(ds):
             issues.append(_issue("giant_annotation", "high", f"Giant {a['category']} annotation covers {frac:.0%} of frame", ev,
                 "Scene/structure labeled as object, or merged instances.",
                 "Inspect the frame; check whether the class is background structure."))
+    comparisons, capped_images = 0, []
     for img_id, anns in by_image.items():
-        for i in range(len(anns)):
-            for j in range(i+1, len(anns)):
-                a, b = anns[i], anns[j]
-                if not a.get("bbox") or not b.get("bbox"): continue
+        boxed = sorted((a for a in anns if a.get("bbox")), key=lambda a: a["bbox"][0])
+        n_img, capped = 0, False
+        for i in range(len(boxed)):
+            if capped: break
+            a = boxed[i]; ax_end = a["bbox"][0] + a["bbox"][2]
+            for j in range(i + 1, len(boxed)):
+                b = boxed[j]
+                if b["bbox"][0] >= ax_end: break   # sorted by x: no further x-overlap possible
+                n_img += 1
+                if n_img > MAX_PAIRS_PER_IMAGE:
+                    capped = True
+                    capped_images.append(img_by_id.get(img_id, {}).get("file", img_id)); break
                 v = iou(a["bbox"], b["bbox"])
+                if v <= 0: continue
                 ev = {"image": img_by_id.get(img_id, {}).get("file"),
                       "annotations": [a["id"], b["id"]], "categories": [a["category"], b["category"]],
                       "iou": round(v, 3)}
@@ -205,6 +131,13 @@ def scan(ds):
                             f"{inner['category']} nested in {outer['category']}", ev,
                             "Part-whole or printed/represented object; may be valid or semantic noise.",
                             "Inspect context; confirm class intent (real vs represented)."))
+        comparisons += n_img
+    if capped_images:
+        issues.append(_issue("analysis_capped", "medium",
+            f"pairwise overlap analysis was capped on {len(capped_images)} image(s) (>{MAX_PAIRS_PER_IMAGE} overlapping-candidate pairs each)",
+            {"images": capped_images[:10], "count": len(capped_images), "cap": MAX_PAIRS_PER_IMAGE},
+            "Very dense images: overlap issues may be missing there. The report is NOT a clean bill for them.",
+            "Raise the cap or inspect those images directly."))
     counts = Counter(a["category"] for a in ds["annotations"])
     for cat in ds["categories"]:
         if counts.get(cat, 0) == 0:
@@ -235,11 +168,35 @@ def scan(ds):
             {"timestamped": len(ts), "empty_ratio": round(len(empty)/max(1,len(ds['images'])),4)},
             "Video-derived datasets leak through temporal neighbours across splits.",
             "Group-split by source video/time; inspect empty runs."))
+    for p in ds.get("problems", []):
+        if p["severity"] == "info": continue
+        issues.append(_issue("integrity_" + p["kind"], p["severity"],
+            f"{p['count']} {p['message']}",
+            {"count": p["count"], "samples": p["samples"]},
+            "The dataset's own structure is inconsistent or unreadable here; any 'clean' verdict that ignored it would be false.",
+            "Fix or explain these records at the source, then re-scan."))
+    notes = [p["message"] for p in ds.get("problems", []) if p["severity"] == "info"]
+    validated = sum(1 for a in ds["annotations"] if a.get("bbox"))
+    if not ds["images"] and not ds["annotations"]:
+        issues.append(_issue("empty_dataset", "high", "dataset contains no images and no annotations",
+            {"source": ds["source"]}, "Wrong path, wrong format, or an export that produced nothing.",
+            "Check the path and format; an empty scan is not a clean dataset."))
+    elif not validated:
+        issues.append(_issue("nothing_validated", "high",
+            "no annotation had a usable bounding box: geometry checks validated nothing",
+            {"annotations": len(ds["annotations"])}, "All boxes were invalid/missing, or only unsupported geometry is present.",
+            "Fix the annotations or the format before trusting any result."))
     sev = Counter(i["severity"] for i in issues)
+    verdict = ("not_validated" if not validated else
+               "issues_found" if issues else "clean_within_checked_scope")
     return {"tool": "spyglass-lookout", "version": VERSION, "dataset": {
                 "format": ds["format"], "source": ds["source"], "images": len(ds["images"]),
                 "annotations": len(ds["annotations"]), "categories": ds["categories"],
                 "class_counts": dict(counts), "empty_images": len(empty)},
+            "verdict": verdict,
+            "coverage": {**ds.get("coverage", {}), "annotations_geometry_validated": validated,
+                         "annotations_total": len(ds["annotations"]), "notes": notes,
+                         "pair_comparisons": comparisons},
             "issues": issues, "summary": {"total_issues": len(issues), "by_severity": dict(sev),
                 "by_type": dict(Counter(i["type"] for i in issues))},
             "next_steps": ["lookout inspect --issue <id> for evidence on any issue",
