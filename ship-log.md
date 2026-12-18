@@ -1,3 +1,11 @@
+## Landing rebuild — 2026-12-17 (America/Sao_Paulo)
+- Deep review of the minimal Georgia landing (bfbf179): honest copy, but no hierarchy,
+  no visual proof, no CTA, no OG tags; a dev could not tell in 5s why to install.
+- Rebuilt docs/index.html: hero + terminal with real Bristol numbers, install in 30s
+  with copy button, scan/inspect/repair, checks, never-silent-clean rule, honest
+  evidence incl. the negative Molmo3 bench. Single file, no framework, responsive.
+- From our own review, not event feedback — does not count toward the Merry gate.
+
 # Ship log
 
 ## v0.1.0 — 2026-12-17 (America/Sao_Paulo)
