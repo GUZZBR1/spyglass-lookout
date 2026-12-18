@@ -9,9 +9,12 @@
 lookout scan ./dataset --json
 lookout inspect ./dataset --issue &lt;id&gt;
 lookout triage discovery.json --json
-lookout repair ./dataset --dry-run</pre>
+lookout repair ./dataset --dry-run
+lookout scan ./dataset --baseline baseline.json --fail-on high  # CI: new issues only
+lookout diff old-scan.json new-scan.json --json
+lookout evidence ./dataset --out evidence/</pre>
 <h2>Live scan: Bristol pedestrians (real dataset)</h2>
-<p>Real scan, run 2026-12-17 with lookout v0.1.2 on the public
+<p>Real scan, run 2026-12-17 with lookout v0.2.1 on the public
 <a href="https://huggingface.co/datasets/PascalAkdov/bristol-pedestrians">PascalAkdov/bristol-pedestrians</a>
 dataset (COCO export): 900 frames sampled from a 56-minute first-person walk through Bristol, UK,
 auto-labeled for the single class <code>person</code>. Raw output: <a href="scan-bristol.json">scan-bristol.json</a></p>
@@ -21,13 +24,17 @@ auto-labeled for the single class <code>person</code>. Raw output: <a href="scan
 <tr><td>Annotations</td><td>5,023 <code>person</code> instances (boxes + segmentation)</td></tr>
 <tr><td>Empty images</td><td>213 / 900 = 23.7%</td></tr>
 <tr><td>Annotations per non-empty image</td><td>7.3 mean, 28 max</td></tr>
-<tr><td>Issues found</td><td>760 (368 <code>medium</code> + 392 <code>low</code>)</td></tr></table>
+<tr><td>Issues found</td><td>760 (1 <code>medium</code> + 759 <code>low</code>)</td></tr></table>
 <table><tr><th>Severity</th><th>Type</th><th>Count</th><th>Reading</th></tr>
 <tr><td>medium</td><td><code>empty_images</code></td><td>1 issue covering 213 images</td><td>Nearly a quarter of frames are negatives. They can help training, but intro/outro and quiet stretches paid as data are waste — inspect before keeping all of them.</td></tr>
-<tr><td>medium</td><td><code>tiny_annotation</code></td><td>367 (7.3% of annotations, across 200 images)</td><td>Boxes under 0.05% of frame area — distant pedestrians at 480p, at the edge of verifiability. Some will be real people too small to learn from; some may be fragments or false positives.</td></tr>
+<tr><td>low</td><td><code>tiny_annotation</code></td><td>367 (7.3% of annotations, across 200 images)</td><td>Boxes under 0.05% of frame area — distant pedestrians at 480p, too small to verify. Measured precision of this flag on this dataset was 0.083, so since v0.2.1 it is reported as info/low with <code>verifiable: false</code>, never medium: most are real people too small to learn from, not errors.</td></tr>
 <tr><td>low</td><td><code>out_of_bounds_annotation</code></td><td>392 (7.8% of annotations)</td><td>Boxes extending past the frame edge — bottom 192, left 97, right 80, top 9, multi-side 14; max overflow 4.47 px (0.85% of frame). Pattern of border-clipped pedestrians exported without clipping, not a coordinate bug. Each issue carries per-side overflow in px and % of frame plus the clipped bbox. New in v0.1.2; in v0.1.1 this was a supplementary check outside lookout's issue types.</td></tr></table>
 <p><strong>What the scan did <em>not</em> find:</strong> zero near-duplicate overlaps (IoU ≥ 0.9),
-zero giant annotations (&gt;90% of frame), no empty or singleton classes.</p>
+zero giant annotations (&gt;90% of frame), no empty or singleton classes. New in v0.2.0,
+the leakage checks compared 15,917 annotation-signature pairs across the 900 frames:
+zero byte-identical images, zero identical annotation signatures, zero near-duplicate
+frames (mean box IoU ≥ 0.95). The dataset is unsplit, so split leakage cannot be
+assessed either way. Total unchanged: 760 issues; severities changed in v0.2.1 (tiny demoted from medium to low, 368 medium → 1).</p>
 <p><strong>Caveats:</strong> labels are model-generated and <strong>not human reviewed</strong>;
 the dataset is <strong>unsplit</strong> and comes from a single source video, so random frame
 splits would leak near-duplicates across train/val — split by contiguous time blocks.
@@ -44,6 +51,8 @@ under the same license with attribution.</small></p>
 <p>Structure becomes a class (<code>tree</code>, <code>sign</code>) and fragments pollute the tail. Corrected ranking is a declared hypothesis. Raw: <a href="triage.json">triage.json</a></p>
 <table><tr><th>#</th><th>Candidate</th><th>Frames</th><th>Score</th><th>Risk flags</th></tr><tr><td>1</td><td>person</td><td>20</td><td>20</td><td></td></tr><tr><td>2</td><td>car</td><td>18</td><td>18</td><td></td></tr><tr><td>3</td><td>city bus</td><td>9</td><td>7.65</td><td>head_variant</td></tr><tr><td>4</td><td>tree</td><td>20</td><td>7.0</td><td>structure_or_scene</td></tr><tr><td>5</td><td>bus</td><td>8</td><td>6.8</td><td>head_variant</td></tr><tr><td>6</td><td>bicycle</td><td>6</td><td>6</td><td></td></tr><tr><td>7</td><td>street lamp</td><td>14</td><td>4.9</td><td>structure_or_scene</td></tr><tr><td>8</td><td>sign</td><td>12</td><td>4.2</td><td>structure_or_scene</td></tr><tr><td>9</td><td>leave</td><td>1</td><td>0.5</td><td>singleton</td></tr><tr><td>10</td><td>cedok</td><td>1</td><td>0.5</td><td>singleton</td></tr></table>
 <h2>Ship log</h2>
+<p>v0.2.1 — 2026-12-17: reconciliation of v0.2.0 (baseline/diff, leakage, real YOLO dims, evidence) with a parallel v0.1.4 line: honest tiny (info/low, <code>verifiable: false</code>, size in px; fingerprint-stable), actionable imbalance (dominance ≥90% with share/rare/split evidence) + <code>class_missing_in_split</code>, inspect crops for overlap/nested clamped to frame, <code>--config</code> JSON/TOML thresholds (unknown key = exit 2), triage flags building facade/road surface/tree branch, <code>--format sarif|junit|json</code>, <code>lookout schema</code>, <code>lookout demo</code>, identical-signature pair cap (10k identical frames no longer O(n²)) and 2px-shift near-duplicate tolerance. Bristol re-scanned: 760 issues, 1 medium + 759 low (was 368 + 392), all 760 baseline fingerprints unchanged. From our own gap analysis, not event feedback — does not count toward the Merry Shipmas 2/2/1 gate. 32 tests.</p>
+<p>v0.2.0 — 2026-12-17: baseline/suppressions/diff for CI (stable issue fingerprints, gate on new issues only), split-leakage and near-duplicate-frame detection (file hash + annotation geometry, no pixel decoding), real YOLO dimensions from image headers (overflow in true px, label-less images count as empty), evidence export (manifest + crops when Pillow is present, coordinates + explicit note otherwise). Bristol re-scanned: 760 issues, identical to v0.1.2, zero duplicates/near-duplicates in 15,917 compared pairs. From our own gap analysis, not event feedback — does not count toward the Merry Shipmas 2/2/1 gate. 19 tests.</p>
 <p>v0.1.2 — 2026-12-17: new <code>out_of_bounds_annotation</code> issue type (bbox/mask past the frame edge, overflow px + % of frame, clipped bbox); Bristol re-scanned: 760 issues, the 392 border boxes now first-class. This came from our own gap analysis, not event feedback, so it does not count toward the Merry Shipmas 2/2/1 gate.</p>
 <p>v0.1.1 — 2026-12-17: live scan of the real Bristol pedestrians dataset published above (900 images, 5,023 annotations, 368 medium issues) with raw JSON; synthetic fixture now labelled as a fixture.</p>
 <p>v0.1.0 — 2026-12-17: deterministic core, CLI + SKILL.md + llms.txt, tests + CI. Semantic verification benchmark next, results published positive or negative.</p>

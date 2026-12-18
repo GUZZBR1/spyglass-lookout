@@ -1,6 +1,6 @@
 {
   "tool": "spyglass-lookout",
-  "version": "0.1.2",
+  "version": "0.2.1",
   "dataset": {
     "format": "coco",
     "source": "examples/sample_coco.json",
@@ -18,7 +18,20 @@
       "car": 2,
       "umbrella": 1
     },
-    "empty_images": 2
+    "empty_images": 2,
+    "splits": null
+  },
+  "thresholds": {
+    "tiny_area_fraction": 0.0005,
+    "giant_area_fraction": 0.9,
+    "duplicate_iou": 0.9,
+    "cross_class_iou": 0.5,
+    "nested_containment": 0.95,
+    "imbalance_ratio": 20,
+    "imbalance_dominance": 0.9,
+    "empty_ratio_medium": 0.05,
+    "oob_medium_pct": 5,
+    "near_dup_mean_iou": 0.95
   },
   "issues": [
     {
@@ -35,7 +48,8 @@
         ]
       },
       "hypothesis": "Negatives can help training, but intro/outro or irrelevant frames paid as data are waste.",
-      "next_step": "Inspect sample frames; decide keep-as-negative vs drop before training."
+      "next_step": "Inspect sample frames; decide keep-as-negative vs drop before training.",
+      "fingerprint": "2bcc8b78294e"
     },
     {
       "id": "b4fcae11fe",
@@ -55,13 +69,14 @@
         "area_fraction": 0.978407
       },
       "hypothesis": "Scene/structure labeled as object, or merged instances.",
-      "next_step": "Inspect the frame; check whether the class is background structure."
+      "next_step": "Inspect the frame; check whether the class is background structure.",
+      "fingerprint": "14d3afe651ee"
     },
     {
-      "id": "642df78e02",
+      "id": "5240193e23",
       "type": "tiny_annotation",
-      "severity": "medium",
-      "message": "Tiny car annotation",
+      "severity": "info",
+      "message": "car annotation too small to verify (0.0013% of frame)",
       "evidence": {
         "annotation_id": 5,
         "image": "frame_003.jpg",
@@ -72,10 +87,16 @@
           4,
           3
         ],
-        "area_fraction": 1.3e-05
+        "area_fraction": 1.3e-05,
+        "verifiable": false,
+        "size_px": [
+          4,
+          3
+        ]
       },
-      "hypothesis": "Sub-pixel or fragment annotation; likely noise or an object too small to learn from.",
-      "next_step": "Inspect the crop; drop or merge if it is a fragment."
+      "hypothesis": "Below verifiable size at this resolution: measured precision of this flag was 0.083 on the Bristol dataset (one class, 480p) \u2014 most such boxes were real distant objects or unverifiable blur, not errors. Severity is info/low by design; the new severity was not recalibrated on any other dataset.",
+      "next_step": "Do not auto-drop. Decide by training resolution: if the model input downscales further, these instances are unlearnable; keep or drop as a declared policy, and inspect a sample crop before deciding.",
+      "fingerprint": "a0f01b3208fa"
     },
     {
       "id": "4ec9ebc12c",
@@ -94,10 +115,6 @@
         ],
         "area_fraction": 0.016493,
         "source": "bbox",
-        "image_size": [
-          1280,
-          720
-        ],
         "sides": [
           "right"
         ],
@@ -113,13 +130,18 @@
           120,
           40,
           190
+        ],
+        "image_size": [
+          1280,
+          720
         ]
       },
       "hypothesis": "Small overflow at one edge: object clipped by the frame (e.g. a person cut off at the border) exported without clipping, or rounding in the exporter. Large or multi-side overflow: coordinate-transform/export bug \u2014 some trainers silently clip, others drop or distort the annotation.",
-      "next_step": "Inspect the border region; decide clip-to-frame vs drop, and fix clipping in the exporter so downstream tools see identical geometry."
+      "next_step": "Inspect the border region; decide clip-to-frame vs drop, and fix clipping in the exporter so downstream tools see identical geometry.",
+      "fingerprint": "8c6119cdb9c5"
     },
     {
-      "id": "3007894b75",
+      "id": "eab29c6be8",
       "type": "duplicate_overlap",
       "severity": "high",
       "message": "Near-duplicate annotations IoU=0.96",
@@ -133,13 +155,32 @@
           "person",
           "person"
         ],
-        "iou": 0.958
+        "bboxes": [
+          [
+            100,
+            100,
+            80,
+            200
+          ],
+          [
+            102,
+            101,
+            79,
+            199
+          ]
+        ],
+        "iou": 0.958,
+        "image_size": [
+          1280,
+          720
+        ]
       },
       "hypothesis": "Same instance labeled twice (possibly under two class names).",
-      "next_step": "Inspect both masks; keep one, record alias if classes differ."
+      "next_step": "Inspect both masks; keep one, record alias if classes differ.",
+      "fingerprint": "f5e5d3bc491a"
     },
     {
-      "id": "ff72f137e9",
+      "id": "b6ff7f9399",
       "type": "nested_annotation",
       "severity": "low",
       "message": "person nested in sign",
@@ -153,10 +194,29 @@
           "sign",
           "person"
         ],
-        "iou": 0.01
+        "bboxes": [
+          [
+            0,
+            0,
+            1270,
+            710
+          ],
+          [
+            300,
+            200,
+            60,
+            150
+          ]
+        ],
+        "iou": 0.01,
+        "image_size": [
+          1280,
+          720
+        ]
       },
       "hypothesis": "Part-whole or printed/represented object; may be valid or semantic noise.",
-      "next_step": "Inspect context; confirm class intent (real vs represented)."
+      "next_step": "Inspect context; confirm class intent (real vs represented).",
+      "fingerprint": "aab6016fe0db"
     },
     {
       "id": "f2416159c0",
@@ -168,7 +228,8 @@
         "count": 1
       },
       "hypothesis": "Singleton classes cannot be learned or validated.",
-      "next_step": "Merge into a parent class or collect more examples."
+      "next_step": "Merge into a parent class or collect more examples.",
+      "fingerprint": "0522e4683683"
     },
     {
       "id": "4136102ad0",
@@ -180,7 +241,8 @@
         "count": 1
       },
       "hypothesis": "Singleton classes cannot be learned or validated.",
-      "next_step": "Merge into a parent class or collect more examples."
+      "next_step": "Merge into a parent class or collect more examples.",
+      "fingerprint": "f9d8c405226e"
     },
     {
       "id": "335231e0e2",
@@ -192,16 +254,17 @@
         "empty_ratio": 0.25
       },
       "hypothesis": "Video-derived datasets leak through temporal neighbours across splits.",
-      "next_step": "Group-split by source video/time; inspect empty runs."
+      "next_step": "Group-split by source video/time; inspect empty runs.",
+      "fingerprint": "8ea52f4f1bbd"
     }
   ],
   "summary": {
     "total_issues": 9,
     "by_severity": {
-      "medium": 2,
+      "medium": 1,
       "high": 2,
-      "low": 4,
-      "info": 1
+      "info": 2,
+      "low": 4
     },
     "by_type": {
       "empty_images": 1,
@@ -212,10 +275,15 @@
       "nested_annotation": 1,
       "singleton_class": 2,
       "temporal_coverage": 1
-    }
+    },
+    "near_duplicate_pairs_compared": 2,
+    "near_duplicate_capped": false,
+    "identical_signature_pairs": 0,
+    "identical_signature_groups": 0
   },
   "next_steps": [
     "lookout inspect --issue <id> for evidence on any issue",
-    "lookout repair --dry-run for a non-destructive repair plan"
+    "lookout repair --dry-run for a non-destructive repair plan",
+    "lookout scan --write-baseline baseline.json to gate CI on new issues only"
   ]
 }

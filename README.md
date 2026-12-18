@@ -12,6 +12,15 @@ composable investigation tools — structured issues with queryable evidence,
 hypotheses, and next steps — so the agent can debug a dataset the way it
 debugs code.
 
+## 30 seconds
+
+```bash
+pipx install git+https://github.com/santleme/spyglass-lookout
+lookout demo                       # synthetic dataset, no files needed
+lookout scan ./your-dataset --json # COCO or YOLO/YOLO-seg, any generator
+lookout inspect ./your-dataset --issue <id>
+```
+
 ## Install
 
 ```bash
@@ -21,27 +30,6 @@ pipx install git+https://github.com/santleme/spyglass-lookout
 
 Zero runtime dependencies. Python ≥ 3.9.
 
-## Try it in 30 seconds (no dataset needed)
-
-```bash
-pip install git+https://github.com/santleme/spyglass-lookout
-lookout demo          # scans a built-in sample with one of each planted problem
-```
-
-Real use, in CI or from an agent:
-
-```bash
-lookout scan ./my_dataset --fail-on high            # exit 1 if any high issue, 2 on unreadable input
-lookout scan ./my_dataset --format sarif > lookout.sarif   # GitHub code scanning
-lookout scan ./my_dataset --format junit > lookout.xml     # any CI test report
-lookout scan ./my_dataset --config thresholds.json         # tune limits; report records them
-lookout schema                                      # JSON Schema of the report
-```
-
-`verdict` is `clean_within_checked_scope` only when something was validated; an empty,
-unreadable or unsupported dataset is `not_validated`, never "clean". `coverage` lists what
-was and was not checked (e.g. image files absent, RLE masks not decoded).
-
 ## Investigate
 
 ```bash
@@ -49,14 +37,38 @@ lookout scan ./dataset --json            # structured issues with evidence
 lookout inspect ./dataset --issue <id>   # full evidence + suggested crop + hypothesis
 lookout triage discovery.json --json     # rank discovery candidates, flag risky ones
 lookout repair ./dataset --dry-run       # non-destructive repair plan (never edits data)
+lookout scan ./dataset --write-baseline baseline.json   # freeze known issues
+lookout scan ./dataset --baseline baseline.json --fail-on high   # CI: fail on NEW only
+lookout diff old-scan.json new-scan.json --json          # new / resolved / persisting
+lookout evidence ./dataset --out evidence/               # manifest + crops (PIL optional)
+lookout scan ./dataset --format sarif                    # or junit, for CI code scanning
+lookout scan ./dataset --config thresholds.toml          # tune thresholds (JSON/TOML)
+lookout schema                                           # JSON Schema of the scan report
+lookout demo                                             # built-in synthetic dataset
 ```
 
 `scan` finds, deterministically: empty images, tiny/giant annotations,
 out-of-bounds annotations (bbox/mask past the frame edge, overflow in px and % of frame),
 near-duplicate overlaps (IoU ≥ 0.9), cross-class overlaps, nested
 annotations (printed person inside a sign), empty/singleton classes, class
-imbalance, unsplit train=val (inflated validation), and temporal coverage
-risks in video-derived datasets.
+imbalance, unsplit train=val (inflated validation), temporal coverage
+risks in video-derived datasets, and **split leakage**: byte-identical
+images (file hash), identical annotation signatures and near-duplicate
+frames (same boxes, mean IoU ≥ 0.95) spanning train/val/test. YOLO image
+dimensions are read from PNG/JPEG/GIF/BMP/WebP headers (zero dependencies),
+so overflow and crops come in real pixels; images with no label file count
+as empty. No pixel decoding anywhere — exact duplicates by hash,
+near-duplicates by annotation geometry.
+
+**CI gating:** every issue carries a stable `fingerprint` (type + image/
+annotation/category, not measured counts). `--write-baseline` freezes the
+known set; `--baseline` marks issues new/known and `--fail-on` then gates
+only on new ones. `--suppress suppressions.json` removes accepted issues
+from the gate with a declared reason (reason-less suppressions are flagged,
+never silent). `lookout diff` compares any two scans/baselines.
+`lookout evidence` exports a manifest with exact crop coordinates, plus
+crop images when Pillow happens to be installed — without it, coordinates
+and an explicit note, never a silent gap.
 
 Exit codes: `0` ok · `1` issues at/above `--fail-on <severity>` · `2` usage/IO error.
 Every command speaks `--json` for agents and plain text for humans.
@@ -78,9 +90,10 @@ after training.
 
 ## Status
 
-v0.1.2 — deterministic core, plus a live scan of a real public dataset
+v0.2.1 — deterministic core, plus a live scan of a real public dataset
 ([Bristol pedestrians](https://huggingface.co/datasets/PascalAkdov/bristol-pedestrians):
-900 images, 5,023 annotations, 760 issues — 368 medium + 392 low out-of-bounds) on the
+900 images, 5,023 annotations, 760 issues — 1 medium + 759 low; tiny annotations are
+reported as "too small to verify" at info/low, measured flag precision 0.083) on the
 [project page](https://santleme.github.io/spyglass-lookout/), raw report in
 [docs/scan-bristol.json](docs/scan-bristol.json). Semantic verification (a second, independent
 perception model judging suspect annotations) is experimental and gated on

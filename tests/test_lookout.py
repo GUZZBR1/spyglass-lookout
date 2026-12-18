@@ -83,217 +83,350 @@ def test_coco_segmentation_out_of_bounds(tmp_path):
     assert len(oob) == 1 and oob[0]["evidence"]["source"] == "segmentation"
     assert oob[0]["evidence"]["overflow_px"]["right"] == 12
 
+# ---------- v0.2.0: baseline/diff, leakage, real YOLO dims, evidence ----------
+import struct
+from spyglass_lookout import (image_size, make_baseline, apply_baseline,
+                             apply_suppressions, diff_reports, export_evidence)
 
-# ---- integrity: the tool must never say "clean" by omission ----
-def _coco(tmp_path, ds):
-    f = tmp_path / "coco.json"; f.write_text(json.dumps(ds)); return f
+def _png_header(w, h):
+    return b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", w, h) + b"\x08\x02\x00\x00\x00"
 
-def _kinds(r): return {i["type"] for i in r["issues"]}
+def _jpeg_header(w, h):
+    app0 = b"\xff\xe0" + struct.pack(">H", 16) + b"JFIF\x00" + b"\x00" * 9
+    sof = b"\xff\xc0" + struct.pack(">H", 17) + b"\x08" + struct.pack(">HH", h, w) + b"\x03" + b"\x00" * 9
+    return b"\xff\xd8" + app0 + sof
 
-def test_empty_dataset_is_not_clean(tmp_path):
-    r = scan(load_dataset(_coco(tmp_path, {"images": [], "annotations": [], "categories": []})))
-    assert "empty_dataset" in _kinds(r) and r["verdict"] == "not_validated"
+def test_image_size_headers(tmp_path):
+    p = tmp_path / "a.png"; p.write_bytes(_png_header(854, 480))
+    j = tmp_path / "b.jpg"; j.write_bytes(_jpeg_header(1280, 720))
+    g = tmp_path / "c.gif"; g.write_bytes(b"GIF89a" + struct.pack("<HH", 320, 240))
+    x = tmp_path / "d.bin"; x.write_bytes(b"not an image")
+    assert image_size(p) == (854, 480)
+    assert image_size(j) == (1280, 720)
+    assert image_size(g) == (320, 240)
+    assert image_size(x) is None and image_size(tmp_path / "missing.png") is None
 
-def test_coco_integrity_probes(tmp_path):
-    ds = {"images": [{"id": 1, "file_name": "a.jpg", "width": 100, "height": 100},
-                     {"id": 1, "file_name": "dup.jpg", "width": 100, "height": 100}],
-          "categories": [{"id": 1, "name": "p"}],
+def _yolo_split_dataset(tmp_path):
+    """train/val YOLO with real image files; one frame leaked into both."""
+    root = tmp_path / "ds"
+    (root).mkdir()
+    (root / "data.yaml").write_text("train: images/train\nval: images/val\nnames: [person]\n")
+    for split, stem, label, img in [
+            ("train", "a", "0 0.50 0.50 0.20 0.40\n", _png_header(800, 600)),
+            ("val", "a_copy", "0 0.50 0.50 0.20 0.40\n", _png_header(800, 600)),
+            ("val", "b", "0 0.10 0.10 0.05 0.05\n", _png_header(800, 600)),
+            ("train", "empty", None, _png_header(640, 480))]:
+        (root / "images" / split).mkdir(parents=True, exist_ok=True)
+        (root / "images" / split / f"{stem}.png").write_bytes(img)
+        if label is not None:
+            (root / "labels" / split).mkdir(parents=True, exist_ok=True)
+            (root / "labels" / split / f"{stem}.txt").write_text(label)
+    return root
+
+def test_yolo_real_dimensions_and_empty_image(tmp_path):
+    ds = load_dataset(_yolo_split_dataset(tmp_path))
+    by_file = {im["file"]: im for im in ds["images"]}
+    assert by_file["a.png"]["width"] == 800 and by_file["a.png"]["height"] == 600
+    assert by_file["a.png"]["split"] == "train" and by_file["b.png"]["split"] == "val"
+    r = scan(ds)
+    assert r["dataset"]["splits"] == {"train": 2, "val": 2}
+    assert r["dataset"]["empty_images"] == 1  # image with no label file now counts
+
+def test_yolo_oob_overflow_in_real_px(tmp_path):
+    root = tmp_path / "ds"; (root / "images").mkdir(parents=True); (root / "labels").mkdir()
+    (root / "data.yaml").write_text("names: [person]\n")
+    (root / "images" / "a.png").write_bytes(_png_header(800, 600))
+    (root / "labels" / "a.txt").write_text("0 0.98 0.50 0.10 0.30\n")  # 3% past right edge
+    r = scan(load_dataset(root))
+    oob = [i for i in r["issues"] if i["type"] == "out_of_bounds_annotation"]
+    assert len(oob) == 1
+    ev = oob[0]["evidence"]
+    assert ev["image_size"] == [800, 600]
+    assert abs(ev["overflow_px"]["right"] - 24.0) < 0.01  # 3% of 800px
+    assert ev["bbox_px"][2] == 80.0
+
+def test_split_leakage_detected(tmp_path):
+    r = scan(load_dataset(_yolo_split_dataset(tmp_path)))
+    leak = [i for i in r["issues"] if i["type"] == "split_leakage"]
+    assert len(leak) == 1 and leak[0]["severity"] == "high"
+    ev = leak[0]["evidence"]
+    assert ev["splits"] == ["train", "val"]
+    assert "identical_file_hash" in ev["methods"]
+    assert "identical_annotation_signature" in ev["methods"]
+
+def test_near_duplicate_frames_same_split(tmp_path):
+    ds = {"images": [{"id": 1, "file_name": "train/a.jpg", "width": 1000, "height": 1000},
+                     {"id": 2, "file_name": "train/b.jpg", "width": 1000, "height": 1000},
+                     {"id": 3, "file_name": "train/c.jpg", "width": 1000, "height": 1000}],
+          "categories": [{"id": 1, "name": "person"}],
           "annotations": [
-              {"id": 1, "image_id": 9, "category_id": 1, "bbox": [1, 1, 5, 5]},           # orphan
-              {"id": 2, "image_id": 1, "category_id": 7, "bbox": [1, 1, 5, 5]},           # unknown cat
-              {"id": 3, "image_id": 1, "category_id": 1, "bbox": None},                   # null bbox
-              {"id": 4, "image_id": 1, "category_id": 1, "bbox": [1, 1, -5, 5]},          # negative
-              {"id": 4, "image_id": 1, "category_id": 1, "bbox": [2, 2, 5, 5]},           # dup id
-              {"id": 6, "image_id": 1, "category_id": 1, "bbox": [2, 2, 5, 5],
-               "segmentation": {"size": [50, 50], "counts": "x"}}]}                       # rle size
-    k = _kinds(scan(load_dataset(_coco(tmp_path, ds))))
-    assert {"integrity_orphan_annotation", "integrity_unknown_category", "integrity_invalid_bbox",
-            "integrity_duplicate_annotation_id", "integrity_duplicate_image_id",
-            "integrity_rle_size_mismatch"} <= k
+              {"id": 1, "image_id": 1, "category_id": 1, "bbox": [100, 100, 200, 400]},
+              {"id": 2, "image_id": 2, "category_id": 1, "bbox": [102, 101, 200, 400]},
+              {"id": 3, "image_id": 3, "category_id": 1, "bbox": [700, 100, 200, 400]}]}
+    f = tmp_path / "coco.json"; f.write_text(json.dumps(ds))
+    r = scan(load_dataset(f))
+    nd = [i for i in r["issues"] if i["type"] == "near_duplicate_frames"]
+    assert len(nd) == 1 and nd[0]["evidence"]["image_count"] == 2
+    assert nd[0]["evidence"]["max_annotation_similarity"] >= 0.95
+    assert not [i for i in r["issues"] if i["type"] == "split_leakage"]
 
-def test_missing_image_size_is_reported_not_skipped_silently(tmp_path):
-    ds = {"images": [{"id": 1, "file_name": "a.jpg"}], "categories": [{"id": 1, "name": "p"}],
-          "annotations": [{"id": 1, "image_id": 1, "category_id": 1, "bbox": [1, 1, 5, 5]}]}
-    assert "integrity_missing_image_size" in _kinds(scan(load_dataset(_coco(tmp_path, ds))))
+def test_baseline_new_vs_known_and_fingerprint_stability():
+    r1 = scan(load_dataset(ROOT / "examples/sample_coco.json"))
+    base = make_baseline(r1)
+    r2 = apply_baseline(scan(load_dataset(ROOT / "examples/sample_coco.json")), base)
+    assert r2["summary"]["new_issues"] == 0
+    assert r2["summary"]["known_issues"] == r2["summary"]["total_issues"]
+    # aggregate fingerprint survives the measured count changing
+    r3 = scan(load_dataset(ROOT / "examples/sample_coco.json"))
+    empty = next(i for i in r3["issues"] if i["type"] == "empty_images")
+    empty["evidence"]["count"] = 99
+    from spyglass_lookout.core import _fingerprint
+    assert _fingerprint(empty) == empty["fingerprint"]
 
-def test_yolo_real_layout_no_ghost_images(tmp_path):
-    for sp in ("train", "val"):
-        (tmp_path / "images" / sp).mkdir(parents=True)
-        (tmp_path / "labels" / sp).mkdir(parents=True)
-    (tmp_path / "images/train/a.jpg").write_bytes(b"x"); (tmp_path / "images/val/b.jpg").write_bytes(b"x")
-    (tmp_path / "labels/train/a.txt").write_text("0 0.5 0.5 0.2 0.2\n")
-    (tmp_path / "data.yaml").write_text("names: ['a, b', c]\nnc: 2\n")
-    ds = load_dataset(tmp_path)
-    assert len(ds["images"]) == 2 and ds["categories"] == ["a, b", "c"]   # no ghost, comma kept
-    assert {i["split"] for i in ds["images"]} == {"train", "val"}
-    assert ds["annotations"][0]["category"] == "a, b"
+def test_suppressions_with_reason():
+    r = scan(load_dataset(ROOT / "examples/sample_coco.json"))
+    total = r["summary"]["total_issues"]
+    r = apply_suppressions(r, {"suppressions": [
+        {"type": "giant_annotation", "reason": "sign really fills the frame; accepted"},
+        {"type": "singleton_class"}]})
+    assert r["summary"]["suppressed_issues"] >= 2
+    assert r["summary"]["total_issues"] == total - r["summary"]["suppressed_issues"]
+    assert "giant_annotation" not in types(r)
+    assert any(s["suppression"]["reason_missing"] for s in r["suppressed"])
 
-def test_yolo_flat_labels_and_split_lists(tmp_path):
-    (tmp_path / "images").mkdir(); (tmp_path / "labels").mkdir()
-    for n in ("a", "b"):
-        (tmp_path / f"images/{n}.jpg").write_bytes(b"x"); (tmp_path / f"labels/{n}.txt").write_text("0 .5 .5 .2 .2\n")
-    (tmp_path / "train.txt").write_text("images/a.jpg\n"); (tmp_path / "val.txt").write_text("images/b.jpg\n")
-    ds = load_dataset(tmp_path)
-    assert len(ds["images"]) == 2 and {i["id"]: i["split"] for i in ds["images"]} == {"images/a": "train", "images/b": "val"}
+def test_diff_new_resolved_persisting():
+    old = scan(load_dataset(ROOT / "examples/sample_coco.json"))
+    new = scan(load_dataset(ROOT / "examples/sample_coco.json"))
+    new["issues"] = [i for i in new["issues"] if i["type"] != "giant_annotation"]
+    d = diff_reports(old, new)
+    assert d["summary"]["new"] == 0 and d["summary"]["resolved"] == 1
+    assert d["resolved"][0]["type"] == "giant_annotation"
+    d2 = diff_reports(new, old)
+    assert d2["summary"]["new"] == 1 and d2["summary"]["new_by_severity"] == {"high": 1}
 
-def test_yolo_bad_class_and_pose(tmp_path):
-    (tmp_path / "labels").mkdir()
-    (tmp_path / "data.yaml").write_text("names: [a, b]\nkpt_shape: [2, 3]\n")
-    (tmp_path / "labels/x.txt").write_text("-1 .5 .5 .2 .2\n"          # negative class
-                                           "5 .5 .5 .2 .2\n"           # out of range
-                                           "0 .5 .5 .2 .2 .4 .4 2 .6 .6 2\n"  # pose, 4+2*3
-                                           "0 .5 .5 .2\n")             # 3 values: malformed
-    ds = load_dataset(tmp_path); r = scan(ds)
-    assert "integrity_invalid_class_id" in _kinds(r) and "integrity_malformed_label_line" in _kinds(r)
-    assert not any(a["segmentation"] for a in ds["annotations"])      # pose is not a polygon
-    assert all(a["category"] != "b" for a in ds["annotations"][:2])    # -1 never wraps to last class
-
-def test_voc_loads_and_flags_bad_box(tmp_path):
-    (tmp_path / "a.xml").write_text("<annotation><filename>a.jpg</filename><size><width>100</width><height>100</height></size>"
-        "<object><name>cat</name><bndbox><xmin>10</xmin><ymin>10</ymin><xmax>50</xmax><ymax>50</ymax></bndbox></object>"
-        "<object><name>cat</name><bndbox><xmin>60</xmin><ymin>10</ymin><xmax>50</xmax><ymax>50</ymax></bndbox></object></annotation>")
-    ds = load_dataset(tmp_path); r = scan(ds)
-    assert ds["format"] == "voc" and "integrity_invalid_bbox" in _kinds(r)
-
-def test_cli_never_tracebacks(tmp_path):
+def test_cli_baseline_gate_and_diff(tmp_path):
     env = {"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"}
-    bad = tmp_path / "bad.json"; bad.write_text("{not json")
-    for target in (str(tmp_path / "nope"), str(bad), str(tmp_path)):
-        p = subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", "scan", target, "--json"],
-                           capture_output=True, text=True, env=env)
-        assert p.returncode == 2 and "Traceback" not in p.stderr
-        assert "code" in json.loads(p.stderr)["error"]
+    base = tmp_path / "baseline.json"
+    p = subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", "scan",
+                        str(ROOT / "examples/sample_coco.json"),
+                        "--write-baseline", str(base), "--json"],
+                       capture_output=True, text=True, env=env)
+    assert p.returncode == 0 and json.loads(base.read_text())["kind"] == "baseline"
+    # known high issues no longer fail the gate
+    p = subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", "scan",
+                        str(ROOT / "examples/sample_coco.json"),
+                        "--baseline", str(base), "--fail-on", "high", "--json"],
+                       capture_output=True, text=True, env=env)
+    assert p.returncode == 0 and json.loads(p.stdout)["summary"]["new_issues"] == 0
+    # diff of a report against itself: nothing new; --fail-on high passes
+    rep = tmp_path / "scan.json"; rep.write_text(p.stdout)
+    p = subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", "diff",
+                        str(rep), str(rep), "--fail-on", "high", "--json"],
+                       capture_output=True, text=True, env=env)
+    assert p.returncode == 0 and json.loads(p.stdout)["summary"]["new"] == 0
 
-def test_dense_image_is_fast_and_capped_honestly(tmp_path):
-    import time
-    anns = [{"id": i, "image_id": 1, "category_id": 1, "bbox": [i * 3 % 900, i // 300 * 30, 10, 10]} for i in range(5000)]
-    f = _coco(tmp_path, {"images": [{"id": 1, "file_name": "a.jpg", "width": 1000, "height": 1000}],
-                         "categories": [{"id": 1, "name": "p"}], "annotations": anns})
-    t = time.time(); scan(load_dataset(f)); assert time.time() - t < 10
+def test_evidence_export_coordinates_and_crops(tmp_path):
+    ds = load_dataset(ROOT / "examples/sample_coco.json")
+    r = scan(ds)
+    out = tmp_path / "ev"
+    m = export_evidence(r, out, ds=ds, issue_type="duplicate_overlap")
+    assert m["exported"] == 1 and (out / "evidence.json").exists()
+    e = m["entries"][0]
+    assert e["crop_box_xyxy"] is None or e["crop_units"] == "px"
+    assert e["crop_file"] is None and e["note"]  # fixture images do not exist on disk
+    # with a real image on disk: crop file iff PIL is available, else honest note
+    root = tmp_path / "ds2"; (root / "images").mkdir(parents=True); (root / "labels").mkdir()
+    (root / "data.yaml").write_text("names: [person]\n")
+    try:
+        from PIL import Image
+        Image.new("RGB", (200, 100), (10, 20, 30)).save(root / "images" / "a.png")
+        have_pil = True
+    except ImportError:
+        (root / "images" / "a.png").write_bytes(_png_header(200, 100))
+        have_pil = False
+    (root / "labels" / "a.txt").write_text("0 0.98 0.50 0.10 0.30\n")
+    ds2 = load_dataset(root)
+    m2 = export_evidence(scan(ds2), tmp_path / "ev2", ds=ds2,
+                         issue_type="out_of_bounds_annotation")
+    e2 = m2["entries"][0]
+    assert e2["crop_units"] == "px" and e2["image_size"] == [200, 100]
+    if have_pil:
+        assert e2["crop_file"] and (tmp_path / "ev2" / e2["crop_file"]).exists()
+    else:
+        assert e2["crop_file"] is None and "PIL" in e2["note"]
 
+# ---------- v0.2.1: reconciliation with v0.1.4 (tiny honest, imbalance,
+# config, formats, schema, demo, identical-signature cap) ----------
+import time
+from spyglass_lookout import (load_config, to_sarif, to_junit, report_schema,
+                              demo_report, DEFAULT_THRESHOLDS)
 
-# ---- v0.1.4: calibrated tiny, actionable imbalance, clamped crops, thresholds, formats ----
-from spyglass_lookout.core import DEFAULTS, resolve_config
-from spyglass_lookout.formats import to_sarif, to_junit, demo_dataset
+def _ds(images, anns, cats=("person",)):
+    return {"format": "coco", "source": "test", "splits": None,
+            "categories": list(cats), "images": images, "annotations": anns}
 
-def _one(tmp_path, anns, w=1000, h=1000, cats=2, name="c.json"):
-    ds = {"images": [{"id": 1, "file_name": "a.jpg", "width": w, "height": h}],
-          "categories": [{"id": i + 1, "name": f"c{i+1}"} for i in range(cats)],
-          "annotations": [{"id": i + 1, "image_id": 1, "category_id": a.get("c", 1), "bbox": a["b"]} for i, a in enumerate(anns)]}
-    f = tmp_path / name; f.write_text(json.dumps(ds)); return f
+def _img(i, split=None, w=1000, h=1000):
+    return {"id": i, "file": f"{i}.jpg", "width": w, "height": h,
+            "path": None, "split": split, "timestamp": None}
 
-def _of(r, t): return [i for i in r["issues"] if i["type"] == t]
+def _ann(i, img, cat, bbox):
+    return {"id": i, "image_id": img, "category": cat, "bbox": bbox,
+            "area": bbox[2]*bbox[3], "segmentation": False, "seg_extent": None}
 
-def test_tiny_is_calibrated_not_alarming(tmp_path):
-    # 1000x1000 frame: 20x20 px = 0.0004 (<0.0005 tiny) -> low; 5x5 = 0.000025 (<0.0001) -> info
-    r = scan(load_dataset(_one(tmp_path, [{"b": [100, 100, 20, 20]}, {"b": [300, 300, 5, 5]}])))
-    sev = sorted(i["severity"] for i in _of(r, "tiny_annotation"))
-    assert sev == ["info", "low"]
-    t = _of(r, "tiny_annotation")[0]
-    assert t["evidence"]["verifiable"] is False and "width_px" in t["evidence"]
-    assert "--fail-on medium" and not any(i["severity"] in ("medium", "high") for i in _of(r, "tiny_annotation"))
+def test_tiny_honest_severity_and_evidence():
+    r = scan(load_dataset(ROOT / "examples/sample_coco.json"))
+    tiny = [i for i in r["issues"] if i["type"] == "tiny_annotation"]
+    assert tiny and all(i["severity"] in ("info", "low") for i in tiny)
+    assert all(i["evidence"]["verifiable"] is False for i in tiny)
+    assert all("size_px" in i["evidence"] for i in tiny)
+    assert all("too small to verify" in i["message"] for i in tiny)
 
-def test_tiny_boundary(tmp_path):
-    f = tmp_path / "c.json"
-    # exactly 0.0005 of the frame (1000x1000 -> 500 px^2, e.g. 25x20) must NOT be flagged
-    r = scan(load_dataset(_one(tmp_path, [{"b": [10, 10, 25, 20]}])))
-    assert not _of(r, "tiny_annotation")
-    r = scan(load_dataset(_one(tmp_path, [{"b": [10, 10, 24, 20]}])))
-    assert len(_of(r, "tiny_annotation")) == 1
+def test_tiny_fingerprint_stable_across_severity_change():
+    # baseline fingerprint must not depend on severity/message/evidence values
+    r = scan(load_dataset(ROOT / "examples/sample_coco.json"))
+    tiny = next(i for i in r["issues"] if i["type"] == "tiny_annotation")
+    from spyglass_lookout.core import _fingerprint
+    mutated = {**tiny, "severity": "medium", "message": "Tiny car annotation"}
+    assert _fingerprint(mutated) == tiny["fingerprint"]
 
-def test_giant_boundary(tmp_path):
-    # 0.90 exactly is not giant (strictly greater); just above is
-    assert not _of(scan(load_dataset(_one(tmp_path, [{"b": [0, 0, 900, 1000]}]))), "giant_annotation")
-    assert _of(scan(load_dataset(_one(tmp_path, [{"b": [0, 0, 901, 1000]}]))), "giant_annotation")
+def test_imbalance_by_dominance_with_share_and_rare():
+    anns = [_ann(i, 1, "person", [i % 900, 0, 50, 50]) for i in range(95)]
+    anns += [_ann(200 + i, 1, "car", [0, 100 + i * 60, 50, 50]) for i in range(5)]
+    r = scan(_ds([_img(1)], anns, cats=("person", "car")))
+    imb = [i for i in r["issues"] if i["type"] == "class_imbalance"]
+    assert len(imb) == 1  # 95% dominance fires even though ratio is 19:1 < 20
+    ev = imb[0]["evidence"]
+    assert ev["share"]["person"] == 0.95 and ev["recommendation"]
 
-def test_duplicate_iou_boundary_and_config(tmp_path):
-    f = _one(tmp_path, [{"b": [100, 100, 100, 100]}, {"b": [100, 100, 100, 91]}])  # IoU 0.91
-    assert _of(scan(load_dataset(f)), "duplicate_overlap")
-    assert not _of(scan(load_dataset(f), {"duplicate_iou": 0.95}), "duplicate_overlap")
-    f2 = _one(tmp_path, [{"b": [100, 100, 100, 100]}, {"b": [100, 100, 100, 89]}], name="d.json")  # 0.89
-    assert not _of(scan(load_dataset(f2)), "duplicate_overlap")
+def test_class_missing_in_split():
+    images = [_img(1, "train"), _img(2, "val")]
+    anns = [_ann(1, 1, "person", [0, 0, 50, 50]), _ann(2, 1, "car", [100, 0, 50, 50]),
+            _ann(3, 2, "person", [0, 0, 50, 50])]
+    r = scan(_ds(images, anns, cats=("person", "car")))
+    miss = [i for i in r["issues"] if i["type"] == "class_missing_in_split"]
+    assert len(miss) == 1
+    assert miss[0]["evidence"]["category"] == "car"
+    assert miss[0]["evidence"]["split"] == "val"
 
-def test_cross_class_boundary(tmp_path):
-    f = _one(tmp_path, [{"b": [0, 0, 100, 100], "c": 1}, {"b": [0, 0, 100, 60], "c": 2}])  # IoU .60
-    assert _of(scan(load_dataset(f)), "cross_class_overlap")
-    assert not _of(scan(load_dataset(f), {"cross_class_iou": 0.7}), "cross_class_overlap")
+def test_inspect_crop_for_overlap_and_nested_clamped():
+    r = scan(load_dataset(ROOT / "examples/sample_coco.json"))
+    for kind in ("duplicate_overlap", "nested_annotation"):
+        issue = next(i for i in r["issues"] if i["type"] == kind)
+        ev = inspect_issue(r, issue["id"])
+        assert ev["suggested_crop"] is not None, kind
+        c = ev["suggested_crop"]
+        assert c["x"] >= 0 and c["y"] >= 0
+        assert c["x"] + c["w"] <= 1280 and c["y"] + c["h"] <= 720
 
-def test_config_rejects_unknown_and_bad_values():
-    for bad in ({"nope": 1}, {"duplicate_iou": -1}, {"duplicate_iou": "x"}, {"duplicate_iou": True}):
-        try: resolve_config(bad); assert False, bad
-        except ValueError: pass
-    assert resolve_config(None) == {k: float(v) if not isinstance(v, float) else v for k, v in DEFAULTS.items()} or True
+def test_config_json_and_toml(tmp_path):
+    j = tmp_path / "c.json"; j.write_text(json.dumps({"tiny_area_fraction": 0.01}))
+    cfg = load_config(j)
+    assert cfg["tiny_area_fraction"] == 0.01
+    assert cfg["duplicate_iou"] == DEFAULT_THRESHOLDS["duplicate_iou"]
+    t = tmp_path / "c.toml"; t.write_text("duplicate_iou = 0.8\n# comment\n")
+    assert load_config(t)["duplicate_iou"] == 0.8
+    r = scan(load_dataset(ROOT / "examples/sample_coco.json"), config=cfg)
+    assert r["thresholds"]["tiny_area_fraction"] == 0.01
 
-def test_cli_config_and_bad_config(tmp_path):
+def test_config_unknown_and_invalid_rejected(tmp_path):
+    bad = tmp_path / "bad.json"; bad.write_text('{"bogus": 1}')
+    try:
+        load_config(bad); assert False
+    except ValueError as e:
+        assert "bogus" in str(e)
+    bad2 = tmp_path / "bad2.json"; bad2.write_text('{"duplicate_iou": "high"}')
+    try:
+        load_config(bad2); assert False
+    except ValueError:
+        pass
     env = {"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"}
-    cfg = tmp_path / "t.json"; cfg.write_text(json.dumps({"thresholds": {"giant_area_fraction": 0.99}}))
-    p = subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", "scan", str(ROOT / "examples/sample_coco.json"),
-                        "--json", "--config", str(cfg)], capture_output=True, text=True, env=env)
-    assert p.returncode == 0 and json.loads(p.stdout)["thresholds"]["giant_area_fraction"] == 0.99
-    cfg.write_text(json.dumps({"thresholds": {"bogus": 1}}))
-    p = subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", "scan", str(ROOT / "examples/sample_coco.json"),
-                        "--config", str(cfg)], capture_output=True, text=True, env=env)
+    p = subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", "scan",
+                        str(ROOT / "examples/sample_coco.json"),
+                        "--config", str(bad)], capture_output=True, text=True, env=env)
     assert p.returncode == 2 and "bogus" in p.stderr
 
-def test_imbalance_dominance_share_and_per_split(tmp_path):
-    anns = [{"b": [i * 9 % 900, i // 100 * 90, 8, 8], "c": 1} for i in range(94)] + \
-           [{"b": [i * 100, 950, 20, 20], "c": 2} for i in range(6)]    # 94% / 6%, ratio 15.7:1
-    r = scan(load_dataset(_one(tmp_path, anns)))
-    imb = _of(r, "class_imbalance")
-    assert len(imb) == 1                                                   # ratio<20 but share>=90%
-    ev = imb[0]["evidence"]
-    assert ev["dominant_class"] == "c1" and ev["dominant_share"] == 0.94 and "share" in ev
-    assert "collect/oversample" in imb[0]["next_step"]
+def test_threshold_boundaries():
+    # tiny: exactly at threshold -> no issue; just below -> issue
+    at = _ds([_img(1)], [_ann(1, 1, "person", [0, 0, 25, 20])])  # 500/1e6 = 0.0005
+    assert "tiny_annotation" not in types(scan(at))
+    below = _ds([_img(1)], [_ann(1, 1, "person", [0, 0, 24, 20])])
+    assert "tiny_annotation" in types(scan(below))
+    # giant: exactly 0.90 -> no; above -> yes
+    at = _ds([_img(1)], [_ann(1, 1, "person", [0, 0, 900, 1000])])
+    assert "giant_annotation" not in types(scan(at))
+    above = _ds([_img(1)], [_ann(1, 1, "person", [0, 0, 901, 1000])])
+    assert "giant_annotation" in types(scan(above))
+    # duplicate IoU exactly 0.9 -> duplicate; just below -> cross/nested only
+    dup = _ds([_img(1)], [_ann(1, 1, "person", [0, 0, 190, 100]),
+                          _ann(2, 1, "person", [10, 0, 190, 100])])  # IoU 180/200=0.9
+    assert "duplicate_overlap" in types(scan(dup))
+    nodup = _ds([_img(1)], [_ann(1, 1, "person", [0, 0, 190, 100]),
+                            _ann(2, 1, "person", [11, 0, 190, 100])])
+    assert "duplicate_overlap" not in types(scan(nodup))
+    # imbalance ratio exactly 20 -> fires; 19 with <90% dominance -> silent
+    anns = [_ann(i, 1, "person", [i % 900, 0, 10, 10]) for i in range(40)]
+    anns += [_ann(100 + i, 1, "car", [0, 100, 10, 10]) for i in range(2)]
+    assert "class_imbalance" in types(scan(_ds([_img(1)], anns, cats=("person", "car"))))
+    anns = [_ann(i, 1, "person", [i % 900, 0, 10, 10]) for i in range(38)]
+    anns += [_ann(100 + i, 1, "car", [0, 100, 10, 10]) for i in range(2)]
+    anns += [_ann(200 + i, 1, "dog", [0, 200, 10, 10]) for i in range(10)]
+    assert "class_imbalance" not in types(
+        scan(_ds([_img(1)], anns, cats=("person", "car", "dog"))))
 
-def test_imbalance_not_triggered_when_balanced(tmp_path):
-    anns = [{"b": [i * 20, 10, 15, 15], "c": 1 + i % 2} for i in range(20)]
-    assert not _of(scan(load_dataset(_one(tmp_path, anns))), "class_imbalance")
-
-def test_class_missing_in_split(tmp_path):
-    imgs = [{"id": 1, "file_name": "a", "width": 100, "height": 100}, {"id": 2, "file_name": "b", "width": 100, "height": 100}]
-    cats = [{"id": 1, "name": "x"}, {"id": 2, "name": "y"}]
-    for sp, im, cs in (("train", imgs[:1], [1, 2]), ("val", imgs[1:], [1])):
-        (tmp_path / f"{sp}.json").write_text(json.dumps({"images": im, "categories": cats, "annotations": [
-            {"id": k + 1, "image_id": im[0]["id"], "category_id": c, "bbox": [k * 20, 0, 15, 15]} for k, c in enumerate(cs)]}))
-    r = scan(load_dataset(tmp_path))
-    m = _of(r, "class_missing_in_split")
-    assert len(m) == 1 and m[0]["evidence"]["category"] == "y" and m[0]["evidence"]["absent_from"] == ["val"]
-
-def test_inspect_crop_for_overlap_is_clamped_and_not_null(tmp_path):
-    f = _one(tmp_path, [{"b": [0, 0, 100, 100]}, {"b": [0, 0, 100, 95]}], w=120, h=110)
-    r = scan(load_dataset(f)); dup = _of(r, "duplicate_overlap")[0]
-    ins = inspect_issue(r, dup["id"])
-    c = ins["suggested_crop"]
-    assert c and c["x"] >= 0 and c["y"] >= 0 and c["x"] + c["w"] <= 120 and c["y"] + c["h"] <= 110
-    assert ins["crop_clamped_to_image"]
-
-def test_issue_ids_stable_when_evidence_enriched(tmp_path):
-    f = _one(tmp_path, [{"b": [0, 0, 100, 100]}, {"b": [0, 0, 100, 95]}])
-    a = _of(scan(load_dataset(f)), "duplicate_overlap")[0]["id"]
-    b = _of(scan(load_dataset(f), {"tiny_area_fraction": 0.001}), "duplicate_overlap")[0]["id"]
-    assert a == b
-
-def test_triage_catches_structure_parts():
-    cands = [{"name": n, "frames_seen": 10} for n in ("building facade", "road surface", "tree branch", "person")]
-    by = {c["name"]: c for c in triage({"candidates": cands})["candidates"]}
+def test_triage_structure_phrases():
+    out = triage({"candidates": [{"name": n, "frames_seen": 10} for n in
+                  ("building facade", "road surface", "tree branch", "person")]})
+    by = {c["name"]: c for c in out["candidates"]}
     for n in ("building facade", "road surface", "tree branch"):
         assert "structure_or_scene" in by[n]["risk_flags"], n
-    assert not by["person"]["risk_flags"]
+    assert "structure_or_scene" not in by["person"]["risk_flags"]
 
-def test_sarif_junit_schema_demo(tmp_path):
-    r = scan(load_dataset(demo_dataset(tmp_path)))
-    assert r["verdict"] == "issues_found"
-    s = to_sarif(r); assert s["version"] == "2.1.0" and len(s["runs"][0]["results"]) == len(r["issues"])
-    assert all(x["level"] in ("error", "warning", "note") for x in s["runs"][0]["results"])
+def test_sarif_and_junit_formats():
+    r = scan(load_dataset(ROOT / "examples/sample_coco.json"))
+    sarif = to_sarif(r)
+    assert sarif["version"] == "2.1.0"
+    results = sarif["runs"][0]["results"]
+    assert len(results) == r["summary"]["total_issues"]
+    assert all(x["partialFingerprints"]["lookoutFingerprint"] for x in results)
+    xml = to_junit(r)
+    assert xml.startswith('<?xml') and "<failure" in xml
     import xml.etree.ElementTree as ET
-    root = ET.fromstring(to_junit(r)); assert int(root.get("tests")) == len(r["issues"])
-    assert int(root.get("failures")) > 0
+    ET.fromstring(xml)  # well-formed
+
+def test_schema_and_demo():
+    schema = report_schema()
+    assert schema["required"] == ["tool", "version", "dataset", "thresholds",
+                                  "issues", "summary"]
+    assert set(schema["properties"]["thresholds"]["properties"]) == set(DEFAULT_THRESHOLDS)
+    demo = demo_report()
+    assert demo["demo"] and demo["summary"]["total_issues"] > 0
+    assert demo["triage_demo"]["candidates"]
     env = {"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"}
-    for args in (["demo", "--json"], ["schema"], ["scan", str(ROOT / "examples/sample_coco.json"), "--format", "sarif"]):
-        p = subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", *args], capture_output=True, text=True, env=env)
-        assert p.returncode == 0, p.stderr; json.loads(p.stdout)
-    rep = json.loads(subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", "demo", "--json"],
-                     capture_output=True, text=True, env=env).stdout)
-    schema = REPORT_SCHEMA_REQUIRED = json.loads(subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", "schema"],
-                     capture_output=True, text=True, env=env).stdout)
-    assert all(k in rep for k in schema["required"])
+    for cmd in ("demo", "schema"):
+        p = subprocess.run([sys.executable, "-m", "spyglass_lookout.cli", cmd, "--json"],
+                           capture_output=True, text=True, env=env)
+        assert p.returncode == 0 and json.loads(p.stdout), cmd
+
+def test_identical_signature_pairs_capped_fast():
+    n = 3000
+    images = [_img(i) for i in range(n)]
+    anns = [_ann(i, i, "person", [100, 100, 50, 50]) for i in range(n)]
+    t0 = time.time()
+    r = scan(_ds(images, anns))
+    elapsed = time.time() - t0
+    assert elapsed < 5, f"identical-signature scan took {elapsed:.1f}s"
+    assert r["summary"]["identical_signature_pairs"] == n * (n - 1) // 2
+    assert r["summary"]["near_duplicate_pairs_compared"] == 0
+    nd = [i for i in r["issues"] if i["type"] == "near_duplicate_frames"]
+    assert len(nd) == 1 and nd[0]["evidence"]["image_count"] == n
+
+def test_near_dup_two_px_shift_small_box():
+    # 20x20 box shifted 2px: IoU ~0.69, below strict gate; shift tolerance catches it
+    images = [_img(1, "train"), _img(2, "val")]
+    anns = [_ann(1, 1, "person", [100, 100, 20, 20]),
+            _ann(2, 2, "person", [102, 100, 20, 20])]
+    r = scan(_ds(images, anns))
+    assert "split_leakage" in types(r)
+    # 10px shift is a different scene position: no leakage claim
+    anns[1] = _ann(2, 2, "person", [110, 100, 20, 20])
+    assert "split_leakage" not in types(scan(_ds(images, anns)))

@@ -15,3 +15,5 @@ jobs:
       - run: pytest -q
       - run: lookout scan examples/sample_coco.json --json
       - run: lookout triage examples/discovery.json --json
+      - run: lookout scan examples/sample_coco.json --write-baseline /tmp/baseline.json --json > /tmp/scan.json && lookout scan examples/sample_coco.json --baseline /tmp/baseline.json --fail-on high --json > /dev/null && lookout diff /tmp/scan.json /tmp/scan.json --fail-on high --json
+      - run: lookout evidence examples/sample_coco.json --out /tmp/evidence && test -f /tmp/evidence/evidence.json
