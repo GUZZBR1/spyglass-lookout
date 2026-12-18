@@ -189,7 +189,7 @@ def scan(ds, config=None):
         comparisons += n_img
     if capped_images:
         issues.append(_issue("analysis_capped", "medium",
-            f"pairwise overlap analysis was capped on {len(capped_images)} image(s) (>{cfg["max_pairs_per_image"]} overlapping-candidate pairs each)",
+            f'pairwise overlap analysis was capped on {len(capped_images)} image(s) (>{cfg["max_pairs_per_image"]} overlapping-candidate pairs each)',
             {"images": capped_images[:10], "count": len(capped_images), "cap": cfg["max_pairs_per_image"]},
             "Very dense images: overlap issues may be missing there. The report is NOT a clean bill for them.",
             "Raise the cap or inspect those images directly."))
