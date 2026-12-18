@@ -1,0 +1,4 @@
+You are a second, independent judge for a dataset-quality study. You see one image crop with a red rectangle.
+{question}
+Answer with exactly one word from: {labels}. If the object is too small, occluded or ambiguous to decide, answer unsure.
+Do not explain.

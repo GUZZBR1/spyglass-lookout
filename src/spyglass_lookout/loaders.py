@@ -156,6 +156,7 @@ def _load_coco_files(files, root: Path, probs: Problems):
                          "category": cats.get(cid, f"<unknown:{cid}>"), "bbox": bbox,
                          "area": a.get("area") or (bbox[2] * bbox[3] if bbox else None),
                          "segmentation": has_seg, "seg_extent": seg_extent,
+                         "score": a.get("score") if _num(a.get("score")) else None,
                          "orphan": im is None})
     coverage = {"image_files_checked": checked_files, "annotation_files": [str(p) for p, _ in files]}
     if not checked_files:

@@ -1,0 +1,21 @@
+{
+  "name": "london-v1",
+  "seed": 20261219,
+  "strata": {
+    "sign": {"suspects": 40, "controls": 40},
+    "tree": {"suspects": 40, "controls": 40},
+    "traffic light": {"suspects": 40, "controls": 40},
+    "person": {"suspects": 20, "controls": 20}
+  },
+  "suspect_types": ["tiny_annotation", "giant_annotation", "nested_annotation", "cross_class_overlap", "duplicate_overlap", "out_of_bounds_annotation"],
+  "omission_candidates_per_class": 30,
+  "audit_frames": 40,
+  "crop": {"context": 6, "min_side": 160, "long_side": 512},
+  "frozen_prompt_files": {"second_judge_prompt": "prompt.txt"},
+  "decide_before_freezing": [
+    "class names exactly as they appear in the London dataset (edit strata keys)",
+    "independent detector model + class_map (checked against its official docs; not tree for COCO-trained detectors)",
+    "second-judge model id (second_judge.py has no default on purpose)",
+    "exhaustive-audit frame list (40 frames, seeded) for omission recall"
+  ]
+}

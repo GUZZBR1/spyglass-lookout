@@ -42,6 +42,19 @@ lookout schema                                      # JSON Schema of the report
 unreadable or unsupported dataset is `not_validated`, never "clean". `coverage` lists what
 was and was not checked (e.g. image files absent, RLE masks not decoded).
 
+## Large datasets and evidence
+
+```bash
+lookout scan big.json --compact --out-ndjson all_issues.ndjson   # grouped JSON + every issue streamed
+lookout evidence ./dataset --out ev --top 40 --sheet             # ranked crops, box overlays, contact sheets
+lookout omissions ./dataset --detections preds.json              # candidates an independent detector sees but labels lack
+```
+
+`--compact` only changes the JSON output; baselines and `--fail-on` still use the full list.
+Evidence ranking is an ordering (severity, class breadth, confidence), not a quality score. Omission
+candidates are unconfirmed until adjudicated, and classes the detector cannot cover are reported as not measured.
+Masks are not rendered (RLE is not decoded). Memory is still ~600 MB for 500k annotations in one COCO file.
+
 ## Investigate
 
 ```bash
