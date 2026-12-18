@@ -1,6 +1,6 @@
 # spyglass-lookout
 > Agent-native visual dataset debugging. Every dataset has bugs. Give your AI agent the tools to find them.
-Open-source CLI + agent skill to investigate COCO/YOLO/YOLO-seg dataset quality. Zero dependencies, Python >= 3.10, structured JSON, stable exit codes (0 ok, 1 issues at/above --fail-on, 2 usage/IO error). Current version: v0.3.0.
+Open-source CLI + agent skill to investigate COCO/YOLO/YOLO-seg dataset quality. Zero dependencies, Python >= 3.10, structured JSON, stable exit codes (0 ok, 1 issues at/above --fail-on, 2 usage/IO error). Current version: v0.3.1.
 ## Commands
 - lookout scan <dataset> --json — structured quality issues with evidence and hypotheses; verdict is never a silent "clean" (empty/unreadable = not_validated)
 - lookout scan <dataset> --fail-on high — exit 1 on issues at/above severity; --format sarif|junit for CI; --config thresholds.json tunes limits (TOML needs Python >= 3.11)

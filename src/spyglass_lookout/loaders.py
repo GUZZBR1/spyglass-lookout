@@ -47,6 +47,66 @@ def _skip_dir(p: Path, root: Path):
     return any(part.startswith(".") for part in p.relative_to(root).parts[:-1])
 
 
+
+def _decode_rle_counts(counts):
+    """COCO RLE counts -> list[int] or None if malformed.
+
+    Accepts uncompressed list-of-ints and the compressed string form
+    (pycocotools LEB128-style encoding). Validation only: no mask is
+    materialised, callers walk the runs.
+    """
+    if isinstance(counts, list):
+        if all(isinstance(c, int) and not isinstance(c, bool) and c >= 0 for c in counts):
+            return counts
+        return None
+    if not isinstance(counts, str) or not counts:
+        return None
+    out, i, n = [], 0, len(counts)
+    while i < n:
+        x, k = 0, 0
+        while True:
+            if i >= n:
+                return None
+            c = ord(counts[i]) - 48
+            i += 1
+            if c < 0 or c > 0x7f:
+                return None
+            x |= (c & 0x1f) << (5 * k)
+            k += 1
+            if not (c & 0x20):
+                if c & 0x10:
+                    x |= -1 << (5 * k)
+                break
+            if k > 12:
+                return None
+        if len(out) > 2:
+            x += out[-2]
+        if x < 0:
+            return None
+        out.append(x)
+    return out
+
+
+def _rle_extent(counts, h, w):
+    """(extent_bbox, fg_pixels) from column-major runs, without decoding a mask."""
+    pos, fg = 0, 0
+    minx = miny = None; maxx = maxy = -1
+    for idx, run in enumerate(counts):
+        if idx % 2 == 1 and run:      # foreground run
+            fg += run
+            start, end = pos, pos + run - 1
+            x0, x1 = start // h, end // h
+            if x0 == x1:
+                ys = (start % h, end % h)
+            else:
+                ys = (0, h - 1)
+            minx = x0 if minx is None else min(minx, x0); maxx = max(maxx, x1)
+            miny = ys[0] if miny is None else min(miny, ys[0]); maxy = max(maxy, ys[1])
+        pos += run
+    if fg == 0:
+        return None, 0
+    return [minx, miny, maxx - minx + 1, maxy - miny + 1], fg
+
 # ================= COCO =================
 def _looks_coco(d):
     return isinstance(d, dict) and isinstance(d.get("annotations"), list) and isinstance(d.get("images"), list)
@@ -126,15 +186,26 @@ def _load_coco_files(files, root: Path, probs: Problems):
             bbox = a.get("bbox")
             seg = a.get("segmentation")
             seg_extent, has_seg = None, bool(seg)
-            if isinstance(seg, dict):  # RLE
+            if isinstance(seg, dict):  # RLE: decode + validate content, not just size
                 size = seg.get("size")
-                if im and im["width"] and (not isinstance(size, list) or len(size) != 2
-                                           or [size[0], size[1]] != [im["height"], im["width"]]):
+                size_ok = (isinstance(size, list) and len(size) == 2
+                           and all(isinstance(v, int) and v > 0 for v in size))
+                if im and im["width"] and (not size_ok or [size[0], size[1]] != [im["height"], im["width"]]):
                     probs.add("rle_size_mismatch", "high",
                               "RLE mask size differs from the image size (size is [height, width])",
                               annotation=aid, rle_size=size, image_size=[im["height"], im["width"]])
-                probs.add("rle_not_decoded", "info",
-                          "RLE masks are present but not decoded: only the bbox and RLE size are validated")
+                counts = _decode_rle_counts(seg.get("counts"))
+                if counts is None:
+                    probs.add("invalid_rle", "high",
+                              "RLE counts are malformed and cannot be decoded",
+                              annotation=aid)
+                elif size_ok and sum(counts) != size[0] * size[1]:
+                    probs.add("invalid_rle", "high",
+                              "RLE counts do not sum to height*width",
+                              annotation=aid, counts_sum=sum(counts),
+                              expected=size[0] * size[1])
+                elif size_ok:
+                    seg_extent, _fg = _rle_extent(counts, size[0], size[1])
             elif isinstance(seg, list):
                 xs, ys = [], []
                 for poly in seg:

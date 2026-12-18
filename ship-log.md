@@ -145,3 +145,18 @@ First public version, built during Merry Shipmas week.
 - Docs drift fixed to v0.3.0; Python floor declared >=3.10 matching CI.
 - From our own gap analysis, not event feedback — does not count toward the
   Merry Shipmas Linked gate.
+
+## v0.3.1 — 2026-12-18 (America/Sao_Paulo)
+- P0 fixes from adversarial review of ae31c8d (bugs reproduced before fixing):
+  leakage candidate generation is now order-invariant (anchor boxes matched
+  anywhere in the other frame; positional signature keys could prune true
+  near-duplicates after a 1-2px move); omissions matching is one-to-one (one
+  large annotation can no longer cover two distinct detections; second is a
+  candidate flagged possibly_merged_annotation); RLE counts are decoded and
+  validated (malformed counts or wrong sum = integrity_invalid_rle, never
+  silent clean; valid RLE yields seg_extent). Candidate generation itself is
+  budget-capped with an honest capped flag.
+- Scale: 500k annotations / 10k images in 17.6s uncapped (484 pairs compared);
+  Bristol unchanged 760 issues (1 medium + 759 low). Suite 58 passed, 2 skipped.
+- From our own adversarial review, not event feedback — does not count toward
+  the Merry Shipmas Linked gate.

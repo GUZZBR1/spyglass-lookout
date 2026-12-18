@@ -41,6 +41,7 @@ def find_omissions(ds, detections, class_map=None, config=None):
     unmapped, unknown_images = Counter(), Counter()
     per_class = defaultdict(lambda: Counter())
     cands = defaultdict(list)
+    records = []
     for d in detections:
         cov["detections_total"] += 1
         if not isinstance(d, dict) or not isinstance(d.get("bbox"), list) or len(d["bbox"]) != 4:
@@ -69,17 +70,55 @@ def find_omissions(ds, detections, class_map=None, config=None):
             cmp_box = bbox
         cov["detections_considered"] += 1
         per_class[cls]["detections"] += 1
-        same = [a for a in anns.get(im["id"], []) if a["category"] == cls]
-        other = [a for a in anns.get(im["id"], []) if a["category"] != cls]
-        if any(iou(cmp_box, a["bbox"]) >= cfg["match_iou"] for a in same):
-            per_class[cls]["matched"] += 1; continue
-        if any(containment(cmp_box, a["bbox"]) >= cfg["covered_containment"] or
-               containment(a["bbox"], cmp_box) >= cfg["covered_containment"] for a in same):
-            per_class[cls]["covered_by_existing"] += 1; continue
-        clash = [a for a in other if iou(cmp_box, a["bbox"]) >= cfg["match_iou"]]
-        per_class[cls]["candidates_raw"] += 1
-        cands[(im["id"], cls)].append({"im": im, "bbox_px": bbox, "score": float(score), "label": label,
-                                        "overlaps_other_class": sorted({a["category"] for a in clash})})
+        records.append({"im": im, "cls": cls, "cmp_box": cmp_box, "bbox_px": bbox,
+                        "score": float(score), "label": label})
+    # One-to-one matching per (image, class), highest score first. An
+    # annotation matched at IoU>=match_iou explains that instance; further
+    # contained detections are parts/duplicates of it. But an annotation
+    # that merely CONTAINS a detection (much larger box) can cover only
+    # one: a second distinct contained detection is a candidate, flagged
+    # as possibly merged into that annotation. Previously one big box
+    # silently covered every detection inside it (reproduced 2026-12-18:
+    # two trees inside one annotation -> no candidates).
+    groups = defaultdict(list)
+    for rec in records:
+        groups[(rec["im"]["id"], rec["cls"])].append(rec)
+    for (img_id, cls), recs in groups.items():
+        same = [a for a in anns.get(img_id, []) if a["category"] == cls]
+        other = [a for a in anns.get(img_id, []) if a["category"] != cls]
+        matched_ann, covered_ann = set(), set()
+        for rec in sorted(recs, key=lambda r: -r["score"]):
+            cmp_box = rec["cmp_box"]
+            iou_hits = [(iou(cmp_box, a["bbox"]), id(a)) for a in same]
+            iou_hits = [(v, k) for v, k in iou_hits if v >= cfg["match_iou"]]
+            if iou_hits:
+                best = max(iou_hits)[1]
+                if best not in matched_ann:
+                    matched_ann.add(best); per_class[cls]["matched"] += 1
+                else:
+                    per_class[cls]["covered_by_existing"] += 1
+                continue
+            cont_hits = []
+            for a in same:
+                c = max(containment(cmp_box, a["bbox"]), containment(a["bbox"], cmp_box))
+                if c >= cfg["covered_containment"]:
+                    cont_hits.append((c, id(a)))
+            merged = False
+            if cont_hits:
+                cont_hits.sort(reverse=True)
+                free = [k for _, k in cont_hits if k not in covered_ann]
+                if free:
+                    if free[0] not in matched_ann:
+                        covered_ann.add(free[0])
+                    per_class[cls]["covered_by_existing"] += 1
+                    continue
+                merged = True   # every containing annotation already covers another detection
+            clash = [a for a in other if iou(cmp_box, a["bbox"]) >= cfg["match_iou"]]
+            per_class[cls]["candidates_raw"] += 1
+            cands[(img_id, cls)].append({"im": rec["im"], "bbox_px": rec["bbox_px"],
+                "score": rec["score"], "label": rec["label"],
+                "possibly_merged_annotation": merged,
+                "overlaps_other_class": sorted({a["category"] for a in clash})})
     issues = []
     for (_, cls), items in cands.items():
         items.sort(key=lambda c: -c["score"])
@@ -92,7 +131,8 @@ def find_omissions(ds, detections, class_map=None, config=None):
                   "bbox_px": [round(v, 2) for v in c["bbox_px"]],
                   "image_size": [im.get("width"), im.get("height")],
                   "detector_label": c["label"], "detector_score": round(c["score"], 4),
-                  "overlaps_other_class": c["overlaps_other_class"]}
+                  "overlaps_other_class": c["overlaps_other_class"],
+                  "possibly_merged_annotation": c.get("possibly_merged_annotation", False)}
             issues.append({"id": _oid({k: ev[k] for k in ("image", "category", "bbox", "detector_label")}),
                            "type": "possible_omission", "severity": "low",
                            "message": f"detector sees a '{cls}' (score {c['score']:.2f}) with no matching annotation",

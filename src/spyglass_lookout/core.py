@@ -4,7 +4,7 @@ import hashlib, json, math, os, re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 
 DEFAULTS = {
     "tiny_area_fraction": 0.0005,      # below: "too small to verify"
@@ -551,51 +551,59 @@ def _leakage_issues(ds, by_image, img_by_id, max_pairs=300_000, mean_iou_min=0.9
         for img_id in ids:
             groups.setdefault(sigs[img_id], []).append(img_id)
         reps = [g[0] for g in groups.values()]
-        # Exact candidate pruning: near-dup requires the first signature box
-        # to match a box in the other frame at IoU>=0.8 or shift<=2, which
-        # bounds centre distance by 0.25*max(w,h)+tol (normalised units).
-        # Grid-index reps by that box centre; only neighbours can match.
-        cell = 0.02
-        def _sig_box(img_id, k):
-            if k >= len(sigs[img_id]):
-                return None
-            cat, (x, y, w, h) = sigs[img_id][k]
-            return x + w / 2, y + h / 2, max(w, h)
-        # Joint grid on first two signature boxes: both must match near a box
-        # in the other frame, so candidate pairs must be neighbours in both.
+        # Exact candidate generation, order-invariant. A near-duplicate pair
+        # must match EVERY box (IoU>=0.8 or shift<=2, same category), so pick
+        # up to 3 anchor boxes from frame A (smallest area = tightest radius)
+        # and require each anchor to have an admissible match SOMEWHERE in
+        # frame B, at any position. The old joint grid keyed on the first 3
+        # boxes of the sorted signature: a 1-2px move can invert that order,
+        # so positional keys eliminated true pairs (reproduced 2026-12-18).
+        # Radius bound: IoU>=0.8 => overlap width >= 4/9*(w1+w2), hence
+        # |dcx| <= (w1+w2)/18 <= 0.125*w_anchor (size ratio <= 1.25); the
+        # shift path adds <=2 raw units, covered by tol. Size ratio <=1.25
+        # on both axes is likewise necessary. Superset, never a subset.
+        cell = 0.01
+        tol_x = max([2.0 / (img_by_id[r].get("width") or 1000) for r in reps] + [0.002])
+        tol_y = max([2.0 / (img_by_id[r].get("height") or 1000) for r in reps] + [0.002])
         grid = defaultdict(list)
-        fallback = []
         for idx, img_id in enumerate(reps):
-            if any((_sig_box(img_id, k) or (0, 0, 0))[2] > 0.12 for k in (0, 1, 2)):
-                fallback.append(idx); continue
-            keys = []
-            for k in (0, 1, 2):
-                b = _sig_box(img_id, k)
-                keys.append(None if b is None else (int(b[0] / cell), int(b[1] / cell)))
-            grid[tuple(keys)].append(idx)
+            for cat, (x, y, w, h) in sigs[img_id]:
+                grid[(cat, int((x + w / 2) / cell), int((y + h / 2) / cell))].append(
+                    (idx, x + w / 2, y + h / 2, w, h))
         cand_pairs = set()
-        for idx in fallback:
-            for jdx in range(len(reps)):
-                if jdx != idx:
-                    cand_pairs.add((min(idx, jdx), max(idx, jdx)))
+        gen_budget = max(2_000_000, max_pairs * 50)
+        gen_work = 0
         for idx, img_id in enumerate(reps):
-            if idx in fallback:
+            if capped:
+                break
+            anchors = sorted(sigs[img_id], key=lambda cb: cb[1][2] * cb[1][3])[:3]
+            hit_sets = []
+            for cat, (x, y, w, h) in anchors:
+                cx, cy = x + w / 2, y + h / 2
+                rx, ry = 0.125 * w + tol_x, 0.125 * h + tol_y
+                hits = set()
+                for gx in range(int((cx - rx) / cell), int((cx + rx) / cell) + 1):
+                    for gy in range(int((cy - ry) / cell), int((cy + ry) / cell) + 1):
+                        for jdx, bx, by, bw, bh in grid.get((cat, gx, gy), ()):
+                            gen_work += 1
+                            if jdx <= idx:
+                                continue
+                            if abs(bx - cx) <= rx and abs(by - cy) <= ry \
+                                    and 0.8 * w <= bw <= 1.25 * w and 0.8 * h <= bh <= 1.25 * h:
+                                hits.add(jdx)
+                if gen_work > gen_budget:
+                    capped = True
+                    break
+                hit_sets.append(hits)
+                if not hits:
+                    break
+            if capped or not hit_sets:
                 continue
-            ranges = []
-            for k in (0, 1, 2):
-                b = _sig_box(img_id, k)
-                if b is None:
-                    ranges.append([None]); continue
-                r = 0.25 * b[2] + 0.01
-                ranges.append([(gx, gy)
-                               for gx in range(int((b[0] - r) / cell), int((b[0] + r) / cell) + 1)
-                               for gy in range(int((b[1] - r) / cell), int((b[1] + r) / cell) + 1)])
-            for k0 in ranges[0]:
-                for k1 in ranges[1]:
-                    for k2 in ranges[2]:
-                        for jdx in grid.get((k0, k1, k2), ()):
-                            if jdx > idx:
-                                cand_pairs.add((idx, jdx))
+            common = set.intersection(*hit_sets) if len(hit_sets) == len(anchors) else set()
+            for jdx in common:
+                cand_pairs.add((idx, jdx))
+            if len(cand_pairs) > 2 * max_pairs:
+                capped = True
         for x, y in sorted(cand_pairs):
             if True:
                 if compared >= max_pairs:
@@ -616,8 +624,6 @@ def _leakage_issues(ds, by_image, img_by_id, max_pairs=300_000, mean_iou_min=0.9
                     for i in gx + gy:
                         methods[i].add("near_duplicate_annotations")
                     pair_sims.append((reps[x], reps[y], round(sim[0], 3)))
-            if capped:
-                break
         if capped:
             break
     components = defaultdict(list)
