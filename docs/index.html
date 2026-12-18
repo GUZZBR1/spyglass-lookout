@@ -1,52 +1,78 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>spyglass lookout — agent-native visual dataset debugging</title>
-<style>body{font-family:system-ui,sans-serif;max-width:880px;margin:40px auto;padding:0 20px;line-height:1.55;background:#0b0f14;color:#e6edf3}code,pre{background:#161b22;padding:2px 6px;border-radius:6px}pre{padding:16px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #30363d;padding:8px;text-align:left}a{color:#58a6ff}</style></head><body>
+<title>spyglass lookout</title>
+<meta name="description" content="Find the bugs in your labeled dataset. COCO, YOLO, Pascal VOC. One CLI, zero dependencies, JSON out.">
+<style>
+  body { font: 16px/1.6 Georgia, "Times New Roman", serif; max-width: 38em; margin: 3em auto; padding: 0 1em; color: #111; background: #fff; }
+  h1 { font-size: 1.6em; margin-bottom: 0; }
+  h2 { font-size: 1.1em; margin-top: 2em; }
+  pre, code { font: 14px/1.5 "Courier New", monospace; }
+  pre { background: #f2f2f2; padding: .8em 1em; overflow-x: auto; }
+  a { color: #00e; }
+  hr { border: 0; border-top: 1px solid #999; margin: 2em 0; }
+  small { color: #555; }
+</style>
+</head>
+<body>
+
 <h1>spyglass lookout</h1>
-<p><strong>Agent-native visual dataset debugging.</strong><br>Every dataset has bugs. Give your AI agent the tools to find them.</p>
-<p>Open-source CLI + agent skill to investigate COCO/YOLO/YOLO-seg dataset quality — from any generator. No dashboard, no login, zero dependencies.</p>
-<pre>pipx install git+https://github.com/santleme/spyglass-lookout
-lookout scan ./dataset --json
+<p><em>find the bugs in your labeled dataset.</em></p>
+
+<p>
+Point it at a COCO, YOLO or Pascal VOC dataset. It tells you what is wrong, shows the
+evidence, and says what it could <b>not</b> check. Built for AI agents and CI: JSON out,
+stable exit codes, no dependencies, no login.
+</p>
+
+<pre>pip install git+https://github.com/santleme/spyglass-lookout
+lookout demo</pre>
+
+<p>
+<code>demo</code> needs no dataset of your own. For yours:
+</p>
+
+<pre>lookout scan ./dataset --fail-on high
 lookout inspect ./dataset --issue &lt;id&gt;
-lookout triage discovery.json --json
-lookout repair ./dataset --dry-run</pre>
-<h2>Live scan: Bristol pedestrians (real dataset)</h2>
-<p>Real scan, run 2026-12-17 with lookout v0.2.1 on the public
-<a href="https://huggingface.co/datasets/PascalAkdov/bristol-pedestrians">PascalAkdov/bristol-pedestrians</a>
-dataset (COCO export): 900 frames sampled from a 56-minute first-person walk through Bristol, UK,
-auto-labeled for the single class <code>person</code>. Raw output: <a href="scan-bristol.json">scan-bristol.json</a></p>
-<pre>lookout scan bristol/coco/annotations.json --json</pre>
-<table><tr><th>Metric</th><th>Value</th></tr>
-<tr><td>Images</td><td>900 (854×480)</td></tr>
-<tr><td>Annotations</td><td>5,023 <code>person</code> instances (boxes + segmentation)</td></tr>
-<tr><td>Empty images</td><td>213 / 900 = 23.7%</td></tr>
-<tr><td>Annotations per non-empty image</td><td>7.3 mean, 28 max</td></tr>
-<tr><td>Issues found</td><td>760 (1 <code>medium</code> + 759 <code>low</code>)</td></tr></table>
-<table><tr><th>Severity</th><th>Type</th><th>Count</th><th>Reading</th></tr>
-<tr><td>medium</td><td><code>empty_images</code></td><td>1 issue covering 213 images</td><td>Nearly a quarter of frames are negatives. They can help training, but intro/outro and quiet stretches paid as data are waste — inspect before keeping all of them.</td></tr>
-<tr><td>low</td><td><code>tiny_annotation</code></td><td>367 (7.3% of annotations, across 200 images)</td><td>Boxes under 0.05% of frame area — distant pedestrians at 480p, too small to verify. Measured precision of this flag here was 0.083, so it is info/low with <code>verifiable: false</code>, never medium: most are real people too small to learn from, not errors.</td></tr>
-<tr><td>low</td><td><code>out_of_bounds_annotation</code></td><td>392 (7.8% of annotations)</td><td>Boxes extending past the frame edge — bottom 192, left 97, right 80, top 9, multi-side 14; max overflow 4.47 px (0.85% of frame). Pattern of border-clipped pedestrians exported without clipping, not a coordinate bug. Each issue carries per-side overflow in px and % of frame plus the clipped bbox. New in v0.1.2; in v0.1.1 this was a supplementary check outside lookout's issue types.</td></tr></table>
-<p><strong>What the scan did <em>not</em> find:</strong> zero near-duplicate overlaps (IoU ≥ 0.9),
-zero giant annotations (&gt;90% of frame), no empty or singleton classes.</p>
-<p><strong>Caveats:</strong> labels are model-generated and <strong>not human reviewed</strong>;
-the dataset is <strong>unsplit</strong> and comes from a single source video, so random frame
-splits would leak near-duplicates across train/val — split by contiguous time blocks.
-Issues found ≠ errors confirmed: each issue in the raw JSON carries evidence and a hypothesis
-for an agent (or human) to inspect.</p>
-<p><small>Source video: “Walking in BRISTOL - UK - 4K 60fps (UHD)” by POPtravel, via Wikimedia Commons,
-licensed <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; dataset redistributed
-under the same license with attribution.</small></p>
-<h2>Synthetic fixture: sample dataset</h2>
-<p><em>Synthetic fixture with planted bugs, kept to show every issue type on one screen — not a real dataset.</em></p>
-<p>Fixture: 8 images · 9 annotations · 9 issues found deterministically. Raw output: <a href="scan.json">scan.json</a></p>
-<table><tr><th>Severity</th><th>Type</th><th>Issue</th><th>Hypothesis</th></tr><tr><td>medium</td><td><code>empty_images</code></td><td>2/8 images have no annotations</td><td>Negatives can help training, but intro/outro or irrelevant frames paid as data are waste.</td></tr><tr><td>high</td><td><code>giant_annotation</code></td><td>Giant sign annotation covers 98% of frame</td><td>Scene/structure labeled as object, or merged instances.</td></tr><tr><td>medium</td><td><code>tiny_annotation</code></td><td>Tiny car annotation</td><td>Sub-pixel or fragment annotation; likely noise or an object too small to learn from.</td></tr><tr><td>high</td><td><code>duplicate_overlap</code></td><td>Near-duplicate annotations IoU=0.96</td><td>Same instance labeled twice (possibly under two class names).</td></tr><tr><td>low</td><td><code>out_of_bounds_annotation</code></td><td>person bbox extends past the right edge (max overflow 40.00 px, 3.12% of frame)</td><td>Object clipped by the frame exported without clipping, or exporter rounding; large/multi-side overflow would smell like a coordinate-transform bug.</td></tr><tr><td>low</td><td><code>nested_annotation</code></td><td>person nested in sign</td><td>Part-whole or printed/represented object; may be valid or semantic noise.</td></tr><tr><td>low</td><td><code>singleton_class</code></td><td>Class &#x27;sign&#x27; has a single annotation</td><td>Singleton classes cannot be learned or validated.</td></tr><tr><td>low</td><td><code>singleton_class</code></td><td>Class &#x27;umbrella&#x27; has a single annotation</td><td>Singleton classes cannot be learned or validated.</td></tr><tr><td>info</td><td><code>temporal_coverage</code></td><td>8 images carry timestamps; check empty runs and near-duplicate neighbours</td><td>Video-derived datasets leak through temporal neighbours across splits.</td></tr></table>
-<h2>Discovery triage</h2>
-<p>Structure becomes a class (<code>tree</code>, <code>sign</code>) and fragments pollute the tail. Corrected ranking is a declared hypothesis. Raw: <a href="triage.json">triage.json</a></p>
-<table><tr><th>#</th><th>Candidate</th><th>Frames</th><th>Score</th><th>Risk flags</th></tr><tr><td>1</td><td>person</td><td>20</td><td>20</td><td></td></tr><tr><td>2</td><td>car</td><td>18</td><td>18</td><td></td></tr><tr><td>3</td><td>city bus</td><td>9</td><td>7.65</td><td>head_variant</td></tr><tr><td>4</td><td>tree</td><td>20</td><td>7.0</td><td>structure_or_scene</td></tr><tr><td>5</td><td>bus</td><td>8</td><td>6.8</td><td>head_variant</td></tr><tr><td>6</td><td>bicycle</td><td>6</td><td>6</td><td></td></tr><tr><td>7</td><td>street lamp</td><td>14</td><td>4.9</td><td>structure_or_scene</td></tr><tr><td>8</td><td>sign</td><td>12</td><td>4.2</td><td>structure_or_scene</td></tr><tr><td>9</td><td>leave</td><td>1</td><td>0.5</td><td>singleton</td></tr><tr><td>10</td><td>cedok</td><td>1</td><td>0.5</td><td>singleton</td></tr></table>
-<h2>Ship log</h2>
-<p>v0.2.1 — 2026-12-17: reconciliation of the v0.1.3/v0.1.4 integrity line (no silent "clean", real YOLO layouts, VOC, honest tiny, actionable imbalance, config, SARIF/JUnit/schema/demo) with the v0.2.0 line (baseline/suppressions/diff for CI, split-leakage + near-duplicate detection, real image dimensions from headers, evidence export), plus identical-signature pair cap and 2px-shift near-duplicate tolerance. Bristol re-scanned: 760 issues, 1 medium + 759 low, zero duplicates/near-duplicates in 15,917 compared pairs. From our own gap analysis, not event feedback — does not count toward the Merry Shipmas 2/2/1 gate. 39 tests.</p>
-<p>v0.1.2 — 2026-12-17: new <code>out_of_bounds_annotation</code> issue type (bbox/mask past the frame edge, overflow px + % of frame, clipped bbox); Bristol re-scanned: 760 issues, the 392 border boxes now first-class. This came from our own gap analysis, not event feedback, so it does not count toward the Merry Shipmas 2/2/1 gate.</p>
-<p>v0.1.1 — 2026-12-17: live scan of the real Bristol pedestrians dataset published above (900 images, 5,023 annotations, 368 medium issues) with raw JSON; synthetic fixture now labelled as a fixture.</p>
-<p>v0.1.0 — 2026-12-17: deterministic core, CLI + SKILL.md + llms.txt, tests + CI. Semantic verification benchmark next, results published positive or negative.</p>
-<p><a href="https://github.com/santleme/spyglass-lookout">GitHub repo</a> · MIT</p>
-</body></html>
+lookout scan ./dataset --format sarif</pre>
+
+<h2>what it checks</h2>
+<ul>
+  <li>duplicate and overlapping boxes</li>
+  <li>boxes outside the frame (with the clipped box and overflow per side)</li>
+  <li>giant boxes, and boxes too small to verify</li>
+  <li>empty images, empty or lopsided classes, classes missing from a split</li>
+  <li>broken records: orphan annotations, null or negative boxes, duplicate ids, missing files, wrong RLE size</li>
+</ul>
+
+<h2>one rule</h2>
+<p>
+It will not say "clean" because it looked at nothing. An empty or unreadable dataset
+is <code>not_validated</code>, and every report lists what was and was not checked.
+</p>
+
+<h2>a real scan</h2>
+<p>
+900 frames from a walk through Bristol, one class (<code>person</code>), labels made by a model.
+<a href="scan-bristol.json">raw output</a> (v0.2.1): 760 issues, 1 medium and 759 low.
+Nearly half are tiny boxes: too small to verify, flagged low because the measured precision
+of "tiny means error" was 0.083. No duplicates or near-duplicates in 15,917 pairs compared.
+Issues found are not errors confirmed. Each one carries evidence and a hypothesis for you to check.
+</p>
+<p><small>
+This is one dataset, one class, one adjudicator. Nothing here says it works the same on yours.
+Tell me when it doesn't.
+</small></p>
+
+<hr>
+<p>
+<a href="https://github.com/santleme/spyglass-lookout">source</a> ·
+<a href="https://github.com/santleme/spyglass-lookout/issues">feedback</a> ·
+<a href="https://github.com/santleme/spyglass-lookout/commits/main">changelog</a> ·
+MIT
+</p>
+
+</body>
+</html>
