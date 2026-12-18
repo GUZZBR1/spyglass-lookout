@@ -43,8 +43,9 @@ def test_margin_ranking_and_suspects(tmp_path):
     assert r["summary"]["by_best_competitor"] == {"poster": 1, "statue": 1}
     assert r["contrast"]["scores_source"] == {"model": "sam3-test", "source": "unit"}
     assert [c["annotation_id"] for c in r["closest"]] == [101, 103, 104, 102]
-    assert all(i["severity"] == "low" and "never auto-delete" in i["next_step"]
-               for i in r["issues"])
+    # severity scales with margin: -0.39 high, 0.0 medium (blind-test fix)
+    assert [i["severity"] for i in r["issues"]] == ["high", "medium"]
+    assert all("never auto-delete" in i["next_step"] for i in r["issues"])
 
 def test_margin_threshold_and_top(tmp_path):
     ds, _ = ds_(tmp_path)

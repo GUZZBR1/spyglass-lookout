@@ -169,9 +169,26 @@ preprocessor applied — see `tests/test_adapter_validation.py`.
 
 ## For agents
 
-Read [SKILL.md](SKILL.md): the investigation loop is
-`scan → inspect → hypothesize → verify (optional) → repair --dry-run`.
+Agent-first means a fresh agent orients itself without a human:
+
+```bash
+lookout capabilities --json    # every command, input, output, guarantee
+lookout schema --kind verdicts # exact shape + example of any file contract
+lookout --json scan ./dataset  # or LOOKOUT_JSON=1 for the whole session
+```
+
+Every command speaks JSON, errors are structured JSON on stderr with a
+`next_step`, exit codes are stable (0 ok — check `verdict`, abstained is
+not clean — 1 gate failure, 2 usage/IO), nothing is interactive, and no
+command edits a dataset in place or runs a model. The investigation loop
+in [SKILL.md](SKILL.md) is
+`scan → inspect → contract → contrast → adjudicate → refine --dry-run → diff`.
 Machine-readable summary: [llms.txt](llms.txt).
+
+Starter prompt: "Install spyglass-lookout, run `lookout capabilities
+--json`, then audit <dataset>: scan, inspect the high-severity issues
+visually, and report confirmed errors separately from unconfirmed
+suspects. Do not modify the dataset." 
 
 ## Why
 
@@ -184,7 +201,7 @@ after training.
 
 ## Status
 
-v0.5.0 closes the Quality Core loop (contract/adjudicate/refine/prototypes,
+v0.5.1 is the agent-first surface (capabilities manifest, schemas for every file contract, session JSON mode, structured usage errors). v0.5.0 closes the Quality Core loop (contract/adjudicate/refine/prototypes,
 experimental). v0.4.1 is input-validation hardening (non-finite/out-of-bounds thresholds,
 contrast/omissions config and triage payloads are rejected instead of
 silently disabling a check) plus documentation of the adapter validation

@@ -3,7 +3,7 @@
 Exit codes: 0 ok · 1 issues at/above --fail-on severity · 2 usage/IO error.
 """
 from __future__ import annotations
-import argparse, json, sys
+import argparse, json, os, signal, sys
 from pathlib import Path
 from .core import (VERSION, load_dataset, scan, inspect_issue, repair_plan, triage,
                    make_baseline, apply_baseline, apply_suppressions, diff_reports,
@@ -31,10 +31,33 @@ def _human(report):
             "".join(f"note: {n}\n" for n in report["coverage"]["notes"]) +
             "\n".join(f"[{i['severity']}] {i['id']} {i['type']}: {i['message']}" for i in report["issues"]))
 
+class _Parser(argparse.ArgumentParser):
+    """Usage errors are structured JSON too when the agent asked for JSON."""
+    json_errors = False
+    def error(self, message):
+        if self.json_errors:
+            print(json.dumps({"error": {"code": "usage_error",
+                                        "message": message,
+                                        "next_step": "run lookout capabilities --json"}}),
+                  file=sys.stderr)
+            raise SystemExit(2)
+        super().error(message)
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="lookout", description="Agent-native visual dataset debugging.")
+    argv = list(sys.argv[1:] if argv is None else argv)
+    # Agent session mode: `lookout --json <cmd> ...` or LOOKOUT_JSON=1 makes
+    # JSON the default output for every command in the session.
+    json_default = os.environ.get("LOOKOUT_JSON") in ("1", "true", "yes")
+    if argv[:1] == ["--json"]:
+        json_default, argv = True, argv[1:]
+    _Parser.json_errors = json_default or "--json" in argv
+    ap = _Parser(prog="lookout", description="Agent-native visual dataset debugging. "
+                 "Agents: start with `lookout capabilities --json`.")
+    ap.add_argument("--json", action="store_true",
+                    help="JSON output (also accepted before the subcommand, "
+                         "or via LOOKOUT_JSON=1)")
     ap.add_argument("--version", action="version", version=f"lookout {VERSION}")
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub = ap.add_subparsers(dest="cmd", required=True, parser_class=_Parser)
     for name, help_ in [("scan", "scan a COCO/YOLO dataset for quality issues"),
                         ("repair", "non-destructive repair plan (dry-run)")]:
         p = sub.add_parser(name, help=help_); p.add_argument("dataset")
@@ -57,7 +80,14 @@ def main(argv=None):
             p.add_argument("--format", choices=["text", "json", "sarif", "junit"],
                            help="output format (default text; --json = json)")
         else: p.add_argument("--dry-run", action="store_true", required=True)
-    sub.add_parser("schema", help="print the JSON Schema of the scan report")
+    p = sub.add_parser("capabilities", help="machine-readable manifest of every "
+                       "command, contract and guarantee (agents start here)")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("schema", help="JSON Schema + example for a file contract")
+    p.add_argument("--kind", default="scan",
+                   help="scan|contract|verdicts|scores|embeddings|seeds|"
+                        "patch|discovery|detections (default scan)")
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("demo", help="scan a built-in sample dataset (no data needed)")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("diff", help="diff two scans/baselines: new, resolved, persisting")
@@ -142,6 +172,8 @@ def main(argv=None):
     p.add_argument("--top", type=_positive_int, default=50)
     p.add_argument("--json", action="store_true"); p.add_argument("--out")
     args = ap.parse_args(argv)
+    if json_default and hasattr(args, "json"):
+        args.json = True
     try:
         if args.cmd == "omissions":
             from .omissions import find_omissions
@@ -174,10 +206,15 @@ def main(argv=None):
                         f"{sorted(contract['classes'])}")
                 against = against or entry["competitors"]
             if not against:
+                missing = ["--against or --contract with competitors for "
+                           f"class {args.class_name!r}"]
+                if raw is None:
+                    missing.append("--scores scores.json (external SAM 3 "
+                                   "concept scores; lookout schema --kind scores)")
                 raise DatasetError(
                     "invalid_contrast",
-                    "contrast needs --against or --contract with competitors "
-                    f"for class {args.class_name!r}")
+                    "contrast is missing: " + "; ".join(missing),
+                    missing=missing)
             rep = contrast(load_dataset(args.dataset), args.class_name,
                            against, raw, cfg)
             if args.out: Path(args.out).write_text(json.dumps(rep, indent=2))
@@ -195,8 +232,25 @@ def main(argv=None):
                           f"({args.class_name} {ev['class_score']:.3f} vs "
                           f"{ev['competitor_score']:.3f})")
             return 0
+        if args.cmd == "capabilities":
+            from .agent import capabilities
+            obj = capabilities()
+            if args.json or json_default:
+                print(json.dumps(obj, indent=2))
+            else:
+                print(f"spyglass-lookout {obj['version']} — {obj['summary']}")
+                for c in obj["commands"]:
+                    print(f"  lookout {c['name']:<12} {c['purpose']}")
+                print("loop:", obj["agent_contract"]["loop"])
+            return 0
         if args.cmd == "schema":
-            print(json.dumps(REPORT_SCHEMA, indent=2)); return 0
+            from .agent import SCHEMAS
+            if args.kind not in SCHEMAS:
+                raise DatasetError(
+                    "unknown_schema_kind",
+                    f"unknown schema kind {args.kind!r}; valid: {sorted(SCHEMAS)}",
+                    valid_kinds=sorted(SCHEMAS))
+            print(json.dumps(SCHEMAS[args.kind], indent=2)); return 0
         if args.cmd == "demo":
             tmp = Path(tempfile.mkdtemp(prefix="lookout-demo-"))
             try:
@@ -363,4 +417,5 @@ def main(argv=None):
     return 2
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     raise SystemExit(main())

@@ -25,3 +25,6 @@ jobs:
       - run: lookout adjudicate /tmp/contrast.json --verdicts examples/verdicts.json --json
       - run: lookout refine examples/sample_coco.json --contrast /tmp/contrast.json --verdicts examples/verdicts.json --dry-run --json
       - run: lookout prototypes --embeddings examples/embeddings.json --seeds examples/seeds.json --json
+      - run: lookout capabilities --json
+      - run: lookout schema --kind verdicts
+      - run: lookout --json demo
