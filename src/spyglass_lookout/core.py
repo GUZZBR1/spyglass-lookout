@@ -4,7 +4,7 @@ import hashlib, json, math, os, re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 
 DEFAULTS = {
     "tiny_area_fraction": 0.0005,      # below: "too small to verify"
@@ -22,13 +22,31 @@ DEFAULTS = {
     "near_dup_mean_iou": 0.95,         # mean matched IoU at/above = near-duplicate frame
 }
 
+# Bounds per threshold: fractions/IoU/shares live in [0, 1]; a NaN or inf
+# threshold would silently disable a check, which is exactly the silent
+# "clean" this tool exists to prevent, so non-finite values are rejected.
+_THRESHOLD_BOUNDS = {
+    "tiny_area_fraction": (0.0, 1.0), "unverifiable_area_fraction": (0.0, 1.0),
+    "giant_area_fraction": (0.0, 1.0), "duplicate_iou": (0.0, 1.0),
+    "cross_class_iou": (0.0, 1.0), "nested_containment": (0.0, 1.0),
+    "imbalance_ratio": (0.0, None), "imbalance_dominance_share": (0.0, 1.0),
+    "rare_class_share": (0.0, 1.0), "max_pairs_per_image": (1.0, None),
+    "empty_ratio_medium": (0.0, 1.0), "oob_medium_pct": (0.0, 100.0),
+    "near_dup_mean_iou": (0.0, 1.0),
+}
+
 def resolve_config(config=None):
+    if config is not None and not isinstance(config, dict):
+        raise ValueError(f"threshold config must be an object, got {type(config).__name__}")
     cfg = dict(DEFAULTS)
     for k, v in (config or {}).items():
         if k not in DEFAULTS:
             raise ValueError(f"unknown threshold {k!r}; valid: {sorted(DEFAULTS)}")
-        if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
-            raise ValueError(f"threshold {k!r} must be a non-negative number, got {v!r}")
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+            raise ValueError(f"threshold {k!r} must be a finite number, got {v!r}")
+        lo, hi = _THRESHOLD_BOUNDS[k]
+        if v < lo or (hi is not None and v > hi):
+            raise ValueError(f"threshold {k!r} must be in [{lo}, {hi}], got {v!r}")
         cfg[k] = float(v)
     return cfg
 
@@ -345,7 +363,22 @@ STRUCTURE = {"wall","floor","ceiling","road","street","sidewalk","building","sky
 PART_WORDS = {"facade","surface","branch","branches","trunk","foliage","canopy","texture","shadow",
               "reflection","background","area","region","pattern","leaf","leaves","curb","edge"}
 def triage(payload):
-    cands = payload.get("candidates", payload if isinstance(payload, list) else [])
+    if isinstance(payload, list):
+        cands = payload
+    elif isinstance(payload, dict):
+        cands = payload.get("candidates", [])
+    else:
+        raise ValueError("triage input must be a list of candidates or "
+                         "{'candidates': [...]}")
+    if not isinstance(cands, list) or not all(isinstance(c, dict) for c in cands):
+        raise ValueError("triage candidates must be a list of objects with a 'name'")
+    for c in cands:
+        if not isinstance(c.get("name", ""), str):
+            raise ValueError(f"candidate name must be a string, got {c.get('name')!r}")
+        frames = c.get("frames_seen", c.get("count", 0)) or 0
+        if isinstance(frames, bool) or not isinstance(frames, (int, float)) \
+                or not math.isfinite(frames) or frames < 0:
+            raise ValueError(f"frames_seen must be a finite non-negative number, got {frames!r}")
     heads = Counter(c["name"].split()[-1].lower() for c in cands if c.get("name"))
     out = []
     for c in cands:

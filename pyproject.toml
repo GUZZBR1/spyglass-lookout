@@ -4,12 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spyglass-lookout"
-version = "0.4.0"
+version = "0.4.1"
 description = "Agent-native visual dataset debugging. Every dataset has bugs. Give your AI agent the tools to find them."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 dependencies = []
+keywords = ["dataset", "coco", "yolo", "annotation", "data-quality", "agents"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://santleme.github.io/spyglass-lookout/"
+Repository = "https://github.com/santleme/spyglass-lookout"
+Issues = "https://github.com/santleme/spyglass-lookout/issues"
 
 [project.scripts]
 lookout = "spyglass_lookout.cli:main"

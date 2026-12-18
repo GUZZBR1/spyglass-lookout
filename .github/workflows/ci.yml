@@ -16,3 +16,7 @@ jobs:
       - run: lookout scan examples/sample_coco.json --json
       - run: lookout triage examples/discovery.json --json
       - run: lookout contrast examples/sample_coco.json --class person --against poster,statue,reflection,mannequin --scores examples/contrast_scores.json --json
+      - run: lookout demo --json
+      - run: lookout schema
+      - run: lookout repair examples/sample_coco.json --dry-run --json
+      - run: lookout scan examples/sample_coco.json --format sarif --out /tmp/lookout.sarif

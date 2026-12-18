@@ -43,7 +43,7 @@ lookout schema                                      # JSON Schema of the report
 
 `verdict` is `clean_within_checked_scope` only when something was validated; an empty,
 unreadable or unsupported dataset is `not_validated`, never "clean". `coverage` lists what
-was and was not checked (e.g. image files absent, RLE masks not decoded).
+was and was not checked (e.g. image files absent; RLE counts are decoded and validated, masks are not rendered).
 
 ## Large datasets and evidence
 
@@ -83,7 +83,7 @@ auto-delete, relabel or exclude from margin alone. The dataset is read-only.
 `--compact` only changes the JSON output; baselines and `--fail-on` still use the full list.
 Evidence ranking is an ordering (severity, class breadth, confidence), not a quality score. Omission
 candidates are unconfirmed until adjudicated, and classes the detector cannot cover are reported as not measured.
-Masks are not rendered (RLE is not decoded). Memory is still ~600 MB for 500k annotations in one COCO file.
+Masks are not rendered (RLE counts are decoded and validated, the mask itself is not drawn). Memory is still ~600 MB for 500k annotations in one COCO file.
 
 ## Investigate
 
@@ -121,6 +121,18 @@ images when Pillow is present, explicit note when not).
 Exit codes: `0` ok · `1` issues at/above `--fail-on <severity>` · `2` usage/IO error.
 Every command speaks `--json` for agents and plain text for humans.
 
+## Model adapters
+
+`spyglass_lookout.adapters` is the shared coordinate-conversion and
+validation kit for anyone feeding an external detector's output into
+`omissions`/`contrast`: square-padding (OWLv2-style), letterbox, crop/tile
+and resize geometry, raw-prediction persistence, and box-close assertions.
+It exists because a hand-rolled adapter once scaled padded-square
+coordinates by `(W, H)` separately and compressed every box vertically by
+0.5625, nearly discarding a useful model line. Any adapter must prove, on
+landscape/portrait/square frames, that it undoes exactly the geometry the
+preprocessor applied — see `tests/test_adapter_validation.py`.
+
 ## For agents
 
 Read [SKILL.md](SKILL.md): the investigation loop is
@@ -138,7 +150,10 @@ after training.
 
 ## Status
 
-v0.4.0 adds experimental `lookout contrast` (semantic contrast margin vs competing
+v0.4.1 is input-validation hardening (non-finite/out-of-bounds thresholds,
+contrast/omissions config and triage payloads are rejected instead of
+silently disabling a check) plus documentation of the adapter validation
+kit. v0.4.0 adds experimental `lookout contrast` (semantic contrast margin vs competing
 concepts, external SAM 3 scores only — see above). v0.3.1 was P0 fixes (order-invariant
 leakage, 1-to-1 omissions matching, RLE validation). v0.3.0 — on top of the v0.2.1 reconciliation (v0.1.3/v0.1.4 integrity line +
 v0.2.0 baseline/leakage/evidence line), this release adds: `lookout omissions`

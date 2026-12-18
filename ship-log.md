@@ -1,3 +1,30 @@
+# Ship log
+
+Recent entries first; v0.1.0-v0.3.1 history below in chronological order.
+
+## v0.4.1 — input-validation hardening + docs — 2026-12-18 (America/Sao_Paulo)
+- P0 fixes from the 2026-12-18 repository review (bugs reproduced before
+  fixing): `triage` accepts a bare candidate list and rejects malformed
+  payloads with a structured error instead of an internal crash; threshold
+  configs reject non-finite (NaN/inf) and out-of-bounds values that would
+  silently disable a check; `contrast`/`omissions` validate their config
+  (finite margin threshold, positive `--top`, IoU in [0, 1]) and count
+  non-finite detections as malformed; `scan --out` now writes the selected
+  `--format` (SARIF/JUnit/JSON/text) instead of always JSON; `repair`
+  human output prints the plan, not the scan; `demo` cleans its temp dir.
+- Adapter validation kit (shipped in b36a8ec, documented here): shared
+  coordinate conversions + validation suite in
+  `spyglass_lookout.adapters` (square-padding/letterbox/crop/resize,
+  raw-prediction persistence), with the OWLv2 square-padding regression
+  pinned in tests. Now documented in README/SKILL.md/llms.txt and exported
+  from the package root, alongside `contrast` and `find_omissions`.
+- Docs drift fixed: RLE counts are decoded and validated since v0.3.1
+  (masks are not rendered) — README/SKILL/llms said otherwise; landing
+  links the hosted sample report; this log has a title and current entry on top.
+- Tests: 176 passed, 2 skipped (new `tests/test_p0_input_validation.py`).
+- From our own review, not event feedback — does not count toward the
+  Merry Shipmas Linked gate.
+
 ## v0.4.0 — contrast (experimental) — 2026-12-18 (America/Sao_Paulo)
 - `lookout contrast <dataset> --class person --against poster,statue,reflection,mannequin
   [--scores scores.json] [--margin-threshold 0.0] [--top 200] --json`: ranks class
@@ -36,7 +63,6 @@
   Lucas's minimal landing (bfbf179) was restored. This entry is kept as
   history, not as shipped state — see "Landing revert" below.
 
-# Ship log
 
 ## v0.1.0 — 2026-12-17 (America/Sao_Paulo)
 First public version, built during Merry Shipmas week.

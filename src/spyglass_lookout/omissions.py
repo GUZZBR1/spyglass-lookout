@@ -9,7 +9,7 @@ share blind spots. Confirmed rate = adjudicated candidates, never the raw count.
 precision-of-candidate measure; true omission recall needs an exhaustive human audit.
 """
 from __future__ import annotations
-import hashlib, json
+import hashlib, json, math
 from collections import Counter, defaultdict
 from .core import iou, containment, VERSION
 from .loaders import DatasetError
@@ -24,6 +24,18 @@ def _oid(ev):
 
 def find_omissions(ds, detections, class_map=None, config=None):
     cfg = {**OM_DEFAULTS, **(config or {})}
+    for k in ("min_score", "match_iou", "covered_containment", "dedupe_iou"):
+        v = cfg[k]
+        if isinstance(v, bool) or not isinstance(v, (int, float)) \
+                or not math.isfinite(v) or not 0.0 <= v <= 1.0:
+            raise DatasetError("invalid_omissions_config",
+                               f"{k} must be a finite number in [0, 1], got {v!r}")
+    if isinstance(cfg["max_candidates_per_class"], bool) \
+            or not isinstance(cfg["max_candidates_per_class"], int) \
+            or cfg["max_candidates_per_class"] < 1:
+        raise DatasetError("invalid_omissions_config",
+                           "max_candidates_per_class must be a positive integer, "
+                           f"got {cfg['max_candidates_per_class']!r}")
     if not isinstance(detections, list):
         raise DatasetError("invalid_detections", "detections must be a JSON list (COCO results format)")
     class_map = class_map or {}
@@ -47,7 +59,10 @@ def find_omissions(ds, detections, class_map=None, config=None):
         if not isinstance(d, dict) or not isinstance(d.get("bbox"), list) or len(d["bbox"]) != 4:
             cov["detections_malformed"] += 1; continue
         score = d.get("score", 1.0)
-        if not isinstance(score, (int, float)) or score < cfg["min_score"]:
+        if isinstance(score, bool) or not isinstance(score, (int, float)) \
+                or not math.isfinite(score):
+            cov["detections_malformed"] += 1; continue
+        if score < cfg["min_score"]:
             cov["detections_below_min_score"] += 1; continue
         label = d.get("category") or d.get("label") or str(d.get("category_id"))
         cls = class_map.get(label, label)
@@ -57,6 +72,9 @@ def find_omissions(ds, detections, class_map=None, config=None):
         im = by_key.get(str(key))
         if im is None:
             unknown_images[str(key)] += 1; continue
+        if not all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                   and math.isfinite(v) for v in d["bbox"]):
+            cov["detections_malformed"] += 1; continue
         bbox = [float(v) for v in d["bbox"]]
         if bbox[2] <= 0 or bbox[3] <= 0:
             cov["detections_malformed"] += 1; continue
