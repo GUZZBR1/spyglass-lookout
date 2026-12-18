@@ -86,8 +86,12 @@ def main(argv=None):
                        "contrast margin vs competing concepts (needs external SAM 3 scores)")
     p.add_argument("dataset")
     p.add_argument("--class", dest="class_name", required=True, help="dataset class to audit, e.g. person")
-    p.add_argument("--against", required=True,
-                   help="comma-separated competing concepts, e.g. poster,statue,reflection,mannequin")
+    p.add_argument("--against",
+                   help="comma-separated competing concepts, e.g. poster,statue,reflection,mannequin "
+                        "(or derive them from --contract)")
+    p.add_argument("--contract",
+                   help="semantic contract JSON; competitors derive from the "
+                        "class confusable+representation lists")
     p.add_argument("--scores", help="JSON with per-annotation concept scores from an external "
                    "SAM 3 GPU run (Spyglass/Colab); without it, structured scores_required error")
     p.add_argument("--margin-threshold", type=float,
@@ -99,6 +103,44 @@ def main(argv=None):
     p.add_argument("--issue", required=True); p.add_argument("--json", action="store_true")
     p = sub.add_parser("triage", help="triage discovery candidates")
     p.add_argument("discovery"); p.add_argument("--json", action="store_true"); p.add_argument("--out")
+    p = sub.add_parser("contract", help="EXPERIMENTAL: validate a semantic contract "
+                       "(include/exclude/confusable/representation per class)")
+    p.add_argument("contract"); p.add_argument("--class", dest="class_name")
+    p.add_argument("--json", action="store_true"); p.add_argument("--out")
+    p = sub.add_parser("adjudicate", help="EXPERIMENTAL: measure a suspect queue "
+                       "against verdicts; export seeds and suppressions")
+    p.add_argument("report", help="contrast/scan report JSON with ranked issues")
+    p.add_argument("--verdicts", required=True,
+                   help="JSON verdicts: [{annotation_id, verdict: "
+                        "confirmed_error|real|unsure, operation?, reason?}]")
+    p.add_argument("--json", action="store_true"); p.add_argument("--out")
+    p = sub.add_parser("refine", help="EXPERIMENTAL: reversible correction proposals "
+                       "from confirmed errors (dry-run; apply writes a copy)")
+    p.add_argument("dataset")
+    p.add_argument("--contrast", help="contrast report JSON (suspect evidence)")
+    p.add_argument("--verdicts", help="JSON verdicts (confirmed_error entries "
+                   "become proposals)")
+    p.add_argument("--policy", choices=["exclude", "reclassify"], default="exclude",
+                   help="default operation when a verdict names none")
+    p.add_argument("--trigger", choices=["adjudicated", "margin-negative"],
+                   default="adjudicated",
+                   help="margin-negative also proposes unconfirmed suspects "
+                        "with margin < 0 (labelled unconfirmed, never applied)")
+    p.add_argument("--dry-run", action="store_true",
+                   help="proposals only (the default; dataset untouched)")
+    p.add_argument("--apply-to", help="write a refined COCO copy + manifest "
+                   "into this new directory (confirmed proposals only)")
+    p.add_argument("--json", action="store_true"); p.add_argument("--out")
+    p = sub.add_parser("prototypes", help="EXPERIMENTAL: second suspect queue from "
+                       "adjudicated seeds over external embeddings (abstains "
+                       "without diverse negative seeds)")
+    p.add_argument("--embeddings", required=True,
+                   help="JSON embeddings from an external model (e.g. DINO)")
+    p.add_argument("--seeds", required=True,
+                   help="JSON {positive: [annotation_id], negative: [...]} "
+                        "or an adjudicate report")
+    p.add_argument("--top", type=_positive_int, default=50)
+    p.add_argument("--json", action="store_true"); p.add_argument("--out")
     args = ap.parse_args(argv)
     try:
         if args.cmd == "omissions":
@@ -119,8 +161,25 @@ def main(argv=None):
             cfg = {k: v for k, v in (("margin_threshold", args.margin_threshold),
                                      ("top", args.top)) if v is not None}
             raw = json.loads(Path(args.scores).read_text()) if args.scores else None
+            against = args.against.split(",") if args.against else []
+            if args.contract:
+                from .quality import validate_contract
+                contract = validate_contract(
+                    json.loads(Path(args.contract).read_text()))
+                entry = contract["classes"].get(args.class_name)
+                if entry is None:
+                    raise DatasetError(
+                        "class_not_found",
+                        f"class {args.class_name!r} is not in the contract "
+                        f"{sorted(contract['classes'])}")
+                against = against or entry["competitors"]
+            if not against:
+                raise DatasetError(
+                    "invalid_contrast",
+                    "contrast needs --against or --contract with competitors "
+                    f"for class {args.class_name!r}")
             rep = contrast(load_dataset(args.dataset), args.class_name,
-                           args.against.split(","), raw, cfg)
+                           against, raw, cfg)
             if args.out: Path(args.out).write_text(json.dumps(rep, indent=2))
             if args.json: print(json.dumps(rep, indent=2))
             else:
@@ -228,6 +287,64 @@ def main(argv=None):
                 report = scan(load_dataset(args.source))
             obj = inspect_issue(report, args.issue)
             _emit(obj, args.json, json.dumps(obj, indent=2))
+            return 0
+        if args.cmd == "contract":
+            from .quality import contract_report
+            obj = contract_report(json.loads(Path(args.contract).read_text()),
+                                  args.class_name)
+            if args.out: Path(args.out).write_text(json.dumps(obj, indent=2))
+            human = "\n".join(
+                f"{c}: competitors {', '.join(v) or '(none)'}"
+                for c, v in obj["competitors"].items())
+            _emit(obj, args.json, f"contract valid\n{human}")
+            return 0
+        if args.cmd == "adjudicate":
+            from .quality import adjudicate
+            obj = adjudicate(json.loads(Path(args.report).read_text()),
+                             json.loads(Path(args.verdicts).read_text()))
+            if args.out: Path(args.out).write_text(json.dumps(obj, indent=2))
+            sm = obj["summary"]
+            _emit(obj, args.json,
+                  f"verdict: {obj['verdict']} | confirmed {sm['confirmed_error']}, "
+                  f"real {sm['real']}, unsure {sm['unsure']}, "
+                  f"precision {sm['precision_among_decided']}, "
+                  f"seeds +{len(obj['seeds']['positive'])}/"
+                  f"-{len(obj['seeds']['negative'])}")
+            return 0
+        if args.cmd == "refine":
+            from .quality import refine, apply_patch_coco
+            contrast_rep = (json.loads(Path(args.contrast).read_text())
+                            if args.contrast else None)
+            verdicts = (json.loads(Path(args.verdicts).read_text())
+                        if args.verdicts else None)
+            obj = refine(load_dataset(args.dataset), contrast_rep, verdicts,
+                         policy=args.policy, trigger=args.trigger)
+            if args.apply_to:
+                manifest = apply_patch_coco(args.dataset, obj, args.apply_to)
+                obj = {**obj, "dry_run": False,
+                       "applied": {k: manifest[k] for k in (
+                           "output", "annotations_before", "annotations_after",
+                           "removed", "relabelled", "resegment_flagged_kept",
+                           "unconfirmed_proposals_not_applied")}}
+            if args.out: Path(args.out).write_text(json.dumps(obj, indent=2))
+            sm = obj["summary"]
+            _emit(obj, args.json,
+                  f"verdict: {obj['verdict']} | {sm['proposals']} proposals "
+                  f"{sm['by_operation']} (confirmed {sm['confirmed']}, "
+                  f"unconfirmed {sm['unconfirmed']})"
+                  + (f" applied to copy: {obj['applied']['output']}"
+                     if not obj["dry_run"] else " dry-run, dataset untouched"))
+            return 0
+        if args.cmd == "prototypes":
+            from .quality import prototypes
+            obj = prototypes(json.loads(Path(args.embeddings).read_text()),
+                             json.loads(Path(args.seeds).read_text()),
+                             top=args.top)
+            if args.out: Path(args.out).write_text(json.dumps(obj, indent=2))
+            human = (f"verdict: {obj['verdict']} | "
+                     f"{obj['summary'].get('listed', 0)} candidates, "
+                     f"seed families {obj['summary']['negative_seed_families']}")
+            _emit(obj, args.json, human)
             return 0
         if args.cmd == "triage":
             obj = triage(json.loads(Path(args.discovery).read_text()))

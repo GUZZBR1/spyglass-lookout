@@ -1,0 +1,68 @@
+{
+ "model": "synthetic example embeddings (not a real DINO run)",
+ "embeddings": [
+  {
+   "annotation_id": 101,
+   "embedding": [
+    0.998308,
+    -0.035481,
+    0.015338,
+    -0.043449
+   ]
+  },
+  {
+   "annotation_id": 102,
+   "embedding": [
+    0.003633,
+    0.998991,
+    -0.044757,
+    0.000753
+   ]
+  },
+  {
+   "annotation_id": 103,
+   "embedding": [
+    -0.048228,
+    -0.006919,
+    0.9979,
+    -0.042679
+   ]
+  },
+  {
+   "annotation_id": 201,
+   "embedding": [
+    -0.007753,
+    0.03357,
+    -0.038639,
+    0.998659
+   ]
+  },
+  {
+   "annotation_id": 202,
+   "embedding": [
+    0.113071,
+    0.044901,
+    0.007733,
+    0.992542
+   ]
+  },
+  {
+   "annotation_id": 301,
+   "embedding": [
+    0.997859,
+    0.052062,
+    0.034144,
+    -0.02004
+   ]
+  },
+  {
+   "annotation_id": 302,
+   "embedding": [
+    -0.034335,
+    -0.036889,
+    0.078032,
+    0.995676
+   ]
+  }
+ ]
+}

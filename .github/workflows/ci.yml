@@ -20,3 +20,8 @@ jobs:
       - run: lookout schema
       - run: lookout repair examples/sample_coco.json --dry-run --json
       - run: lookout scan examples/sample_coco.json --format sarif --out /tmp/lookout.sarif
+      - run: lookout contract examples/contract.json --class person --json
+      - run: lookout contrast examples/sample_coco.json --class person --contract examples/contract.json --scores examples/contrast_scores.json --json --out /tmp/contrast.json
+      - run: lookout adjudicate /tmp/contrast.json --verdicts examples/verdicts.json --json
+      - run: lookout refine examples/sample_coco.json --contrast /tmp/contrast.json --verdicts examples/verdicts.json --dry-run --json
+      - run: lookout prototypes --embeddings examples/embeddings.json --seeds examples/seeds.json --json

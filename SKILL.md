@@ -57,11 +57,30 @@ No dataset handy? `lookout demo` scans a built-in sample with planted problems.
    ordering (severity, class breadth, confidence), not a quality score.
    Masks are not rendered (RLE counts are decoded and validated; the mask is not drawn).
 
-9. **Adapters** — feeding an external detector into omissions/contrast?
+13. **Adapters** — feeding an external detector into omissions/contrast?
    Use `spyglass_lookout.adapters` for coordinate conversion (square
    padding, letterbox, crop/tile) and prove it on landscape/portrait/square
    frames before trusting a benchmark: padded-square coordinates scaled by
    (W, H) separately compress boxes silently.
+
+9. **Contract** — declare class intention before auditing semantics:
+   `lookout contract contract.json --class person` validates
+   include/exclude/confusable/representation; `contrast --contract`
+   derives competitors from it. Semantics are yours; Lookout keeps no
+   universal taxonomy.
+10. **Adjudicate** — `lookout adjudicate contrast.json --verdicts verdicts.json --json`
+    Verdicts are `confirmed_error|real|unsure` with judge recorded (LLM
+    adjudication is not human ground truth). Output: precision of the
+    queue, seeds with their cost, suppressions for real suspects.
+11. **Refine** — `lookout refine <dataset> --contrast contrast.json --verdicts verdicts.json --dry-run --json`
+    Reversible proposals only: reclassify preserves geometry, exclude when
+    the competing class was never requested, resegment is a flag.
+    `--apply-to <new-dir>` writes a copy + manifest, never the original,
+    never unconfirmed proposals. Margin alone never auto-corrects.
+12. **Prototypes** — `lookout prototypes --embeddings emb.json --seeds seeds.json --json`
+    Second queue from adjudicated seeds over external embeddings. It
+    abstains without three diverse negative seed families; seed cost is
+    part of the investigation budget.
 
 ## Rules
 - Disagreement between models is a hypothesis, not proof of error.

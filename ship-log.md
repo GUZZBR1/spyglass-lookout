@@ -2,6 +2,27 @@
 
 Recent entries first; v0.1.0-v0.3.1 history below in chronological order.
 
+## v0.5.0 — Quality Core loop (experimental) — 2026-12-18 (America/Sao_Paulo)
+- Closes the loop the Spyglass semantic-quality research proved the same
+  day, as file contracts (Lookout still runs no model, edits no dataset):
+  `lookout contract` (include/exclude/confusable/representation per class;
+  contrast competitors derive from it), `lookout adjudicate` (verdicts ->
+  queue precision, prototype seeds with seed cost, suppressions),
+  `lookout refine` (reversible reclassify/exclude/resegment-flag proposals;
+  dry-run default, `--apply-to` writes a COCO copy + manifest, never the
+  original, never unconfirmed proposals), `lookout prototypes` (second
+  queue from adjudicated seeds over external embeddings; abstains without
+  three diverse negative seed families).
+- Evidence behind it: contrast margin AUC 0.933 London / 0.926 Brno;
+  margin<0 in 16/44 errors, 0/251 real; remove/relabel under that trigger
+  corrected 26/26 flagged errors, zero observed damage (sample, not a
+  rate); contrastive prototypes precision@20 1.00 on Brno with diverse
+  seeds, collapse with a single seed family.
+- Examples: contract/verdicts/embeddings/seeds fixtures (synthetic,
+  labelled). Tests: 206 passed, 2 skipped.
+- From our own research integration, not event feedback — does not count
+  toward the Merry Shipmas Linked gate.
+
 ## v0.4.1 — input-validation hardening + docs — 2026-12-18 (America/Sao_Paulo)
 - P0 fixes from the 2026-12-18 repository review (bugs reproduced before
   fixing): `triage` accepts a bare candidate list and rejects malformed

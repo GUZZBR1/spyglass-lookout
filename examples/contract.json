@@ -1,0 +1,6 @@
+{"schema": "spyglass.semantic_contract/1",
+ "classes": {"person": {
+   "include": ["real person"],
+   "exclude": ["printed person", "statue of a person"],
+   "confusable": ["mannequin"],
+   "representation": ["poster", "statue", "reflection"]}}}

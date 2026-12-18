@@ -121,6 +121,40 @@ images when Pillow is present, explicit note when not).
 Exit codes: `0` ok · `1` issues at/above `--fail-on <severity>` · `2` usage/IO error.
 Every command speaks `--json` for agents and plain text for humans.
 
+## Quality loop (experimental, v0.5.0)
+
+Detection is half the job. The loop closes it, with the agent adjudicating
+small verifiable claims and Lookout never editing a dataset:
+
+```bash
+lookout contract contract.json --class person          # include/exclude/confusable/representation
+lookout contrast ./dataset --class person --contract contract.json --scores scores.json --json > contrast.json
+lookout adjudicate contrast.json --verdicts verdicts.json --json   # precision, seeds, suppressions
+lookout refine ./dataset --contrast contrast.json --verdicts verdicts.json --dry-run --json
+lookout prototypes --embeddings embeddings.json --seeds seeds.json --json
+```
+
+- **Semantic contract**: the calling agent declares class intention;
+  contrast competitors derive from `confusable` + `representation`. No
+  universal taxonomy — semantics belong to the caller.
+- **Adjudicate**: verdicts (`confirmed_error|real|unsure`, judge recorded)
+  become measured queue quality (precision among decided, precision@k),
+  prototype seeds with their adjudication cost counted, and suppressions
+  with reasons for suspects that were real.
+- **Refine**: confirmed errors become reversible proposals — `reclassify`
+  preserving geometry, `exclude` when the competing class was never
+  requested, `resegment` as a flag only. Dry-run by default;
+  `--apply-to <new-dir>` writes a refined COCO copy plus manifest, never
+  the original, and never applies unconfirmed proposals.
+  `--trigger margin-negative` also proposes unadjudicated margin<0
+  suspects, labelled unconfirmed (measured on Spyglass runs: margin<0 in
+  16/44 errors, 0/251 real; remove/relabel under that trigger corrected
+  26/26 flagged errors with zero observed damage — a sample, not a rate).
+- **Prototypes**: external embeddings (e.g. DINO) + adjudicated seeds rank
+  a second queue by resemblance to confirmed errors vs real instances
+  (Brno precision@20 1.00 with diverse seeds). Fewer than three diverse
+  negative seed families → it abstains instead of guessing.
+
 ## Model adapters
 
 `spyglass_lookout.adapters` is the shared coordinate-conversion and
@@ -150,7 +184,8 @@ after training.
 
 ## Status
 
-v0.4.1 is input-validation hardening (non-finite/out-of-bounds thresholds,
+v0.5.0 closes the Quality Core loop (contract/adjudicate/refine/prototypes,
+experimental). v0.4.1 is input-validation hardening (non-finite/out-of-bounds thresholds,
 contrast/omissions config and triage payloads are rejected instead of
 silently disabling a check) plus documentation of the adapter validation
 kit. v0.4.0 adds experimental `lookout contrast` (semantic contrast margin vs competing
