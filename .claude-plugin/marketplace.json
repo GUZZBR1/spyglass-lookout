@@ -1,0 +1,33 @@
+{
+  "name": "spyglass",
+  "description": "Spyglass agent tools.",
+  "owner": {
+    "name": "Spyglass",
+    "email": "coimbra@spyglass.run"
+  },
+  "plugins": [
+    {
+      "name": "spyglass-lookout",
+      "source": "./",
+      "description": "Agent skill + CLI that audits COCO, YOLO and YOLO-seg datasets for split leakage, duplicates, out-of-frame boxes and broken records, with structured JSON evidence.",
+      "version": "0.5.2",
+      "author": {
+        "name": "Spyglass",
+        "email": "coimbra@spyglass.run"
+      },
+      "homepage": "https://santleme.github.io/spyglass-lookout",
+      "repository": "https://github.com/santleme/spyglass-lookout",
+      "license": "MIT",
+      "keywords": [
+        "computer-vision",
+        "dataset-quality",
+        "coco",
+        "yolo",
+        "data-validation",
+        "split-leakage",
+        "agent-skill"
+      ],
+      "category": "development"
+    }
+  ]
+}
