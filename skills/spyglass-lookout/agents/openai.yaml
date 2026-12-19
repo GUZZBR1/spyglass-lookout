@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spyglass Lookout"
+  short_description: "Audit COCO/YOLO datasets with JSON evidence"
+  default_prompt: "Audit my dataset for split leakage, duplicates and broken annotations before training, and report confirmed errors separately from suspects."

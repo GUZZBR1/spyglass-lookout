@@ -1,6 +1,6 @@
 # spyglass-lookout
 > Agent-native visual dataset debugging. Every dataset has bugs. Give your AI agent the tools to find them.
-Open-source CLI + agent skill to investigate COCO/YOLO/YOLO-seg dataset quality. Zero dependencies, Python >= 3.10, structured JSON, stable exit codes (0 ok, 1 issues at/above --fail-on, 2 usage/IO error). Current version: v0.5.1.
+Open-source CLI + agent skill to investigate COCO/YOLO/YOLO-seg dataset quality. Zero dependencies, Python >= 3.10, structured JSON, stable exit codes (0 ok, 1 issues at/above --fail-on, 2 usage/IO error). Current version: v0.5.2.
 ## Start here (agents)
 - lookout capabilities --json — machine-readable manifest: every command, input, output, exit code and guarantee (never runs a model, never edits a dataset, never silent-clean, never interactive)
 - lookout schema --kind scan|contract|verdicts|scores|embeddings|seeds|patch|discovery|detections|coverage — JSON Schema + example for every file contract; never guess a format
@@ -26,7 +26,7 @@ Open-source CLI + agent skill to investigate COCO/YOLO/YOLO-seg dataset quality.
 - lookout refine <dataset> --contrast contrast.json --verdicts verdicts.json --dry-run --json — EXPERIMENTAL reversible correction proposals (reclassify preserves geometry, exclude unrequested competitor, resegment flag); --apply-to <new-dir> writes refined COCO copy + manifest, never original, never unconfirmed
 - lookout prototypes --embeddings emb.json --seeds seeds.json --json — EXPERIMENTAL second queue from adjudicated seeds over external embeddings; abstains without 3 diverse negative seed families
 ## Docs
-- SKILL.md — investigation loop for agents (scan -> inspect -> hypothesize -> triage/omissions/evidence -> repair --dry-run)
+- skills/spyglass-lookout/SKILL.md — investigation loop for agents (scan -> inspect -> hypothesize -> triage/omissions/evidence -> repair --dry-run)
 - README.md — install and rationale
 - ship-log.md — version history
 - bench/london/README.md — London experiment harness (freeze/blind sample/adjudication/second judge/analyzer); not yet run on real London data

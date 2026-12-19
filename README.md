@@ -15,19 +15,37 @@ debugs code.
 ## Install
 
 ```bash
-pipx install git+https://github.com/santleme/spyglass-lookout
-# or: pip install git+https://github.com/santleme/spyglass-lookout
+pipx install "git+https://github.com/santleme/spyglass-lookout@v0.5.2"
+# or: pip install "git+https://github.com/santleme/spyglass-lookout@v0.5.2"
 ```
 
 Zero runtime dependencies. Python ≥ 3.10 (the lowest version CI tests; TOML
 threshold configs need ≥ 3.11, JSON configs work on 3.10).
+
+Installs are pinned to the v0.5.2 release tag. The CLI runs entirely on
+your machine: the only download is the CLI itself from that tag — no model
+weights, no account, no telemetry, no network calls at runtime, and your
+dataset is never edited in place.
+
+### Install as an agent skill / plugin
+
+```bash
+npx skills add santleme/spyglass-lookout          # any skills.sh-compatible agent
+claude plugin marketplace add santleme/spyglass-lookout
+claude plugin install spyglass-lookout@spyglass   # Claude Code
+codex plugin marketplace add santleme/spyglass-lookout   # Codex
+```
+
+The skill itself lives in [skills/spyglass-lookout/SKILL.md](skills/spyglass-lookout/SKILL.md);
+it instructs your agent to install the pinned CLI above and run the
+investigation loop.
 
 ## Try it in 30 seconds (no dataset needed)
 
 No install at all: browse the [hosted sample report](https://santleme.github.io/spyglass-lookout/sample-report.html) — the real Bristol scan (760 issues) and the demo fixture, filterable by type and severity in the browser.
 
 ```bash
-pip install git+https://github.com/santleme/spyglass-lookout
+pip install "git+https://github.com/santleme/spyglass-lookout@v0.5.2"
 lookout demo          # scans a built-in sample with one of each planted problem
 ```
 
@@ -184,7 +202,7 @@ Every command speaks JSON, errors are structured JSON on stderr with a
 `next_step`, exit codes are stable (0 ok — check `verdict`, abstained is
 not clean — 1 gate failure, 2 usage/IO), nothing is interactive, and no
 command edits a dataset in place or runs a model. The investigation loop
-in [SKILL.md](SKILL.md) is
+in [skills/spyglass-lookout/SKILL.md](skills/spyglass-lookout/SKILL.md) is
 `scan → inspect → contract → contrast → adjudicate → refine --dry-run → diff`.
 Machine-readable summary: [llms.txt](llms.txt).
 
@@ -204,7 +222,7 @@ after training.
 
 ## Status
 
-v0.5.1 is the agent-first surface (capabilities manifest, schemas for every file contract, session JSON mode, structured usage errors). v0.5.0 closes the Quality Core loop (contract/adjudicate/refine/prototypes,
+v0.5.2 is the current release: first external agent user (2026-12-18) — an outside agent audited a 3,833-image YOLO-seg dataset end to end, surfaced three real bugs, all fixed the same day; the user said they would reuse it as a first integrity pass. v0.5.1 was the agent-first surface (capabilities manifest, schemas for every file contract, session JSON mode, structured usage errors). v0.5.0 closes the Quality Core loop (contract/adjudicate/refine/prototypes,
 experimental). v0.4.1 is input-validation hardening (non-finite/out-of-bounds thresholds,
 contrast/omissions config and triage payloads are rejected instead of
 silently disabling a check) plus documentation of the adapter validation

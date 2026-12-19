@@ -1,0 +1,20 @@
+{
+  "name": "spyglass-lookout",
+  "description": "Audit COCO/YOLO/YOLO-seg datasets for split leakage, duplicate and out-of-frame annotations and broken records, with JSON evidence for your agent.",
+  "version": "0.5.2",
+  "author": {
+    "name": "Spyglass",
+    "email": "coimbra@spyglass.run"
+  },
+  "homepage": "https://santleme.github.io/spyglass-lookout",
+  "repository": "https://github.com/santleme/spyglass-lookout",
+  "license": "MIT",
+  "keywords": [
+    "computer-vision",
+    "dataset-quality",
+    "coco",
+    "yolo",
+    "data-validation"
+  ],
+  "logo": "assets/logo.svg"
+}

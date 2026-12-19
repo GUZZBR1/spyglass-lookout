@@ -1,6 +1,8 @@
 ---
 name: spyglass-lookout
-description: Investigate visual dataset quality (COCO/YOLO/YOLO-seg/VOC) with composable CLI tools. Use before training on any labeled dataset, after generating one, or when discovery returns candidate classes to triage.
+description: Audit and debug visual dataset quality (COCO, YOLO, YOLO-seg, VOC) with composable CLI tools and JSON evidence. Use before training on any labeled dataset, after generating or annotating one, when checking for split leakage, duplicate or out-of-bounds annotations, class imbalance, or when discovery returns candidate classes to triage. Never edits the dataset; reports what was and was not checked.
+license: MIT
+compatibility: Python >=3.10; network access to install the CLI from GitHub.
 ---
 
 # Lookout: visual dataset debugging for agents
@@ -27,9 +29,15 @@ not clean), `1` issues at/above `--fail-on`, `2` usage/IO/validation error.
 
 ## Install
 
-`pipx install git+https://github.com/santleme/spyglass-lookout` (zero
-dependencies, Python ≥ 3.10). No dataset handy? `lookout demo --json` scans
-a built-in sample with planted problems.
+`pipx install "git+https://github.com/santleme/spyglass-lookout@v0.5.2"`
+(pinned to the v0.5.2 release tag; zero dependencies, Python ≥ 3.10).
+
+What runs where: the CLI runs entirely on your machine. The only download
+is the CLI itself from the pinned GitHub tag above — no model weights, no
+account, no telemetry, no network calls at runtime. Your dataset is read
+locally and never edited in place; semantic checks consume external scores
+you provide. No dataset handy? `lookout demo --json` scans a built-in
+sample with planted problems.
 
 Starter prompt for a fresh agent: "Install spyglass-lookout, run
 `lookout capabilities --json`, then audit YOUR_DATASET: scan, inspect the
