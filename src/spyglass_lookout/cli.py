@@ -92,7 +92,7 @@ def main(argv=None):
     p = sub.add_parser("schema", help="JSON Schema + example for a file contract")
     p.add_argument("--kind", default="scan",
                    help="scan|contract|verdicts|scores|embeddings|seeds|"
-                        "patch|discovery|detections (default scan)")
+                        "patch|discovery|detections|coverage (default scan)")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("demo", help="scan a built-in sample dataset (no data needed)")
     p.add_argument("--json", action="store_true")
@@ -133,6 +133,14 @@ def main(argv=None):
     p.add_argument("--margin-threshold", type=float,
                    help="suspect when margin <= this (default 0.0: competitor ties or wins)")
     p.add_argument("--top", type=_positive_int, help="max suspects listed, worst margin first (default 200)")
+    p.add_argument("--json", action="store_true"); p.add_argument("--out")
+    p = sub.add_parser("coverage", help="audit class coverage across batches "
+                       "before merging (searched vs not_searched vs unknown)")
+    p.add_argument("batches", nargs="+",
+                   help="batch directories (manifest.json/report.json with "
+                        "class_coverage) or those files directly")
+    p.add_argument("--fail-on", choices=list(SEV),
+                   help="exit 1 on findings at/above this severity")
     p.add_argument("--json", action="store_true"); p.add_argument("--out")
     p = sub.add_parser("inspect", help="full evidence for one issue")
     p.add_argument("source", help="dataset path or scan JSON report")
@@ -237,6 +245,30 @@ def main(argv=None):
                           f"{ev['image']} bbox={ev['bbox']} best={ev['best_competitor']} "
                           f"({args.class_name} {ev['class_score']:.3f} vs "
                           f"{ev['competitor_score']:.3f})")
+            return 0
+        if args.cmd == "coverage":
+            from .coverage import audit_coverage
+            rep = audit_coverage(args.batches)
+            if args.out: Path(args.out).write_text(json.dumps(rep, indent=2))
+            if args.json: print(json.dumps(rep, indent=2))
+            else:
+                sm = rep["summary"]
+                print(f"verdict: {rep['verdict']} | {sm['batches']} batches, "
+                      f"{sm['classes']} classes, {sm['unknown_pairs']} unknown pairs")
+                for label, row in rep["matrix"].items():
+                    cells = ", ".join(
+                        f"{c}={cell['state']}" +
+                        (f"({cell['exceptions']} exc)" if cell.get("exceptions") else "")
+                        for c, cell in row.items())
+                    print(f"  {label}: {cells or '(no declared classes)'}")
+                for n in rep["coverage"]["notes"]: print("note:", n)
+                for i in rep["issues"]:
+                    print(f"[{i['severity']}] {i['type']}: {i['message']}")
+                for r in rep["recommendations"]:
+                    print(f"  {r['rank']}. {r['action']}: {r['detail']}")
+            if args.fail_on:
+                return 1 if any(SEV[i["severity"]] >= SEV[args.fail_on]
+                                for i in rep["issues"]) else 0
             return 0
         if args.cmd == "capabilities":
             from .agent import capabilities

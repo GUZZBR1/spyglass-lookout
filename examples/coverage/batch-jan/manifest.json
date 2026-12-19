@@ -1,0 +1,22 @@
+{
+  "classes": [
+    "person",
+    "helmet"
+  ],
+  "model": "sam3",
+  "class_coverage": {
+    "schema_version": 1,
+    "scope": "batch",
+    "searched_classes": [
+      "person",
+      "helmet"
+    ],
+    "searched_prompts": {
+      "person": "person",
+      "helmet": "helmet"
+    },
+    "unlisted_classes": "unknown_not_absent",
+    "searched_absence": "not_detected_not_proven_absent",
+    "exceptions": []
+  }
+}

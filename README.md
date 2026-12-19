@@ -51,6 +51,7 @@ was and was not checked (e.g. image files absent; RLE counts are decoded and val
 lookout scan big.json --compact --out-ndjson all_issues.ndjson   # grouped JSON + every issue streamed
 lookout evidence ./dataset --out ev --top 40 --sheet             # ranked crops, box overlays, contact sheets
 lookout omissions ./dataset --detections preds.json              # candidates an independent detector sees but labels lack
+lookout coverage ./batch-jan ./batch-feb --json                  # searched vs not_searched vs unknown before merging batches
 lookout contrast ./dataset --class person --against poster,statue,reflection,mannequin --scores scores.json --json
 ```
 

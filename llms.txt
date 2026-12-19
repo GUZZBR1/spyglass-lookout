@@ -3,7 +3,7 @@
 Open-source CLI + agent skill to investigate COCO/YOLO/YOLO-seg dataset quality. Zero dependencies, Python >= 3.10, structured JSON, stable exit codes (0 ok, 1 issues at/above --fail-on, 2 usage/IO error). Current version: v0.5.1.
 ## Start here (agents)
 - lookout capabilities --json — machine-readable manifest: every command, input, output, exit code and guarantee (never runs a model, never edits a dataset, never silent-clean, never interactive)
-- lookout schema --kind scan|contract|verdicts|scores|embeddings|seeds|patch|discovery|detections — JSON Schema + example for every file contract; never guess a format
+- lookout schema --kind scan|contract|verdicts|scores|embeddings|seeds|patch|discovery|detections|coverage — JSON Schema + example for every file contract; never guess a format
 - lookout --json <cmd> or LOOKOUT_JSON=1 — session JSON mode; errors are structured JSON on stderr with next_step
 ## Commands
 - lookout scan <dataset> --json — structured quality issues with evidence and hypotheses; verdict is never a silent "clean" (empty/unreadable = not_validated)
@@ -16,6 +16,7 @@ Open-source CLI + agent skill to investigate COCO/YOLO/YOLO-seg dataset quality.
 - lookout diff <old.json> <new.json> --json [--fail-on high] — new/resolved/persisting issues between two scans/baselines
 - lookout evidence <dataset|scan.json> --out dir [--top N] [--sheet] — ranked evidence manifest + crops with box overlays and contact sheets (PIL optional; masks not rendered; RLE counts decoded and validated)
 - lookout omissions <dataset> --detections preds.json [--class-map map.json] --json — candidate omissions from an independent detector's COCO-results detections; candidates are unconfirmed until adjudicated, uncovered classes are not measured
+- lookout coverage <batch-dir> <batch-dir> [...] [--fail-on medium] --json — class-coverage audit before merging batches: batch x class matrix (searched/not_searched/unknown) from class_coverage in manifest/report; not_searched is unknown never absent, searched-zero-detections stays searched, exceptions invalidate only negative supervision (positives preserved), prompt divergence flagged for the agent, batch without metadata is coverage_unknown never not_searched; recommendations ordered annotate-missing > partial-supervision > keep-separate
 - lookout contrast <dataset> --class person --against poster,statue,reflection,mannequin --scores scores.json --json — EXPERIMENTAL semantic contrast: ranks class annotations by margin = score(class) - max(score(competitor)) from external SAM 3 GPU scores ({"scores":[{"annotation_id":id,"scores":{concept:score}}]}; list/mapping/long-form/image+bbox region entries accepted); without --scores refuses with structured scores_required error (exit 2), never fakes inference; margin is investigation ranking only, never auto-delete/relabel
 - lookout schema — JSON Schema of the scan report
 - lookout demo [--json] — scan a built-in sample dataset with planted problems (no data needed)
