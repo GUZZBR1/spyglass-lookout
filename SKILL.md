@@ -18,7 +18,7 @@ lookout schema --kind verdicts  # exact shape + example of any file contract
 ```
 
 Schema kinds: `scan contract verdicts scores embeddings seeds patch
-discovery detections`. Never guess a file format from prose — read its
+discovery detections coverage`. Never guess a file format from prose — read its
 schema. Session JSON mode: `lookout --json <cmd> ...` or `LOOKOUT_JSON=1`
 makes JSON the default for every command. Errors are structured JSON on
 stderr (`{error: {code, message, next_step}}`), exit codes `0` ok (always
@@ -109,7 +109,24 @@ unconfirmed suspects. Do not modify the dataset."
 12. **Repair** — `lookout repair <dataset> --dry-run --json`
     Non-destructive plan for structural issues. Apply fixes in your own
     pipeline, record every decision, re-scan to verify.
-13. **Adapters** — feeding an external detector into omissions/contrast?
+13. **Coverage audit (before merging batches)** —
+    `lookout coverage <batch-dir> <batch-dir> [...] --json`
+    (schema: `lookout schema --kind coverage`). Reads the `class_coverage`
+    declaration in each batch's manifest/report and builds the batch ×
+    class matrix: `searched`, `not_searched`, `unknown`. A class nobody
+    searched in a batch is unknown there, not absent — merging naively
+    teaches false negatives. Searched with zero detections stays
+    `searched` (`not_detected` never proves absence). Exceptions mean
+    unknown negative supervision on those (image, class) pairs only;
+    positive annotations there remain valid — never discard the image or
+    class. Same exported class searched with a different prompt
+    (`person` vs `worker wearing a helmet`) is flagged for you to decide,
+    not an automatic incompatibility. A batch without `class_coverage`
+    is `coverage_unknown` — never call its classes `not_searched`.
+    Act in this order: (1) annotate only the missing classes on the old
+    batches; (2) partial-supervision training masking unknown negatives
+    per image, keeping positives; (3) keep batches separate.
+14. **Adapters** — feeding an external detector into omissions/contrast?
     Use `spyglass_lookout.adapters` for coordinate conversion (square
     padding, letterbox, crop/tile) and prove it on landscape/portrait/
     square frames before trusting a benchmark: padded-square coordinates

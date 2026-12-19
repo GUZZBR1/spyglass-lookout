@@ -16,7 +16,7 @@ COMMANDS = [
      "inputs": [], "outputs": ["capability manifest JSON"],
      "writes": False, "experimental": False},
     {"name": "schema", "purpose": "JSON Schema + example for a file contract",
-     "inputs": ["--kind scan|contract|verdicts|scores|embeddings|seeds|patch|discovery|detections"],
+     "inputs": ["--kind scan|contract|verdicts|scores|embeddings|seeds|patch|discovery|detections|coverage"],
      "outputs": ["schema JSON"], "writes": False, "experimental": False},
     {"name": "demo", "purpose": "scan a built-in sample with planted problems",
      "inputs": [], "outputs": ["scan report"], "writes": False,
@@ -47,6 +47,10 @@ COMMANDS = [
      "outputs": ["omission candidates (unconfirmed)"],
      "writes": False, "experimental": False,
      "requires_external_evidence": "detector detections; Lookout runs no detector"},
+    {"name": "coverage", "purpose": "audit class coverage across batches before merging: searched vs not_searched vs unknown",
+     "inputs": ["two or more batch directories (manifest.json/report.json with class_coverage) or those files"],
+     "outputs": ["coverage matrix per batch x class, unknown pairs, prompt/model divergence, ordered recommendations"],
+     "writes": False, "experimental": False},
     {"name": "contrast", "purpose": "rank class annotations by semantic margin vs competitors",
      "inputs": ["dataset", "--class", "--against or --contract",
                 "--scores external concept scores JSON"],
@@ -200,6 +204,49 @@ SCHEMAS = {
         {"candidates": [{"name": "person", "frames_seen": 812,
                          "aliases": ["pedestrian"]},
                         {"name": "tree", "frames_seen": 900}]}),
+    "coverage": _schema(
+        "class_coverage block (in a delivery manifest.json/report.json, "
+        "identical in both; input of lookout coverage)",
+        ["schema_version", "searched_classes"],
+        {"schema_version": {"const": 1},
+         "scope": {"const": "batch"},
+         "searched_classes": {"type": "array",
+                              "items": {"type": "string"},
+                              "description": "classes whose inference "
+                                             "actually executed; searched "
+                                             "with zero detections stays "
+                                             "listed (not_detected, not "
+                                             "proven absent)"},
+         "searched_prompts": {"type": "object",
+                              "additionalProperties": {"type": "string"},
+                              "description": "effective prompt per exported "
+                                             "class; same class with a "
+                                             "different prompt is not the "
+                                             "same coverage"},
+         "unlisted_classes": {"const": "unknown_not_absent"},
+         "searched_absence": {"const": "not_detected_not_proven_absent"},
+         "exceptions": {"type": "array", "items": {
+             "type": "object",
+             "required": ["image", "classes", "negative_supervision",
+                          "positives_preserved"],
+             "properties": {
+                 "image": {"type": "string"},
+                 "classes": {"description": "class list, or "
+                                            "'all_searched'"},
+                 "reason": {"type": "string"},
+                 "negative_supervision": {"const": "unknown"},
+                 "positives_preserved": {"const": True}}}}},
+        {"schema_version": 1, "scope": "batch",
+         "searched_classes": ["person", "bus"],
+         "searched_prompts": {"person": "person",
+                              "bus": "bus"},
+         "unlisted_classes": "unknown_not_absent",
+         "searched_absence": "not_detected_not_proven_absent",
+         "exceptions": [{"image": "frame_0042.jpg",
+                         "classes": ["person"],
+                         "reason": "potentially_incomplete",
+                         "negative_supervision": "unknown",
+                         "positives_preserved": True}]}),
     "detections": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "detector detections (COCO results, input of lookout omissions)",
