@@ -116,6 +116,8 @@ lookout scan ./dataset --write-baseline baseline.json   # freeze known issues
 lookout scan ./dataset --baseline baseline.json --fail-on high   # CI: fail on NEW only
 lookout diff old-scan.json new-scan.json --json          # new / resolved / persisting
 lookout evidence ./dataset --out evidence/               # manifest + crops (PIL optional)
+lookout export ./dataset --list-items --json             # item_keys for an audit file
+lookout export ./dataset --audit audit.json --out export/  # train/rejected/quarantine + audit manifest
 ```
 
 `scan` finds, deterministically: empty images, tiny/giant annotations,
@@ -137,6 +139,22 @@ freezes the known set, `--baseline` + `--fail-on` gates only on new issues,
 `--suppress` removes accepted issues with a declared reason, `lookout diff`
 compares two scans, `lookout evidence` exports crop coordinates (+ crop
 images when Pillow is present, explicit note when not).
+
+**Audit export.** `export` partitions a dataset by recorded audit decisions
+(schema: `lookout schema --kind audit`) into a new directory: `train/`
+(survivors), `rejected/` (`confirmed_invalid` only, preserved as hard
+negatives), `quarantine/` (`disputed` + `insufficient_evidence`, never
+training negatives) and `audit-manifest.json` with one entry per annotation
+(state, evidence, who decided). States are `not_flagged`,
+`confirmed_invalid` (requires two adjudicators, verified at the border),
+`disputed`, `insufficient_evidence`, `not_investigated` — there is no
+"valid" state, and `not_investigated` items kept in train are declared in
+the manifest, never silently clean (`--not-investigated exclude` drops
+them). Records are partitioned verbatim from the original COCO/YOLO files.
+Without `--audit` export refuses (`audit_required`): Lookout executes
+recorded decisions, it never decides removal, and the source dataset is
+never modified — `repair` stays dry-run, `export` writes only the new
+directory named by `--out`.
 
 Exit codes: `0` ok · `1` issues at/above `--fail-on <severity>` · `2` usage/IO error.
 Every command speaks `--json` for agents and plain text for humans.

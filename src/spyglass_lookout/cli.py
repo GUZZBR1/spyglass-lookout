@@ -92,7 +92,7 @@ def main(argv=None):
     p = sub.add_parser("schema", help="JSON Schema + example for a file contract")
     p.add_argument("--kind", default="scan",
                    help="scan|contract|verdicts|scores|embeddings|seeds|"
-                        "patch|discovery|detections|coverage (default scan)")
+                        "patch|discovery|detections|coverage|audit|audit-export (default scan)")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("demo", help="scan a built-in sample dataset (no data needed)")
     p.add_argument("--json", action="store_true")
@@ -175,6 +175,27 @@ def main(argv=None):
     p.add_argument("--apply-to", help="write a refined COCO copy + manifest "
                    "into this new directory (confirmed proposals only)")
     p.add_argument("--json", action="store_true"); p.add_argument("--out")
+    p = sub.add_parser("export", help="partition a dataset by recorded audit "
+                       "decisions: train/rejected/quarantine + audit manifest "
+                       "(discarded preserved as hard negatives, never deleted)")
+    p.add_argument("dataset")
+    p.add_argument("--audit", help="audit decisions JSON (lookout schema --kind audit); "
+                   "without it export refuses: Lookout never decides removal")
+    p.add_argument("--out", help="new output directory (source is never touched)")
+    p.add_argument("--list-items", action="store_true",
+                   help="list item_keys to reference in the audit file, then exit")
+    p.add_argument("--not-investigated", choices=["keep", "exclude"], default="keep",
+                   help="keep (declared in manifest, default) or exclude from train")
+    p.add_argument("--disputed", choices=["quarantine", "keep"], default="quarantine",
+                   help="quarantine (default) or keep disputed in train; disputed "
+                        "never becomes a training negative")
+    p.add_argument("--strict-audit", action="store_true",
+                   help="error when any item has no audit decision")
+    p.add_argument("--manifest-compact", action="store_true",
+                   help="omit not_investigated entries from the manifest (declared)")
+    p.add_argument("--force", action="store_true",
+                   help="replace a previous lookout export in --out")
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("prototypes", help="EXPERIMENTAL: second suspect queue from "
                        "adjudicated seeds over external embeddings (abstains "
                        "without diverse negative seeds)")
@@ -442,6 +463,30 @@ def main(argv=None):
             human = (f"verdict: {obj['verdict']} | "
                      f"{obj['summary'].get('listed', 0)} candidates, "
                      f"seed families {obj['summary']['negative_seed_families']}")
+            _emit(obj, args.json, human)
+            return 0
+        if args.cmd == "export":
+            from .export import export_dataset, list_items
+            if args.list_items:
+                obj = list_items(args.dataset)
+                _emit(obj, args.json,
+                      "\n".join(f"{i['item_key']} {i['category']} {i['image']}"
+                                for i in obj["items"]))
+                return 0
+            obj = export_dataset(args.dataset, audit_path=args.audit,
+                                 out=args.out,
+                                 not_investigated=args.not_investigated,
+                                 disputed=args.disputed,
+                                 strict_audit=args.strict_audit,
+                                 manifest_compact=args.manifest_compact,
+                                 force=args.force)
+            sm = obj["summary"]
+            human = (f"train {sm['train']} | rejected {sm['rejected']} | "
+                     f"quarantine {sm['quarantine']} | excluded {sm['excluded']} "
+                     f"of {sm['total']} -> {obj['out']}\n"
+                     f"by_state {sm['by_state']}\n"
+                     + "".join(f"warning: {w}\n" for w in obj["warnings"])
+                     + f"manifest: {obj['manifest']}")
             _emit(obj, args.json, human)
             return 0
         if args.cmd == "triage":
