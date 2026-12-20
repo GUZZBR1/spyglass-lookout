@@ -9,14 +9,14 @@ example). No guessing formats from prose, no human in the loop.
 from __future__ import annotations
 
 from .core import VERSION
-from .formats import REPORT_SCHEMA
+from .formats import REPORT_SCHEMA, AUDIT_SCHEMA, AUDIT_EXPORT_SCHEMA
 
 COMMANDS = [
     {"name": "capabilities", "purpose": "this manifest",
      "inputs": [], "outputs": ["capability manifest JSON"],
      "writes": False, "experimental": False},
     {"name": "schema", "purpose": "JSON Schema + example for a file contract",
-     "inputs": ["--kind scan|contract|verdicts|scores|embeddings|seeds|patch|discovery|detections|coverage"],
+     "inputs": ["--kind scan|contract|verdicts|scores|embeddings|seeds|patch|discovery|detections|coverage|audit|audit-export"],
      "outputs": ["schema JSON"], "writes": False, "experimental": False},
     {"name": "demo", "purpose": "scan a built-in sample with planted problems",
      "inputs": [], "outputs": ["scan report"], "writes": False,
@@ -70,6 +70,12 @@ COMMANDS = [
      "outputs": ["patch proposals; refined COCO copy + manifest with --apply-to"],
      "writes": "only a new directory named by --apply-to; never the dataset",
      "experimental": True},
+    {"name": "export", "purpose": "partition a dataset by recorded audit decisions into train/rejected/quarantine + audit manifest (discarded annotations preserved as hard negatives, never deleted)",
+     "inputs": ["dataset", "--audit audit.json (schema --kind audit)", "--out <new dir>", "--list-items to get item_keys for the audit"],
+     "outputs": ["train/ + rejected/ + quarantine/ + audit-manifest.json"],
+     "writes": "only the new directory named by --out; never the dataset",
+     "experimental": False,
+     "requires_external_evidence": "audit decisions; without --audit it refuses with audit_required, Lookout never decides removal"},
     {"name": "prototypes", "purpose": "second suspect queue from adjudicated seeds over embeddings",
      "inputs": ["--embeddings embeddings JSON", "--seeds seeds JSON"],
      "outputs": ["ranked candidates, or verdict=abstained"],
@@ -103,7 +109,7 @@ def capabilities():
                           "lookout schema --kind <kind>",
                           "lookout demo --json", "SKILL.md", "llms.txt"],
             "loop": "scan -> inspect -> contract -> contrast -> adjudicate "
-                    "-> refine --dry-run -> diff",
+                    "-> refine --dry-run -> export -> diff",
         },
         "commands": COMMANDS,
         "schemas": sorted(SCHEMAS),
@@ -118,6 +124,8 @@ def _schema(title, required, properties, example):
 
 SCHEMAS = {
     "scan": REPORT_SCHEMA,
+    "audit": AUDIT_SCHEMA,
+    "audit-export": AUDIT_EXPORT_SCHEMA,
     "contract": _schema(
         "semantic contract", ["classes"],
         {"schema": {"const": "spyglass.semantic_contract/1"},

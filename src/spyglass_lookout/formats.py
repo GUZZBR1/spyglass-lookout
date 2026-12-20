@@ -94,3 +94,102 @@ def demo_dataset(dst: Path):
     f = dst / "demo_coco.json"
     f.write_text(json.dumps(ds))
     return f
+
+AUDIT_STATES = ["not_flagged", "confirmed_invalid", "disputed",
+                "insufficient_evidence", "not_investigated"]
+
+AUDIT_SCHEMA = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "lookout audit decisions (input of lookout export)",
+    "type": "object", "required": ["decisions"],
+    "properties": {
+        "kind": {"const": "lookout-audit"}, "version": {"const": 1},
+        "adjudicators": {"type": "array", "items": {
+            "type": "object", "required": ["id"],
+            "properties": {"id": {"type": "string"},
+                           "kind": {"enum": ["model", "human", "agent"]},
+                           "role": {"type": "string"}}}},
+        "escape_sample": {"type": ["object", "null"],
+                          "description": "random re-investigation of "
+                                         "not_flagged items estimating the "
+                                         "cascade escape rate; null is "
+                                         "declared, never omitted silently"},
+        "decisions": {"type": "array", "items": {
+            "type": "object", "required": ["item_key", "state"],
+            "properties": {
+                "item_key": {"type": "string",
+                             "description": "from lookout export <dataset> "
+                                            "--list-items --json"},
+                "state": {"enum": AUDIT_STATES,
+                          "description": "no 'valid' state exists; "
+                                         "primary-only is not_flagged; "
+                                         "confirmed_invalid requires two "
+                                         "distinct decided_by"},
+                "evidence": {"type": ["object", "null"]},
+                "decided_by": {"type": "array",
+                               "items": {"type": "string"}},
+                "decided_at": {"type": "string"}}}}},
+    "example": {"kind": "lookout-audit", "version": 1,
+                "adjudicators": [{"id": "contrast+qwen-cp2", "kind": "model",
+                                  "role": "primary"},
+                                 {"id": "gemma-cp2", "kind": "model",
+                                  "role": "confirmer"}],
+                "escape_sample": {"n": 60, "seed": 42, "escapes_found": 1,
+                                  "escape_rate": 0.0167},
+                "decisions": [{"item_key": "a91f000000000000",
+                               "state": "confirmed_invalid",
+                               "evidence": {"margin": -0.31,
+                                            "competitor": "poster"},
+                               "decided_by": ["contrast+qwen-cp2",
+                                              "gemma-cp2"]}]},
+}
+
+AUDIT_EXPORT_SCHEMA = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "spyglass-lookout audit-export manifest",
+    "type": "object",
+    "required": ["tool", "version", "kind", "dataset", "audit", "policy",
+                 "summary", "files", "entries"],
+    "properties": {
+        "tool": {"const": "spyglass-lookout"},
+        "version": {"type": "string"},
+        "kind": {"const": "audit-export"},
+        "dataset": {"type": "object",
+                    "required": ["format", "source", "images",
+                                 "annotations"]},
+        "audit": {"type": "object",
+                  "required": ["source_file", "source_sha256",
+                               "adjudicators", "escape_sample"]},
+        "policy": {"type": "object",
+                   "required": ["not_investigated", "disputed"],
+                   "properties": {
+                       "not_investigated": {"enum": ["keep", "exclude"]},
+                       "disputed": {"enum": ["quarantine", "keep"]}}},
+        "summary": {"type": "object",
+                    "required": ["total", "by_state", "train", "rejected",
+                                 "quarantine", "excluded"],
+                    "description": "by_state sums to total; train+rejected+"
+                                   "quarantine+excluded = total"},
+        "files": {"type": "array", "items": {
+            "type": "object", "required": ["path", "sha256", "annotations"]}},
+        "entries": {"type": "array", "items": {
+            "type": "object",
+            "required": ["item_key", "state", "layer", "evidence",
+                         "decided_by"],
+            "properties": {
+                "state": {"enum": AUDIT_STATES},
+                "layer": {"enum": ["train", "rejected", "quarantine",
+                                   "excluded"]}}}}},
+    "example": {"tool": "spyglass-lookout", "version": "0.5.2",
+                "kind": "audit-export",
+                "dataset": {"format": "coco", "source": "dataset/instances.json",
+                            "images": 900, "annotations": 5023},
+                "audit": {"source_file": "audit.json", "source_sha256": "...",
+                          "adjudicators": [], "escape_sample": None},
+                "policy": {"not_investigated": "keep",
+                           "disputed": "quarantine"},
+                "summary": {"total": 1, "by_state": {"not_flagged": 1},
+                            "train": 1, "rejected": 0, "quarantine": 0,
+                            "excluded": 0},
+                "files": [], "entries": []},
+}

@@ -134,7 +134,18 @@ unconfirmed suspects. Do not modify the dataset."
     Act in this order: (1) annotate only the missing classes on the old
     batches; (2) partial-supervision training masking unknown negatives
     per image, keeping positives; (3) keep batches separate.
-14. **Adapters** — feeding an external detector into omissions/contrast?
+14. **Export** — `lookout export <dataset> --audit audit.json --out export/ --json`
+    (schemas: `--kind audit`, `--kind audit-export`; get item_keys first
+    with `--list-items`). Partitions by recorded audit decisions into
+    `train/` / `rejected/` (confirmed_invalid hard negatives, preserved,
+    never deleted) / `quarantine/` (disputed + insufficient_evidence,
+    never training negatives) plus `audit-manifest.json` with state and
+    evidence per annotation. No "valid" state: primary-only is
+    `not_flagged`; `confirmed_invalid` needs two adjudicators;
+    `not_investigated` kept in train is declared in the manifest.
+    Without `--audit` it refuses — Lookout never decides removal, and
+    the source dataset is never modified.
+15. **Adapters** — feeding an external detector into omissions/contrast?
     Use `spyglass_lookout.adapters` for coordinate conversion (square
     padding, letterbox, crop/tile) and prove it on landscape/portrait/
     square frames before trusting a benchmark: padded-square coordinates
