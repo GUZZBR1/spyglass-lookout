@@ -1,6 +1,8 @@
 # spyglass-lookout
-> Agent-native visual dataset debugging. Every dataset has bugs. Give your AI agent the tools to find them.
-Open-source CLI + agent skill to investigate COCO/YOLO/YOLO-seg dataset quality. Zero dependencies, Python >= 3.10, structured JSON, stable exit codes (0 ok, 1 issues at/above --fail-on, 2 usage/IO error). Current version: v0.5.2.
+> Agent-native visual dataset debugging. Datasets hide problems that only show up after training; give your AI agent the tools to flag them, with evidence, before you train. Flagged is not confirmed error.
+Open-source CLI + agent skill to investigate COCO/YOLO/YOLO-seg/Pascal VOC dataset quality. Zero dependencies, Python >= 3.10, structured JSON, stable exit codes (0 ok, 1 issues at/above --fail-on, 2 usage/IO error). Current version: v0.5.3.
+Install: pipx install "git+https://github.com/santleme/spyglass-lookout@v0.5.3" (requires Python >= 3.10 and git on PATH; no PyPI package yet). Runs locally: no telemetry, no network calls at runtime, dataset never edited in place.
+Pascal VOC limits: XML loaded recursively, splits from ImageSets/*.txt exact names; difficult/truncated/pose ignored, no VOC segmentation, coordinates as written (no 1-based adjustment), image size trusted from XML, image without XML invisible, zero-annotation class undetectable.
 ## Start here (agents)
 - lookout capabilities --json — machine-readable manifest: every command, input, output, exit code and guarantee (never runs a model, never edits a dataset, never silent-clean, never interactive)
 - lookout schema --kind scan|contract|verdicts|scores|embeddings|seeds|patch|discovery|detections|coverage — JSON Schema + example for every file contract; never guess a format

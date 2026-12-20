@@ -449,10 +449,54 @@ def _load_yolo(root: Path):
 
 
 # ================= Pascal VOC =================
+def _voc_image_index(root: Path):
+    """basename/stem -> image files on disk, for resolving VOC <filename>.
+
+    Segmentation masks share basenames with the real images in a classic
+    VOC tree, so they never count as the image file here.
+    """
+    by_name, by_stem, names = {}, {}, set()
+    for f in sorted(root.rglob("*")):
+        if f.suffix.lower() in IMG_EXT and f.is_file() and not _skip_dir(f, root):
+            names.add(f.name)
+            if any(part in ("SegmentationClass", "SegmentationObject")
+                   for part in f.relative_to(root).parts[:-1]):
+                continue
+            by_name.setdefault(f.name, []).append(f)
+            by_stem.setdefault(f.stem, []).append(f)
+    return by_name, by_stem, names
+
+
+def _voc_image_path(root: Path, xml_path: Path, fn: str, folder, by_name, by_stem):
+    """Resolve the real image file for a VOC annotation, or None.
+
+    Without this, VOC images carry no "path" and the file-hash leakage
+    check in core._leakage_issues silently never runs for VOC.
+    Preference: the XML <folder>, then JPEGImages/, then a unique
+    basename match anywhere. An ambiguous basename resolves to None
+    rather than hashing a possibly wrong file; a missing image is
+    reported by the missing_image_file check, never a crash.
+    """
+    base = Path(fn).name
+    cands = []
+    if folder:
+        cands += [root / folder / fn, xml_path.parent.parent / folder / base]
+    cands += [root / fn, xml_path.parent / fn,
+              root / "JPEGImages" / base,
+              xml_path.parent.parent / "JPEGImages" / base,
+              root / base]
+    for c in cands:
+        if c.is_file():
+            return c
+    hits = by_name.get(base) or by_stem.get(Path(base).stem) or []
+    return hits[0] if len(hits) == 1 else None
+
+
 def _load_voc(root: Path, xmls):
     probs = Problems()
     images, anns, aid = [], [], 0
     split_of = {}
+    by_name, by_stem, img_names = _voc_image_index(root)
     for f in root.rglob("ImageSets/**/*.txt"):
         sp = SPLIT_WORDS.get(f.stem.split("_")[-1].lower())
         if sp and "_" not in f.stem:
@@ -464,6 +508,7 @@ def _load_voc(root: Path, xmls):
         except ET.ParseError as e:
             probs.add("unreadable_xml", "high", "XML annotation files that cannot be parsed", file=x.name, error=str(e)[:80]); continue
         fn = (r.findtext("filename") or x.stem).strip()
+        folder = (r.findtext("folder") or "").strip() or None
         sz = r.find("size")
         try:
             w, h = float(sz.findtext("width")), float(sz.findtext("height"))
@@ -471,7 +516,10 @@ def _load_voc(root: Path, xmls):
         except Exception:
             probs.add("missing_image_size", "medium", "images without valid width/height: geometry checks skipped", image=fn)
             w = h = None
-        images.append({"id": x.stem, "file": fn, "width": w, "height": h, "timestamp": None, "split": split_of.get(x.stem)})
+        fpath = _voc_image_path(root, x, fn, folder, by_name, by_stem)
+        images.append({"id": x.stem, "file": fn, "width": w, "height": h, "timestamp": None,
+                       "split": split_of.get(x.stem),
+                       "path": str(fpath) if fpath else None})
         for ob in r.findall("object"):
             name = (ob.findtext("name") or "").strip()
             bb = ob.find("bndbox")
@@ -487,16 +535,15 @@ def _load_voc(root: Path, xmls):
             aid += 1
             anns.append({"id": aid, "image_id": x.stem, "category": name or "<unnamed>", "bbox": bbox,
                          "area": bbox[2] * bbox[3] if bbox else None, "segmentation": False})
-    jpg = _index_images(root)
-    if jpg:
+    if img_names:
         for im in images:
-            if Path(im["file"]).name not in jpg:
+            if Path(im["file"]).name not in img_names:
                 probs.add("missing_image_file", "high", "annotated images whose file is not on disk", image=im["file"])
     else:
         probs.add("image_files_unavailable", "info", "no image files found: file-existence checks were skipped")
     return {"format": "voc", "source": str(root), "images": images, "annotations": anns,
             "categories": sorted({a["category"] for a in anns}), "splits": None,
-            "problems": probs.as_list(), "coverage": {"image_files_checked": bool(jpg), "xml_files": len(xmls)}}
+            "problems": probs.as_list(), "coverage": {"image_files_checked": bool(img_names), "xml_files": len(xmls)}}
 
 
 # ================= entry =================

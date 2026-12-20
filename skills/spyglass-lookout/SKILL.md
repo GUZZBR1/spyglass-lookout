@@ -1,13 +1,15 @@
 ---
 name: spyglass-lookout
-description: Audit and debug visual dataset quality (COCO, YOLO, YOLO-seg, VOC) with composable CLI tools and JSON evidence. Use before training on any labeled dataset, after generating or annotating one, when checking for split leakage, duplicate or out-of-bounds annotations, class imbalance, or when discovery returns candidate classes to triage. Never edits the dataset; reports what was and was not checked.
+description: Audit and debug visual dataset quality (COCO, YOLO, YOLO-seg, Pascal VOC) with composable CLI tools and JSON evidence. Use before training on any labeled dataset, after generating or annotating one, when checking for split leakage, duplicate or out-of-bounds annotations, class imbalance, or when discovery returns candidate classes to triage. Never edits the dataset; reports what was and was not checked.
 license: MIT
-compatibility: Python >=3.10; network access to install the CLI from GitHub.
+compatibility: Python >=3.10 and git on PATH; network access to install the CLI from GitHub.
 ---
 
-# Lookout: visual dataset debugging for agents
+# spyglass lookout: visual dataset debugging for agents
 
-Every dataset has bugs. Your job is to investigate, not to trust the report
+Datasets hide problems that only show up after training. Your job is to
+investigate flagged suspects with evidence — a flag is not a confirmed
+error — not to trust the report
 that shipped with the dataset. Lookout never runs a model, never edits a
 dataset in place, never asks interactive questions, and never reports a
 silent "clean".
@@ -29,8 +31,9 @@ not clean), `1` issues at/above `--fail-on`, `2` usage/IO/validation error.
 
 ## Install
 
-`pipx install "git+https://github.com/santleme/spyglass-lookout@v0.5.2"`
-(pinned to the v0.5.2 release tag; zero dependencies, Python ≥ 3.10).
+`pipx install "git+https://github.com/santleme/spyglass-lookout@v0.5.3"`
+(pinned to the v0.5.3 release tag; zero dependencies, Python ≥ 3.10,
+requires `git` on PATH because the install pulls from GitHub).
 
 What runs where: the CLI runs entirely on your machine. The only download
 is the CLI itself from the pinned GitHub tag above — no model weights, no

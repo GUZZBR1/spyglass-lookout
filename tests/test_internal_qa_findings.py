@@ -1,9 +1,10 @@
-"""Findings from the first external agent user (Carparts-Seg, 2026-12-18).
+"""Findings from an internal blind QA run (Carparts-Seg, 2026-12-18).
 
-An outside person's agent audited a third-party YOLO-seg dataset and
-reported: LICENSE.txt read as a label (2 false high issues), coordinates
-of exactly 1.0 flagged out of bounds, and a diff reporting 4,189 new
-issues for 6 real changes. Each test reproduces one finding.
+This was internal QA, not an external user: an agent linked to the team
+audited a third-party YOLO-seg dataset blind, as an independent developer
+would, and reported: LICENSE.txt read as a label (2 false high issues),
+coordinates of exactly 1.0 flagged out of bounds, and a diff reporting
+4,189 new issues for 6 real changes. Each test reproduces one finding.
 """
 import json
 

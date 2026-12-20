@@ -49,6 +49,15 @@ def test_global_json_before_subcommand(capsys):
     assert json.loads(capsys.readouterr().out)["tool"] == "spyglass-lookout"
 
 
+def test_demo_human_output_ends_with_next_step(capsys):
+    assert main(["demo"]) == 0
+    out = capsys.readouterr().out
+    assert out.rstrip().splitlines()[-1].startswith("next: lookout scan")
+    # JSON output stays pure JSON: no next-step line appended.
+    assert main(["demo", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["tool"] == "spyglass-lookout"
+
+
 def test_env_json_session_mode(capsys, monkeypatch):
     monkeypatch.setenv("LOOKOUT_JSON", "1")
     assert main(["demo"]) == 0

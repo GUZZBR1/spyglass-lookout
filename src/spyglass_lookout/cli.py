@@ -64,7 +64,7 @@ def main(argv=None):
                          "or via LOOKOUT_JSON=1)")
     ap.add_argument("--version", action="version", version=f"lookout {VERSION}")
     sub = ap.add_subparsers(dest="cmd", required=True, parser_class=_Parser)
-    for name, help_ in [("scan", "scan a COCO/YOLO dataset for quality issues"),
+    for name, help_ in [("scan", "scan a COCO/YOLO/YOLO-seg/Pascal VOC dataset for quality issues"),
                         ("repair", "non-destructive repair plan (dry-run)")]:
         p = sub.add_parser(name, help=help_); p.add_argument("dataset")
         p.add_argument("--json", action="store_true"); p.add_argument("--out")
@@ -295,7 +295,13 @@ def main(argv=None):
                 report = scan(load_dataset(demo_dataset(tmp)))
             finally:
                 shutil.rmtree(tmp, ignore_errors=True)
-            print(json.dumps(report, indent=2) if args.json else _human(report)); return 0
+            if args.json:
+                print(json.dumps(report, indent=2))
+            else:
+                print(_human(report))
+                print("next: lookout scan ./your_dataset  "
+                      "# audit your own COCO/YOLO/YOLO-seg/Pascal VOC dataset")
+            return 0
         if args.cmd in ("scan", "repair"):
             cfg = load_config(args.config) if args.config else None
             report = scan(load_dataset(args.dataset), cfg)

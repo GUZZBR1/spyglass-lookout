@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>spyglass lookout</title>
-<meta name="description" content="Find the bugs in your labeled dataset. COCO, YOLO, Pascal VOC. One CLI, zero dependencies, JSON out.">
+<meta name="description" content="Flag suspicious annotations in your labeled dataset, with evidence. COCO, YOLO, YOLO-seg, Pascal VOC. One CLI, zero dependencies, JSON out.">
 <style>
   body { font: 16px/1.6 Georgia, "Times New Roman", serif; max-width: 38em; margin: 3em auto; padding: 0 1em; color: #111; background: #fff; }
   h1 { font-size: 1.6em; margin-bottom: 0; }
@@ -19,16 +19,20 @@
 <body>
 
 <h1>spyglass lookout</h1>
-<p><em>find the bugs in your labeled dataset.</em></p>
+<p><em>flag the suspicious labels in your dataset, with evidence, before you train.</em></p>
 
 <p>
-Point it at a COCO, YOLO or Pascal VOC dataset. It tells you what is wrong, shows the
-evidence, and says what it could <b>not</b> check. Built for AI agents and CI: JSON out,
-stable exit codes, no dependencies, no login.
+Point it at a COCO, YOLO, YOLO-seg or Pascal VOC dataset. It flags what looks
+wrong, shows the evidence, and says what it could <b>not</b> check — a flag is a
+suspect to inspect, not a confirmed error. Built for AI agents and CI: JSON out,
+stable exit codes, no dependencies, no login. It runs entirely on your machine:
+no telemetry, no network calls at runtime, and your dataset is never edited.
 </p>
 
-<pre>pip install git+https://github.com/santleme/spyglass-lookout
+<pre>pipx install "git+https://github.com/santleme/spyglass-lookout@v0.5.3"
 lookout demo</pre>
+<p><small>Requires Python ≥ 3.10 and <code>git</code> on your PATH (install pulls
+from GitHub; no PyPI package yet). Zero runtime dependencies.</small></p>
 
 <p>
 <code>demo</code> needs no dataset of your own. For yours:
@@ -45,6 +49,7 @@ lookout scan ./dataset --format sarif</pre>
   <li>giant boxes, and boxes too small to verify</li>
   <li>empty images, empty or lopsided classes, classes missing from a split</li>
   <li>broken records: orphan annotations, null or negative boxes, duplicate ids, missing files, wrong RLE size</li>
+  <li>split leakage: identical or near-duplicate images spanning train/val/test, and unsplit train=val</li>
 </ul>
 
 <h2>semantic audit (experimental)</h2>
@@ -80,10 +85,14 @@ is <code>not_validated</code>, and every report lists what was and was not check
 <p>
 900 frames from a walk through Bristol, one class (<code>person</code>), labels made by a model.
 <a href="sample-report.html">sample report</a> (filterable in the browser) ·
-<a href="scan-bristol.json">raw output</a>: 760 issues, 1 medium and 759 low.
+<a href="scan-bristol.json">raw output</a> (v0.5.2, re-run 2026-12-20):
+675 flagged issues, 1 medium and 674 low — 367 tiny boxes, 307 out-of-bounds
+(overflow 0.24–4.47px), 1 grouped empty-images issue (213 of 900 frames empty).
 Nearly half are tiny boxes: too small to verify, flagged low because the measured precision
-of "tiny means error" was 0.083. No duplicates or near-duplicates in 15,917 pairs compared.
-Issues found are not errors confirmed. Each one carries evidence and a hypothesis for you to check.
+of "tiny means error" was 0.083. The historical v0.2.1 scan flagged 760; the
+drop of 85 is a border epsilon that stopped flagging sub-pixel overflow
+(<a href="scan-bristol-v0.2.1.json">historical raw output</a>).
+Flagged issues are not confirmed errors. Each one carries evidence and a hypothesis for you to check.
 </p>
 <p><small>
 This is one dataset, one class, one adjudicator. Nothing here says it works the same on yours.

@@ -1,9 +1,9 @@
 {
   "tool": "spyglass-lookout",
-  "version": "0.5.1",
+  "version": "0.5.3",
   "dataset": {
     "format": "coco",
-    "source": "/tmp/tmptc52c44n/demo_coco.json",
+    "source": "/tmp/lookout-demo-0x5qr1xb/demo_coco.json",
     "images": 6,
     "annotations": 9,
     "categories": [
@@ -36,7 +36,7 @@
   "coverage": {
     "image_files_checked": false,
     "annotation_files": [
-      "/tmp/tmptc52c44n/demo_coco.json"
+      "/tmp/lookout-demo-0x5qr1xb/demo_coco.json"
     ],
     "annotations_geometry_validated": 8,
     "annotations_total": 9,
@@ -102,7 +102,7 @@
       },
       "hypothesis": "Small overflow at one edge: object clipped by the frame (e.g. a person cut off at the border) exported without clipping, or rounding in the exporter. Large or multi-side overflow: coordinate-transform/export bug \u2014 some trainers silently clip, others drop or distort the annotation.",
       "next_step": "Inspect the border region; decide clip-to-frame vs drop, and fix clipping in the exporter so downstream tools see identical geometry.",
-      "fingerprint": "8f1f752c13a8"
+      "fingerprint": "d00848c526f7"
     },
     {
       "id": "f725516d13",
@@ -130,7 +130,7 @@
       },
       "hypothesis": "Too small for a human or a model to confirm from the frame. It may be a real distant object, a fragment or noise: measured precision for 'tiny = error' is low, so this is a verification limit, not a defect claim.",
       "next_step": "Do not auto-drop. Check at native resolution or exclude from evaluation; escalate only if many tiny boxes cluster on one class or image.",
-      "fingerprint": "a528e22d6e7b"
+      "fingerprint": "ae62bb6c2f96"
     },
     {
       "id": "151e83642a",
@@ -155,7 +155,7 @@
       },
       "hypothesis": "Scene/structure labeled as object, or merged instances.",
       "next_step": "Inspect the frame; check whether the class is background structure.",
-      "fingerprint": "7653df629a97"
+      "fingerprint": "a6a2c01ecf1c"
     },
     {
       "id": "7f2f3dd82d",
@@ -200,7 +200,7 @@
       },
       "hypothesis": "Same instance labeled twice (possibly under two class names).",
       "next_step": "Inspect both masks; keep one, record alias if classes differ.",
-      "fingerprint": "f5e5d3bc491a"
+      "fingerprint": "710bebc44bbc"
     },
     {
       "id": "b57de6faea",
@@ -245,7 +245,7 @@
       },
       "hypothesis": "Broad/noisy class swallowing a precise one (e.g. printed person inside sign).",
       "next_step": "Inspect the region; decide which class definition wins.",
-      "fingerprint": "ea3abd0d2197"
+      "fingerprint": "560364acc5e8"
     },
     {
       "id": "c2cef1c2f6",

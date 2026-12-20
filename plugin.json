@@ -1,10 +1,10 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "spyglass-lookout",
-  "version": "0.5.2",
-  "description": "Agent skill + CLI that audits COCO, YOLO and YOLO-seg datasets for split leakage, duplicates, out-of-frame boxes and broken records, with structured JSON evidence.",
+  "version": "0.5.3",
+  "description": "Agent skill + CLI that audits COCO, YOLO, YOLO-seg and Pascal VOC datasets for split leakage, duplicates, out-of-frame boxes and broken records, with structured JSON evidence.",
   "author": {
-    "name": "Spyglass",
+    "name": "spyglass",
     "email": "coimbra@spyglass.run"
   },
   "homepage": "https://santleme.github.io/spyglass-lookout",
@@ -22,10 +22,10 @@
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "Spyglass Lookout",
+        "displayName": "spyglass lookout",
         "shortDescription": "Audit COCO/YOLO datasets",
-        "longDescription": "Spyglass Lookout is an open-source (MIT) CLI and agent skill for investigating visual dataset quality before training. It scans COCO, YOLO and YOLO-seg datasets deterministically \u2014 no model is run and the dataset is never edited in place \u2014 and reports structured issues with queryable JSON evidence: split leakage across train/val/test, duplicate and near-duplicate annotations, out-of-frame boxes, empty or singleton classes, class imbalance, unsplit train=val, and integrity problems such as orphan annotations and duplicate ids. Your coding agent then inspects the evidence, confirms or dismisses each suspect, and reports confirmed errors separately from unconfirmed ones. Includes CI gating with baselines and SARIF/JUnit output. Zero runtime dependencies; Python 3.10+. First external user (Dec 2026): an agent audited a 3,833-image dataset end to end; the three bugs it surfaced were fixed the same day, and the user said they would use it again.",
-        "developerName": "Spyglass",
+        "longDescription": "spyglass lookout is an open-source (MIT) CLI and agent skill for investigating visual dataset quality before training. It scans COCO, YOLO, YOLO-seg and Pascal VOC datasets deterministically \u2014 no model is run and the dataset is never edited in place \u2014 and reports structured issues with queryable JSON evidence: split leakage across train/val/test, duplicate and near-duplicate annotations, out-of-frame boxes, empty or singleton classes, class imbalance, unsplit train=val, and integrity problems such as orphan annotations and duplicate ids. Your coding agent then inspects the evidence, confirms or dismisses each suspect, and reports confirmed errors separately from unconfirmed ones. Includes CI gating with baselines and SARIF/JUnit output. Zero runtime dependencies; Python 3.10+ and git required to install from GitHub. Flagged issues are suspects with evidence, not confirmed errors.",
+        "developerName": "spyglass",
         "category": "Developer Tools",
         "capabilities": [
           "Scan COCO/YOLO datasets",

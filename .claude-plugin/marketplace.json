@@ -10,7 +10,7 @@
       "name": "spyglass-lookout",
       "source": "./",
       "description": "Agent skill + CLI that audits COCO, YOLO and YOLO-seg datasets for split leakage, duplicates, out-of-frame boxes and broken records, with structured JSON evidence.",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "author": {
         "name": "Spyglass",
         "email": "coimbra@spyglass.run"

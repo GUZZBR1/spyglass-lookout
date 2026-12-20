@@ -2,16 +2,38 @@
 
 Recent entries first; v0.1.0-v0.3.1 history below in chronological order.
 
-## v0.5.2 — first external agent user — 2026-12-18 (America/Sao_Paulo)
-- An outside person's agent audited a third-party YOLO-seg dataset
+## v0.5.3 — claims correction + Bristol re-run — 2026-12-20 (America/Sao_Paulo)
+- Correction pass before public launch. An earlier version of this log
+  and the README called the 2026-12-18 test the "first external agent
+  user"; that was wrong. It was internal blind QA by an agent linked to
+  the team. No external user has been claimed since, and no reuse
+  statement was made. The claim is removed everywhere it appeared
+  (README, this log, plugin metadata); the historical record below is
+  corrected, not deleted.
+- Bristol re-scanned with v0.5.2 (2026-12-20): 675 flagged issues
+  (1 medium + 674 low) on 900 frames / 5,023 annotations = 367 tiny
+  (too small to verify) + 307 out-of-bounds (overflow 0.24–4.47px) +
+  1 grouped empty-images issue (213/900 empty). Flagged is not
+  confirmed error. Historical v0.2.1 scan: 760 (392 out-of-bounds);
+  the drop of 85 is the v0.5.2 border epsilon (sub-pixel overflow
+  ≤0.05% of frame no longer flags). Both raw reports are in docs/
+  (scan-bristol.json = v0.5.2, scan-bristol-v0.2.1.json = historical).
+- Pascal VOC limits documented in the README; split-leakage coverage
+  fixed for VOC splits. Install pins updated to v0.5.3, with the git +
+  Python ≥ 3.10 prerequisites stated. Suite at this pass: 243 passed,
+  2 skipped.
+
+## v0.5.2 — internal blind QA findings fixed — 2026-12-18 (America/Sao_Paulo)
+- Internal blind QA: an agent linked to the team, working from the
+  public install path, audited a third-party YOLO-seg dataset
   (Carparts-Seg, 3,833 images, 32,658 polygons) end to end: install,
-  scan, investigation, cleaned copy, re-scan, gate flip. Verdict 6/10,
-  would reuse as a first integrity pass. Findings fixed same day:
+  scan, investigation, cleaned copy, re-scan, gate flip. Verdict 6/10.
+  This was our own QA, not an external user. Findings fixed same day:
   LICENSE.txt no longer read as a label (was 2 false high issues),
   coordinate exactly 1.0 is inside the frame (epsilon), diff/baseline
   fingerprints are geometry-based so YOLO id renumbering no longer
   reports thousands of false "new" issues, human output capped at 50
-  issue lines. 229 tests passing.
+  issue lines.
 
 ## Judge-audit polish — 2026-12-18 (America/Sao_Paulo)
 - External judge audit (blind test + rules + competitive field) scored the
@@ -35,7 +57,7 @@ Recent entries first; v0.1.0-v0.3.1 history below in chronological order.
   feedback — does not count toward the Merry Shipmas Linked gate.
 
 ## v0.5.0 — Quality Core loop (experimental) — 2026-12-18 (America/Sao_Paulo)
-- Closes the loop the Spyglass semantic-quality research proved the same
+- Closes the loop the spyglass semantic-quality research proved the same
   day, as file contracts (Lookout still runs no model, edits no dataset):
   `lookout contract` (include/exclude/confusable/representation per class;
   contrast competitors derive from it), `lookout adjudicate` (verdicts ->
@@ -82,9 +104,9 @@ Recent entries first; v0.1.0-v0.3.1 history below in chronological order.
 - `lookout contrast <dataset> --class person --against poster,statue,reflection,mannequin
   [--scores scores.json] [--margin-threshold 0.0] [--top 200] --json`: ranks class
   annotations by semantic contrast margin = score(class) - max(score(competitor)).
-  Motivation measured on Spyglass runs: person margin AUC 0.933 (London) / 0.926
+  Motivation measured on spyglass runs: person margin AUC 0.933 (London) / 0.926
   (Brno) separating real from represented people. Model-free like omissions:
-  scores are external SAM 3 GPU evidence (Spyglass engine/Colab/your pipeline)
+  scores are external SAM 3 GPU evidence (spyglass engine/Colab/your pipeline)
   consumed via --scores (canonical {"scores":[{"annotation_id","scores":{...}}]};
   bare list, {annotation_id:{concept:score}}, long-form and image+bbox region
   entries accepted). Without --scores: structured `scores_required` error,

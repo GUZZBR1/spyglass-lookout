@@ -4,7 +4,7 @@ import hashlib, json, math, os, re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSION = "0.5.2"
+VERSION = "0.5.3"
 
 DEFAULTS = {
     "tiny_area_fraction": 0.0005,      # below: "too small to verify"

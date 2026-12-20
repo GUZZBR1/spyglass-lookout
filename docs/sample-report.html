@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spyglass Lookout — sample report</title>
+<title>spyglass lookout — sample report</title>
 <style>
 body{font-family:Georgia,serif;max-width:760px;margin:0 auto;padding:24px 16px;line-height:1.55;color:#111}
 h1{font-size:1.6rem} .card{border:1px solid #ccc;border-radius:8px;padding:14px;margin:14px 0}
@@ -10,19 +10,23 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;
 .issue{border-bottom:1px solid #eee;padding:8px 0}.sev{font-weight:bold}
 @media(max-width:560px){table{font-size:.9rem}th,td{padding:5px 4px}}
 </style></head><body>
-<h1>Spyglass Lookout — sample report</h1>
+<h1>spyglass lookout — sample report</h1>
 <p>No install needed. This page renders real scan output in your browser.
-Install later with <code>pipx install git+https://github.com/santleme/spyglass-lookout</code>
-and run <code>lookout scan your-dataset.json</code>.</p>
+Install later with <code>pipx install "git+https://github.com/santleme/spyglass-lookout@v0.5.3"</code>
+(requires Python ≥ 3.10 and git) and run <code>lookout scan your-dataset.json</code>.</p>
 
 <div class="card"><h2>Bristol pedestrians — real dataset</h2>
 <p>900 images, 5,023 <code>person</code> annotations, verdict <strong>issues_found</strong>:
-<strong>760 issues</strong> (1 medium, 759 low). 15,917 near-duplicate pairs compared, 0 duplicates.
-Raw JSON: <a href="scan-bristol.json">scan-bristol.json</a>.</p>
+<strong>675 flagged issues</strong> (1 medium, 674 low), scanned with v0.5.2 on
+2026-12-20. <strong>Flagged is not confirmed:</strong> a flag is a suspect with
+evidence to inspect, not proof a label is wrong. The historical v0.2.1 scan
+flagged 760; the drop of 85 is the v0.5.2 border epsilon (sub-pixel overflow
+no longer flags). Raw JSON: <a href="scan-bristol.json">scan-bristol.json</a>
+(current) · <a href="scan-bristol-v0.2.1.json">scan-bristol-v0.2.1.json</a> (historical).</p>
 <div class="wrap"><table><tr><th>Type</th><th>Count</th><th>What it means</th></tr>
-<tr><td>out_of_bounds_annotation</td><td>392</td><td>Box extends past the frame edge (max overflow 4.47px). Hypothesis: export rounding, not wrong objects.</td></tr>
-<tr><td>tiny_annotation</td><td>367</td><td>Too small to verify semantically. Measured flag precision on Bristol: 0.083 — most are legitimate distant people.</td></tr>
-<tr><td>empty_images</td><td>1</td><td>213 of 900 frames have no annotations, grouped as one issue.</td></tr>
+<tr><td>out_of_bounds_annotation</td><td>307</td><td>Box extends past the frame edge (overflow 0.24–4.47px; geometry confirmed, label error not confirmed). Hypothesis: export rounding, not wrong objects. Was 392 in the historical v0.2.1 scan.</td></tr>
+<tr><td>tiny_annotation</td><td>367</td><td>Too small to verify semantically — a suspect for review, not a confirmed error. Measured flag precision on Bristol: 0.083 — most are legitimate distant people.</td></tr>
+<tr><td>empty_images</td><td>1</td><td>213 of 900 frames have no annotations, grouped as one issue. Fact confirmed; cause (true negative vs unlabeled) unknown.</td></tr>
 </table></div>
 <p><button onclick="load('scan-bristol.json')">Browse Bristol issues</button>
 <button onclick="load('scan.json')">Browse demo fixture issues</button></p>
@@ -35,7 +39,7 @@ Raw JSON: <a href="scan-bristol.json">scan-bristol.json</a>.</p>
 a duplicate overlap and broken records (orphan annotation, invalid bbox). Raw JSON: <a href="scan.json">scan.json</a>.
 The same scan runs offline via <code>lookout demo</code>.</p></div>
 
-<p><a href="./">Back to Spyglass Lookout</a> ·
+<p><a href="./">Back to spyglass lookout</a> ·
 <a href="https://github.com/santleme/spyglass-lookout">GitHub</a></p>
 <script>
 let issues=[];

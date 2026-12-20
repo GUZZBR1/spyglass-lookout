@@ -1,7 +1,7 @@
 {
   "name": "spyglass-lookout",
   "description": "Audit COCO/YOLO/YOLO-seg datasets for split leakage, duplicate and out-of-frame annotations and broken records, with JSON evidence for your agent.",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "author": {
     "name": "Spyglass",
     "email": "coimbra@spyglass.run"
